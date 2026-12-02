@@ -67,7 +67,31 @@ Toolchain: `~/.cargo/bin` is not on the shell PATH; prefix commands with `export
 ## Step 1.4: Domain notes, part 2
 - Goal: auth, views/Inertia, queues/jobs/scheduling/workflows, testing, errors/logging, CLI; finish `research/gaps.md`.
 - Done when: the six files exist with citations; gaps.md lists missing/undocumented/unstable items.
-- Handoff:
+- Handoff (2026-12-02): done.
+  - `research/domains/`: `auth.md` 203 lines, `views.md` 150, `queues.md` 191 (queues, tasks, scheduling,
+    workflows, events), `testing.md` 147, `errors.md` 122 (errors, logging, tracing), `cli.md` 139 (console,
+    processes). Six Sonnet subagents run one at a time (~965k subagent tokens), same FORMAT.md.
+  - Checkers: source citations 0 absent in all six except `cli.md` (5 deliberate: clap value placeholders
+    `STORE`/`CONNECTION`/`IDS`, and `reverb:start` whose crate `laravel-rust-reverb` is not in the registry). Docs
+    checker: 0 absent, 0 non-verbatim code lines everywhere.
+  - Hand-checked: `abort_if(false, 42)` panics (status converted before the condition,
+    `laravel-rust-core-0.1.4/src/error.rs:739`); a panic is a 500 but with bare JSON in debug mode
+    (`laravel-rust-http-0.1.4/src/errors/mod.rs:399`); 0.1.2 excluded `/docs` (re-read from the static.crates.io
+    `.crate`, line 15).
+  - `research/gaps.md` finished: docs vs source, missing features, production-breaking defaults, hidden items met in
+    compiler errors, not re-exported, undocumented API, no unstable markers, and 16 docs pages without a domain note
+    (cache, mail, http-client, ...). Its checkers pass.
+  - Trap candidates for Step 2, beyond step 1.3's list (each note's "Traps" section has the rest): lazy `Pending*`
+    dispatch/login/prompts without `.await`; bare `abort(403);` does nothing (use `abort!` or `?`); `laravel::Error`
+    is not `std::error::Error`; `?` only from `Into<anyhow::Error>`; `let _ = queue::fake()` drops the fake; jobs
+    run inline in tests (`sync`); `acting_as` does not touch the session; `#[laravel::test]` needs lib `app` and
+    `src/testing.rs`; `Auth` not in the prelude, `attempt` takes `&Password`; guests get 401 unless
+    `#[auth::page]`; `inertia::render` outside `web` is a 500; template data keys shadow helpers (`url`, `route`,
+    ...); no command signature string (clap via `laravel::console::clap`); `process::run` is `Ok` on non-zero exit;
+    `Application::run` inside a Tokio runtime exits 1; jobs default to 1 try; in-memory cache breaks locks across
+    workers.
+  - Next action: step 2. Build `research/traps.md` from the eleven notes' Traps sections, then the five baseline
+    tasks in `research/baseline/` (fresh agent without the kit, record `cargo check` errors) to rank by frequency.
 
 ## Step 2: Trap inventory (STOP for review)
 - Goal: `research/traps.md` table + `research/baseline/` (5 tasks, fresh agent without kit, `cargo check` errors).
