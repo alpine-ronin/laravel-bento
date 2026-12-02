@@ -1,0 +1,20 @@
+args: clippy --all-targets
+cwd: ~/workspace/bento/eval/runs/1-crud-C/project
+time: 2026-12-02T15:48:14+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_02_000000_create_posts_table.rs
+?? src/http/handlers/posts.rs
+?? src/models/post.rs
+?? tests/posts.rs
+--- diff
+ src/http/handlers/mod.rs | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/web.rs        | 7 ++++++-
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/1-crud-C/project)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.24s

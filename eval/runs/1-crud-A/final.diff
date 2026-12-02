@@ -1,0 +1,167 @@
+diff --git a/database/migrations/2026_12_02_000000_create_posts_table.rs b/database/migrations/2026_12_02_000000_create_posts_table.rs
+new file mode 100644
+index 0000000..db31cd4
+--- /dev/null
++++ b/database/migrations/2026_12_02_000000_create_posts_table.rs
+@@ -0,0 +1,12 @@
++use laravel::db::AnyTransaction;
++
++pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("posts", |table| {
++            table.id();
++            table.string("title");
++            table.text("body");
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/src/app.rs b/src/app.rs
+index 9c728a1..151a7a3 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -16,6 +16,7 @@ pub fn configure() -> ApplicationBuilder {
+             routing
+                 .web(routes::web::routes)
+                 .api(routes::api::routes)
++                .routes(routes::posts::routes)
+                 .channels(routes::channels::routes)
+                 .health("/up");
+         })
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..8046ce6 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,2 @@
++pub mod posts;
+ pub mod welcome;
+diff --git a/src/http/handlers/posts.rs b/src/http/handlers/posts.rs
+new file mode 100644
+index 0000000..f8e1cf7
+--- /dev/null
++++ b/src/http/handlers/posts.rs
+@@ -0,0 +1,38 @@
++use laravel::http::{Created, NoContent};
++use laravel::model::{create, update};
++use laravel::prelude::*;
++
++use crate::models::Post;
++
++#[laravel::input(fills = Post)]
++#[validate(anyone)]
++pub struct StorePost {
++    #[validate(required, max_length(255))]
++    pub title: String,
++    #[validate(required)]
++    pub body: String,
++}
++
++pub async fn index() -> laravel::Result<Json<Vec<Post>>> {
++    Ok(Json(Post::query().order_by(Post::id.asc()).get().await?))
++}
++
++pub async fn show(post: Post) -> Json<Post> {
++    Json(post)
++}
++
++pub async fn store(Valid(input): Valid<StorePost>) -> laravel::Result<Created<Post>> {
++    Ok(Created(create!(Post { ..input }).await?))
++}
++
++pub async fn update(mut post: Post, Valid(input): Valid<StorePost>) -> laravel::Result<Json<Post>> {
++    update!(post { ..input }).await?;
++
++    Ok(Json(post))
++}
++
++pub async fn destroy(post: Post) -> laravel::Result<NoContent> {
++    post.delete().await?;
++
++    Ok(NoContent)
++}
+diff --git a/src/models/mod.rs b/src/models/mod.rs
+index 4cea044..8e2b63e 100644
+--- a/src/models/mod.rs
++++ b/src/models/mod.rs
+@@ -1,3 +1,5 @@
++mod post;
+ mod user;
+ 
++pub use post::Post;
+ pub use user::{User, UserFactory};
+diff --git a/src/models/post.rs b/src/models/post.rs
+new file mode 100644
+index 0000000..ca2f1e6
+--- /dev/null
++++ b/src/models/post.rs
+@@ -0,0 +1,11 @@
++use laravel::model::model;
++use laravel::time::Timestamp;
++
++#[model]
++pub struct Post {
++    pub id: i64,
++    pub title: String,
++    pub body: String,
++    pub created_at: Timestamp,
++    pub updated_at: Timestamp,
++}
+diff --git a/src/routes/mod.rs b/src/routes/mod.rs
+index ea94a88..690c825 100644
+--- a/src/routes/mod.rs
++++ b/src/routes/mod.rs
+@@ -1,3 +1,4 @@
+ pub mod api;
+ pub mod channels;
++pub mod posts;
+ pub mod web;
+diff --git a/src/routes/posts.rs b/src/routes/posts.rs
+new file mode 100644
+index 0000000..409c34b
+--- /dev/null
++++ b/src/routes/posts.rs
+@@ -0,0 +1,8 @@
++use laravel::prelude::*;
++use laravel::routing::resource;
++
++use crate::http::handlers::posts;
++
++pub fn routes(route: &mut Router) {
++    resource!(posts);
++}
+diff --git a/tests/posts.rs b/tests/posts.rs
+new file mode 100644
+index 0000000..33aba90
+--- /dev/null
++++ b/tests/posts.rs
+@@ -0,0 +1,30 @@
++use laravel::testing::prelude::*;
++
++#[laravel::test]
++async fn posts_crud(app: Application) {
++    app.post("/posts").json(json!({})).await.assert_unprocessable();
++    app.post("/posts")
++        .json(json!({ "title": "x".repeat(256), "body": "b" }))
++        .await
++        .assert_unprocessable();
++
++    app.post("/posts")
++        .json(json!({ "title": "Hello", "body": "World" }))
++        .await
++        .assert_created()
++        .assert_json_path("title", "Hello");
++
++    app.get("/posts").await.assert_ok().assert_json_count(1);
++    app.get("/posts/1").await.assert_ok().assert_json_path("body", "World");
++    app.get("/posts/99").await.assert_not_found();
++
++    app.put("/posts/1").json(json!({ "title": "", "body": "b" })).await.assert_unprocessable();
++    app.put("/posts/1")
++        .json(json!({ "title": "New", "body": "Body" }))
++        .await
++        .assert_ok()
++        .assert_json_path("title", "New");
++
++    app.delete("/posts/1").await.assert_no_content();
++    app.get("/posts/1").await.assert_not_found();
++}

@@ -2,14 +2,15 @@
 """Score one eval run directory (eval/runs/<task>-<arm>/) and write score.json.
 
 Metrics (protocol in PLAN.md step 9.1):
-- first_attempt: the first logged cargo call made after the tree differs from the base;
-  first_attempt_errors: its count of compiler errors.
-- iterations_to_compile: cargo calls from the first attempt up to and including the first check/build/test/run/clippy
-  that compiles (null if none did).
+- first_attempt: the first logged compiling cargo call (check/build/test/run/clippy, so not fmt) made after the tree
+  differs from the base; first_attempt_errors: its count of compiler errors.
+- iterations_to_compile: compiling cargo calls from the first attempt up to and including the first that compiles
+  (null if none did).
 - hallucination_candidates: distinct "not found" errors of the first attempt (unresolved imports, unknown items,
   methods, fields, macros, attributes); reviewed by hand before counting as hallucinated APIs.
 - agent_tests / acceptance: passed and failed counts from the final `cargo test` and the hidden acceptance suite.
-- turns, tokens, cost: from the stream-json result line of the transcript.
+- turns, tokens, cost, permission_denials: from the stream-json result line of the transcript;
+  mcp_calls: bento MCP tool calls per tool.
 """
 import json
 import re
@@ -68,6 +69,10 @@ def transcript_result(path):
                 result = event
     if not result:
         return {}
+    mcp = {}
+    for line in path.read_text(errors="replace").splitlines():
+        for name in re.findall(r'"name":"mcp__bento__(\w+)"', line):
+            mcp[name] = mcp.get(name, 0) + 1
     usage = result.get("usage", {})
     return {
         "turns": result.get("num_turns"),
@@ -78,13 +83,16 @@ def transcript_result(path):
         "output_tokens": usage.get("output_tokens"),
         "is_error": result.get("is_error"),
         "subtype": result.get("subtype"),
+        "permission_denials": len(result.get("permission_denials") or []),
+        "mcp_calls": mcp,
     }
 
 
 def score(run):
-    calls = [parse_call(p) for p in sorted((run / "calls").glob("*.log"))]
+    all_calls = [parse_call(p) for p in sorted((run / "calls").glob("*.log"))]
+    calls = [c for c in all_calls if c["subcommand"] in COMPILING]
     first = next((i for i, c in enumerate(calls) if c["dirty"]), None)
-    out = {"run": run.name, "cargo_calls": len(calls)}
+    out = {"run": run.name, "cargo_calls": len(all_calls)}
     if first is None:
         out.update(first_attempt=None, first_attempt_errors=None, iterations_to_compile=None,
                    hallucination_candidates=[])

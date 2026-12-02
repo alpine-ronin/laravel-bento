@@ -534,7 +534,24 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
 ## Step 9.3: First slice
 - Goal: task 1-crud in arms A, B, C; check the metrics are readable and the real cost per run.
 - Done when: 3 run dirs scored; cost per run recorded here; go/no-go for the rest.
-- Handoff:
+- Handoff (2026-12-02): 3 runs done and scored (`eval/runs/1-crud-{A,B,C}/`).
+  - Harness fix before running (user choice "restricted Bash"): `run.sh` had no permission flags, so `claude -p`
+    would have denied every edit and cargo call. Now `--permission-mode acceptEdits --add-dir ~/.cargo/registry`,
+    Bash limited to `cargo`, `ls`, `find`, `grep`, `cat`, `head`, `tail`, `wc`, same in all arms. The cargo wrapper is
+    found (`calls/` filled).
+  - Results: all three arms 5/5 acceptance, 0 first-attempt errors, compiled at the first compiling call. Agent tests
+    3/4/7. Turns 21/23/25. Cost **$0.256 / $0.260 / $0.269** (~0.37-0.46M cache read, 6.5-7.7k output tokens): about
+    10x under the 9.1 estimate. 12 remaining runs: ~$3-6 (tasks 2-5 are harder, assume up to 2x).
+  - Readings: task 1 does not discriminate (every arm perfect), so it says nothing about the kit; tasks 2-5 must.
+    C loaded the traps skill (read SKILL.md and orm/migrations/requests/testing.md) but made **0 MCP calls**.
+  - Fixes after the slice: `score.py` counted `cargo fmt` as the first attempt (B, C): first attempt and iterations
+    now use compiling calls only; added `permission_denials` and `mcp_calls`; the 3 runs re-scored. Denials were
+    1/4/5: compound commands (`D=$(...)`, `cd && cat > ... <<EOF`) and, in B, the official skill's
+    `scripts/docs-path.sh` (prints the crate's docs path), which handicapped B and C: now allowed in `run.sh`.
+  - Go/no-go: **go** for 9.4 (cost is low). Pending decision for 9.4: since the permissions changed, re-run
+    1-crud B and C (~$0.55) so all 15 runs share the same harness. Noise not measurable yet (no variance on task 1).
+  - Next action (9.4): `eval/run.sh 2-auth A` (then B, C, and tasks 3-5); after each task check `score.json`,
+    denials and `mcp_calls`; review hallucination candidates by hand.
 
 ## Step 9.4: Remaining runs
 - Goal: tasks 2-5 in the three arms (12 runs).

@@ -1,0 +1,206 @@
+diff --git a/database/migrations/2026_12_02_000000_create_posts_table.rs b/database/migrations/2026_12_02_000000_create_posts_table.rs
+new file mode 100644
+index 0000000..db31cd4
+--- /dev/null
++++ b/database/migrations/2026_12_02_000000_create_posts_table.rs
+@@ -0,0 +1,12 @@
++use laravel::db::AnyTransaction;
++
++pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("posts", |table| {
++            table.id();
++            table.string("title");
++            table.text("body");
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..8046ce6 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,2 @@
++pub mod posts;
+ pub mod welcome;
+diff --git a/src/http/handlers/posts.rs b/src/http/handlers/posts.rs
+new file mode 100644
+index 0000000..9165b58
+--- /dev/null
++++ b/src/http/handlers/posts.rs
+@@ -0,0 +1,44 @@
++use laravel::model::{create, update};
++use laravel::prelude::*;
++use serde_json::json;
++
++use crate::models::Post;
++
++#[laravel::input(fills = Post)]
++#[validate(anyone)]
++pub struct PostInput {
++    #[validate(required, max_length(255))]
++    pub title: String,
++    #[validate(required)]
++    pub body: String,
++}
++
++pub async fn index() -> laravel::Result<Json<Vec<Post>>> {
++    Ok(Json(Post::query().order_by(Post::id.asc()).get().await?))
++}
++
++pub async fn show(post: Post) -> Json<Post> {
++    Json(post)
++}
++
++pub async fn store(Valid(input): Valid<PostInput>) -> laravel::Result<(StatusCode, Json<Post>)> {
++    let post = create!(Post { ..input }).await?;
++
++    Ok((StatusCode::CREATED, Json(post)))
++}
++
++pub async fn update(mut post: Post, Valid(input): Valid<PostInput>) -> laravel::Result<Json<Post>> {
++    update!(post {
++        title: input.title,
++        body: input.body
++    })
++    .await?;
++
++    Ok(Json(post))
++}
++
++pub async fn destroy(post: Post) -> laravel::Result<Json<serde_json::Value>> {
++    post.delete().await?;
++
++    Ok(Json(json!({ "deleted": true })))
++}
+diff --git a/src/models/mod.rs b/src/models/mod.rs
+index 4cea044..8e2b63e 100644
+--- a/src/models/mod.rs
++++ b/src/models/mod.rs
+@@ -1,3 +1,5 @@
++mod post;
+ mod user;
+ 
++pub use post::Post;
+ pub use user::{User, UserFactory};
+diff --git a/src/models/post.rs b/src/models/post.rs
+new file mode 100644
+index 0000000..ca2f1e6
+--- /dev/null
++++ b/src/models/post.rs
+@@ -0,0 +1,11 @@
++use laravel::model::model;
++use laravel::time::Timestamp;
++
++#[model]
++pub struct Post {
++    pub id: i64,
++    pub title: String,
++    pub body: String,
++    pub created_at: Timestamp,
++    pub updated_at: Timestamp,
++}
+diff --git a/src/routes/web.rs b/src/routes/web.rs
+index 229ffc7..cb5c476 100644
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,11 +1,16 @@
+ use laravel::http::middleware::PreventRequestForgery;
+ use laravel::prelude::*;
++use laravel::routing::{Action, resource};
+ 
+-use crate::http::handlers::welcome;
++use crate::http::handlers::{posts, welcome};
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
+ 
++    route.without_middleware::<PreventRequestForgery>().group(|route| {
++        resource!(posts).except([Action::Create, Action::Edit]);
++    });
++
+     route
+         .fallback(async || laravel::abort(404))
+         .without_middleware::<PreventRequestForgery>();
+diff --git a/tests/posts.rs b/tests/posts.rs
+new file mode 100644
+index 0000000..ea2a789
+--- /dev/null
++++ b/tests/posts.rs
+@@ -0,0 +1,76 @@
++use laravel::testing::prelude::*;
++
++fn valid() -> serde_json::Value {
++    json!({ "title": "Hello", "body": "World" })
++}
++
++#[laravel::test]
++async fn posts_can_be_created_and_listed(app: Application) {
++    app.post("/posts")
++        .json(valid())
++        .await
++        .assert_created()
++        .assert_json(valid());
++    app.assert_database_has("posts", valid()).await;
++
++    app.get("/posts")
++        .await
++        .assert_ok()
++        .assert_json(json!([{ "title": "Hello" }]));
++}
++
++#[laravel::test]
++async fn a_post_can_be_shown(app: Application) {
++    app.post("/posts").json(valid()).await.assert_created();
++
++    app.get("/posts/1")
++        .await
++        .assert_ok()
++        .assert_json(json!({ "id": 1, "title": "Hello" }));
++    app.get("/posts/99").await.assert_not_found();
++}
++
++#[laravel::test]
++async fn a_post_can_be_updated(app: Application) {
++    app.post("/posts").json(valid()).await.assert_created();
++
++    app.put("/posts/1")
++        .json(json!({ "title": "New", "body": "Text" }))
++        .await
++        .assert_ok()
++        .assert_json(json!({ "title": "New", "body": "Text" }));
++    app.assert_database_has("posts", json!({ "title": "New" })).await;
++}
++
++#[laravel::test]
++async fn a_post_can_be_deleted(app: Application) {
++    app.post("/posts").json(valid()).await.assert_created();
++
++    app.delete("/posts/1").await.assert_ok();
++    app.assert_database_count("posts", 0).await;
++}
++
++#[laravel::test]
++async fn invalid_input_is_rejected(app: Application) {
++    app.post("/posts")
++        .json(json!({ "title": "", "body": "" }))
++        .await
++        .assert_unprocessable()
++        .assert_invalid(&["title", "body"]);
++    app.post("/posts")
++        .json(json!({ "title": "x".repeat(256), "body": "b" }))
++        .await
++        .assert_unprocessable()
++        .assert_invalid(&["title"]);
++
++    app.post("/posts").json(valid()).await.assert_created();
++    app.put("/posts/1")
++        .json(json!({ "title": "t" }))
++        .await
++        .assert_unprocessable();
++    app.put("/posts/1")
++        .json(json!({ "title": "", "body": "b" }))
++        .await
++        .assert_unprocessable()
++        .assert_invalid(&["title"]);
++}

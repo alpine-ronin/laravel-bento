@@ -68,7 +68,11 @@ export PATH=$eval_dir/bin:$HOME/.cargo/bin:$PATH
 
 command=(claude -p --model sonnet --max-turns 60 --output-format stream-json --verbose
     --setting-sources project --strict-mcp-config --mcp-config "$run/mcp.json"
-    --disallowedTools WebFetch,WebSearch)
+    --disallowedTools WebFetch,WebSearch
+    --permission-mode acceptEdits --add-dir "$HOME/.cargo/registry"
+    --allowedTools 'Bash(cargo *)' 'Bash(ls *)' 'Bash(find *)' 'Bash(grep *)' 'Bash(cat *)' 'Bash(head *)'
+    'Bash(tail *)' 'Bash(wc *)' 'Bash(.agents/skills/*/scripts/docs-path.sh)'
+    'Bash(sh .agents/skills/*/scripts/docs-path.sh)' 'Bash(bash .agents/skills/*/scripts/docs-path.sh)')
 printf '%q ' "${command[@]}" >"$run/command.txt"
 echo '< prompt.txt' >>"$run/command.txt"
 
