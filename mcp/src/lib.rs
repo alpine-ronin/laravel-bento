@@ -1,3 +1,4 @@
+pub mod docs;
 pub mod index;
 pub mod lock;
 
@@ -9,15 +10,20 @@ use rmcp::{ServerHandler, schemars, tool, tool_handler, tool_router};
 use serde::Deserialize;
 
 const LOOKUP_LIMIT: usize = 10;
+const SEARCH_LIMIT: usize = 5;
+const SEARCH_MAX: usize = 20;
 
 /// The index of the last resolved crate set, keyed by the package versions it was built from.
 type IndexCache = Arc<Mutex<Option<(String, Arc<index::Index>)>>>;
+/// The docs of the last resolved laravel-rust, keyed by its docs directory.
+type DocsCache = Arc<Mutex<Option<(PathBuf, Arc<docs::Docs>)>>>;
 
 #[derive(Debug, Clone)]
 pub struct Bento {
     project: PathBuf,
     cargo_home: PathBuf,
     index: IndexCache,
+    docs: DocsCache,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
@@ -25,6 +31,14 @@ pub struct LookupParams {
     /// A name (`Model`, `paginate`), a path (`laravel::model::Model`), a type and member
     /// (`Builder::paginate`) or a macro (`create!`, `#[model]`). Case-insensitive on the name.
     pub name: String,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct SearchParams {
+    /// Words to look for, such as `route model binding`, `fake queue` or `with_count`.
+    pub query: String,
+    /// Number of sections to return (default 5, at most 20).
+    pub limit: Option<usize>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
@@ -39,6 +53,7 @@ impl Bento {
             project,
             cargo_home,
             index: IndexCache::default(),
+            docs: DocsCache::default(),
         }
     }
 
@@ -63,6 +78,35 @@ impl Bento {
         let index = Arc::new(index::build(&report.laravel_rust, &report.packages)?);
         *cache = Some((key, Arc::clone(&index)));
         Ok(index)
+    }
+
+    /// The docs shipped in the laravel-rust crate the project's lock file resolves, read on first use.
+    pub fn docs(&self) -> Result<Arc<docs::Docs>, String> {
+        let report = lock::version_report(&self.project, &self.cargo_home)?;
+        let source = report
+            .packages
+            .iter()
+            .find(|p| p.name == "laravel-rust")
+            .and_then(|p| p.source_dir.as_deref())
+            .ok_or_else(|| {
+                format!(
+                    "the sources of laravel-rust {} are not in the cargo registry; run `cargo fetch` in the project",
+                    report.laravel_rust
+                )
+            })?;
+        let dir = PathBuf::from(source).join("docs");
+        let mut cache = self
+            .docs
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some((cached_dir, docs)) = cache.as_ref()
+            && *cached_dir == dir
+        {
+            return Ok(Arc::clone(docs));
+        }
+        let docs = Arc::new(docs::Docs::load(&report.laravel_rust, &dir)?);
+        *cache = Some((dir, Arc::clone(&docs)));
+        Ok(docs)
     }
 }
 
@@ -93,6 +137,17 @@ impl Bento {
         Parameters(params): Parameters<ModuleParams>,
     ) -> Result<Json<index::ModuleListing>, String> {
         self.index()?.list_module(&params.path).map(Json)
+    }
+
+    #[tool(
+        description = "Search the guides shipped in the laravel-rust crate the project resolves (its `docs/*.md`, the pages of laravel.com/rust/docs) and return the best-matching sections with file, line, heading, laravel.com URL and the section's Markdown. Use it to learn how a feature is meant to be used (`route model binding`, `fake queue`, `migration`); use lookup_symbol for an item's exact signature. The URLs show the latest release, which can differ from the locked version: the returned text is the locked version's."
+    )]
+    fn search_docs(
+        &self,
+        Parameters(params): Parameters<SearchParams>,
+    ) -> Result<Json<docs::DocSearch>, String> {
+        let limit = params.limit.unwrap_or(SEARCH_LIMIT).clamp(1, SEARCH_MAX);
+        self.docs()?.search(&params.query, limit).map(Json)
     }
 }
 

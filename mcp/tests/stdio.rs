@@ -47,7 +47,12 @@ fn initialize_list_and_call_over_stdio() {
         .collect();
     assert_eq!(
         names,
-        ["laravel_rust_version", "list_module", "lookup_symbol"]
+        [
+            "laravel_rust_version",
+            "list_module",
+            "lookup_symbol",
+            "search_docs"
+        ]
     );
 
     send(

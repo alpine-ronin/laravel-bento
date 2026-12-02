@@ -378,7 +378,30 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   return top sections with file, heading, line and the laravel.com URL if a mapping exists (check the docs site).
 - Done when: tests on the 0.1.4 docs (queries like "route model binding", "migration", "fake queue") return the
   right section first.
-- Handoff:
+- Handoff (2026-12-02): done.
+  - Docs site checked: every `docs/<page>.md` of 0.1.4 is served at `https://laravel.com/rust/docs/<page>` (200) except
+    `documentation.md` (the navigation, 404, not indexed); the site's heading ids are the `<a name="..">` that precede
+    headings in the Markdown (not slugs of the heading text: `records-in-route-parameters`). 1226 of 1314 headings have
+    one; the 88 others (page titles and some `####`) link to the page or the previous anchor. The site shows the latest
+    release, said in the tool description.
+  - `mcp/src/docs.rs`: splits each page at headings outside code fences (` ``` `/`~~~`; the docs have 300+ `#[..]`
+    lines in code), drops the page's table-of-contents links, BM25 (k1 1.2, b 0.75) with heading terms x4 and page
+    title/file name x2; sections matching more query words rank first. Tokens split at non-alphanumerics (`with_count`,
+    `mail::fake` → two words), light suffix stemmer (fake/fakes/faking, queue/queued), small stop-word list. Hits:
+    `file` (`docs/<page>.md`), `line`, `heading` trail, `url`, `score`, `text` (full section up to 3000 chars for the
+    first 3, 300 after) and `truncated`.
+  - Tool `search_docs { query, limit? }` (default 5, max 20) in `lib.rs`; docs read from `<laravel-rust source>/docs`
+    of the locked version, cached per process keyed by that directory; missing sources/docs are tool errors.
+  - Numbers (sandbox, release): load 43 ms (1314 sections), queries 0.03-0.3 ms; `fake queue` response 11.7 KB over
+    stdio. Release binary 7.7 MB.
+  - Known weak spot: no synonyms (`send email` ranks password-reset/verification sections above `mail.md`, whose
+    text says "mail"). Left as is.
+  - Tests: `tests/docs.rs` (8, real registry: the three done-when queries, anchor fallback, nav page and code headings
+    skipped, excerpt sizes, empty query, missing docs), 2 unit tests in `docs.rs`, `tests/stdio.rs` lists 4 tools.
+    23 pass; clippy `-D warnings` and fmt clean.
+  - Not committed (left for the user).
+  - Next action: step 8.4: list the traps of `research/traps.md` and the `compile_fail` blocks in `skills/` to decide
+    which are detectable from a snippet before writing `check_traps`.
 
 ## Step 8.4: `check_traps`
 - Goal: regex/token heuristics for the traps in `research/traps.md` that are detectable in a snippet, each warning
