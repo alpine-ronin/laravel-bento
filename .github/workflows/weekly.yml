@@ -1,0 +1,40 @@
+name: Weekly check against latest laravel-rust
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      LARAVEL_RUST_VERSION: "*"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Skill and rules code blocks
+        run: |
+          python3 tests/skills-compile/check.py
+          python3 tests/skills-compile/check.py rules
+      - name: Resolved laravel-rust version
+        if: always()
+        run: grep -A1 '^name = "laravel-rust"$' tests/skills-compile/work/Cargo.lock || true
+      - name: Open an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Weekly check failed against the latest laravel-rust"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          existing=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$TITLE" --body "Skill code blocks no longer compile against the latest laravel-rust and stable rustc: $RUN_URL"
+          fi

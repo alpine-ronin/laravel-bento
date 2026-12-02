@@ -283,7 +283,19 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
 - Goal: GitHub Actions running the harness on push, plus a weekly job against the latest `laravel-rust` that opens
   an issue on failure.
 - Done when: the workflow passes locally with `act` or is validated by `actionlint`; nothing pushed without approval.
-- Handoff:
+- Handoff (2026-12-02): done.
+  - `.github/workflows/ci.yml` (push, pull_request): rustc pinned to 1.100.0 (compile_fail blocks assert error
+    codes, which move between rustc releases), cache of registry + `target` keyed on `tests/skills-compile/Cargo.lock`;
+    runs `selftest.sh`, `check.py`, `check.py rules`, `gen_rules.py --check`.
+  - `.github/workflows/weekly.yml` (Monday 06:00 UTC + manual): stable rustc, `LARAVEL_RUST_VERSION=*`, `check.py`
+    and `check.py rules`, logs the resolved `laravel-rust` version; on failure opens an issue (or comments on the open
+    one with the same title) via `gh`, `issues: write`.
+  - Validated with `actionlint` 1.7.7 (Docker image `rhysd/actionlint`, includes shellcheck): clean. `act` not
+    installed, not used. Every CI step run locally: all pass. Weekly path run locally with a cold target dir and no
+    lock: PASS, resolved `laravel-rust` 0.1.4 (still the latest release).
+  - Not verified: the workflows on GitHub itself (nothing pushed). Not committed (left for the user).
+  - Next action: step 8 (MCP server): check the current official Rust MCP SDK crate and API first, then split the
+    step into sub-steps in this file.
 
 ## Step 8: MCP server (Phase 6, without `search_docs` if the user keeps the docs-in-crate finding)
 - Goal: Rust stdio server with the official Rust MCP SDK (check its current crate and API first):
