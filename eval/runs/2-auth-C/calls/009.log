@@ -1,0 +1,37 @@
+args: run -q -- serve --help
+cwd: ~/workspace/bento/eval/runs/2-auth-C/project
+time: 2026-12-02T16:36:21+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/web.rs
+?? src/http/handlers/dashboard.rs
+?? src/http/handlers/session.rs
+?? tests/session.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/routes/web.rs        | 6 +++++-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+--- output
+Serve the application
+
+Usage: laravel-rust-skeleton serve [OPTIONS]
+
+Options:
+      --host <ADDRESS>
+          The address to listen on, instead of the server configuration's
+
+      --port <PORT>
+          The port to listen on, instead of the server configuration's
+
+  -q, --quiet
+          Show errors only
+
+  -v, --verbose...
+          Increase output detail (-v, -vv, -vvv)
+
+  -n, --no-interaction
+          Use prompt defaults without asking questions
+
+  -h, --help
+          Print help

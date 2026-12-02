@@ -1,0 +1,51 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/a15449421ca49621/out/app-a15449421ca49621)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1c92003b3755bf65/out/laravel_rust_skeleton-1c92003b3755bf65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/dd09a6e02b7cdb96/out/api-dd09a6e02b7cdb96)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/author_books.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/6a15b71fc3467c23/out/author_books-6a15b71fc3467c23)
+
+running 4 tests
+test an_author_without_books_has_an_empty_list ... ok
+test an_authors_books_are_listed ... ok
+test listing_the_books_of_a_missing_author_is_not_found ... ok
+test deleting_an_author_deletes_their_books ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/books.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/bf93b0f1505ee348/out/books-bf93b0f1505ee348)
+
+running 2 tests
+test a_book_is_shown_with_its_author ... ok
+test showing_a_missing_book_is_not_found ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/welcome.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/c77d5f9dc3a4234a/out/welcome-c77d5f9dc3a4234a)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

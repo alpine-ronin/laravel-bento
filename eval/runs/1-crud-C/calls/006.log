@@ -1,0 +1,69 @@
+args: test
+cwd: ~/workspace/bento/eval/runs/1-crud-C/project
+time: 2026-12-02T16:31:36+01:00
+exit: 0
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/mod.rs
+?? database/migrations/2026_12_02_000000_create_posts_table.rs
+?? src/http/handlers/posts.rs
+?? src/models/post.rs
+?? src/routes/posts.rs
+?? tests/posts.rs
+--- diff
+ src/app.rs               | 2 ++
+ src/http/handlers/mod.rs | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/mod.rs        | 1 +
+ 4 files changed, 6 insertions(+)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/1-crud-C/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.48s
+     Running unittests src/lib.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/a15449421ca49621/out/app-a15449421ca49621)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/1c92003b3755bf65/out/laravel_rust_skeleton-1c92003b3755bf65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/dd09a6e02b7cdb96/out/api-dd09a6e02b7cdb96)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/posts.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/01dac0d8f8e36b3b/out/posts-01dac0d8f8e36b3b)
+
+running 8 tests
+test invalid_input_does_not_update_a_post ... ok
+test a_post_can_be_shown ... ok
+test a_post_can_be_created ... ok
+test a_post_can_be_deleted ... ok
+test posts_are_listed_newest_first ... ok
+test a_post_can_be_updated ... ok
+test a_missing_post_is_not_found ... ok
+test invalid_input_does_not_create_a_post ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/welcome.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/c77d5f9dc3a4234a/out/welcome-c77d5f9dc3a4234a)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

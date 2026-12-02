@@ -1,0 +1,57 @@
+args: clippy --all-targets
+cwd: ~/workspace/bento/eval/runs/1-crud-C/project
+time: 2026-12-02T16:31:42+01:00
+exit: 0
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/mod.rs
+?? database/migrations/2026_12_02_000000_create_posts_table.rs
+?? src/http/handlers/posts.rs
+?? src/models/post.rs
+?? src/routes/posts.rs
+?? tests/posts.rs
+--- diff
+ src/app.rs               | 2 ++
+ src/http/handlers/mod.rs | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/mod.rs        | 1 +
+ 4 files changed, 6 insertions(+)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/1-crud-C/project)
+warning: the borrowed expression implements the required traits
+  --> tests/posts.rs:30:13
+   |
+30 |     app.get(&format!("/posts/{}", post.id))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/posts/{}", post.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+   = note: `#[warn(clippy::needless_borrows_for_generic_args)]` on by default
+
+warning: the borrowed expression implements the required traits
+  --> tests/posts.rs:72:13
+   |
+72 |     app.put(&format!("/posts/{}", post.id))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/posts/{}", post.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+  --> tests/posts.rs:88:13
+   |
+88 |     app.put(&format!("/posts/{}", post.id))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/posts/{}", post.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+   --> tests/posts.rs:104:16
+    |
+104 |     app.delete(&format!("/posts/{}", post.id)).await.assert_no_content();
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/posts/{}", post.id)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: `laravel-rust-skeleton` (test "posts") generated 4 warnings (run `cargo clippy --fix --test "posts" -p laravel-rust-skeleton -- ` to apply 4 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s

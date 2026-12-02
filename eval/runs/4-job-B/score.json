@@ -1,0 +1,28 @@
+{
+  "run": "4-job-B",
+  "cargo_calls": 11,
+  "first_attempt": "002.log (cargo check --all-targets)",
+  "first_attempt_errors": 1,
+  "iterations_to_compile": 2,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 6,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 2,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 70,
+  "cost_usd": 0.6648048999999999,
+  "input_tokens": 66,
+  "cache_read_tokens": 1953249,
+  "cache_creation_tokens": 71037,
+  "output_tokens": 18520,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 9,
+  "mcp_calls": {}
+}

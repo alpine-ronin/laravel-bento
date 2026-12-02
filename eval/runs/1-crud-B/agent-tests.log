@@ -1,4 +1,4 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
      Running unittests src/lib.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/a15449421ca49621/out/app-a15449421ca49621)
 
 running 0 tests
@@ -16,22 +16,24 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test the_api_reports_laravels_version ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
      Running tests/posts.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/01dac0d8f8e36b3b/out/posts-01dac0d8f8e36b3b)
 
-running 2 tests
-test invalid_posts_are_rejected ... ok
-test posts_can_be_created_listed_shown_updated_and_deleted ... ok
+running 4 tests
+test creating_a_post_requires_valid_input ... ok
+test a_post_can_be_deleted ... ok
+test posts_can_be_listed_and_shown ... ok
+test a_post_can_be_updated ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
      Running tests/welcome.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/c77d5f9dc3a4234a/out/welcome-c77d5f9dc3a4234a)
 
 running 1 test
 test the_welcome_page_renders ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
    Doc-tests app
 

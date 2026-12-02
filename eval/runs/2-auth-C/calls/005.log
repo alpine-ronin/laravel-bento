@@ -1,0 +1,54 @@
+args: test
+cwd: ~/workspace/bento/eval/runs/2-auth-C/project
+time: 2026-12-02T16:35:59+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/web.rs
+?? src/http/handlers/dashboard.rs
+?? src/http/handlers/session.rs
+?? tests/session.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/routes/web.rs        | 6 +++++-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/2-auth-C/project)
+error[E0716]: temporary value dropped while borrowed
+  --> tests/session.rs:18:17
+   |
+18 |       let login = app
+   |  _________________^
+19 | |         .post("/login")
+20 | |         .json(json!({ "email": "ADA@example.com", "password": "password" }))
+21 | |         .await
+   | |______________^ creates a temporary value which is freed while still in use
+22 |           .assert_redirect_to("/dashboard")
+23 |           .assert_authenticated_as(&user);
+   |                                          - temporary value is freed at the end of this statement
+...
+26 |           .with_cookies_from(&login)
+   |                              ------ borrow later used here
+   |
+   = note: consider using a `let` binding to create a longer lived value
+
+error[E0716]: temporary value dropped while borrowed
+  --> tests/session.rs:91:18
+   |
+91 |       let logout = app
+   |  __________________^
+92 | |         .post("/logout")
+93 | |         .with_cookies_from(&login)
+94 | |         .await
+   | |______________^ creates a temporary value which is freed while still in use
+95 |           .assert_redirect_to("/")
+96 |           .assert_guest();
+   |                          - temporary value is freed at the end of this statement
+...
+99 |           .with_cookies_from(&logout)
+   |                              ------- borrow later used here
+   |
+   = note: consider using a `let` binding to create a longer lived value
+
+For more information about this error, try `rustc --explain E0716`.
+error: could not compile `laravel-rust-skeleton` (test "session") due to 2 previous errors

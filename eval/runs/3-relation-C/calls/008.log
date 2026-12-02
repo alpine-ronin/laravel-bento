@@ -1,0 +1,92 @@
+args: run -q -- list
+cwd: ~/workspace/bento/eval/runs/3-relation-C/project
+time: 2026-12-02T16:41:03+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_02_000000_create_authors_table.rs
+?? database/migrations/2026_12_02_000001_create_books_table.rs
+?? src/http/handlers/author_books.rs
+?? src/http/handlers/books.rs
+?? src/models/author.rs
+?? src/models/book.rs
+?? tests/books.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+--- output
+Laravel for Rust 0.1.4
+
+Usage: laravel-rust-skeleton [OPTIONS] <COMMAND>
+
+Options:
+  -q, --quiet           Show errors only
+  -v, --verbose...      Increase output detail (-v, -vv, -vvv)
+  -n, --no-interaction  Use prompt defaults without asking questions
+  -h, --help            Print help
+  -V, --version         Print version
+
+Commands:
+  help                  Display help for a command
+  inspire               Display an inspiring quote...
+  list                  List the available commands
+  migrate               Run the pending migrations
+  serve                 Serve the application
+
+ cache
+  cache:clear           Clear the application cache
+  cache:prune           Prune expired cache entries
+
+ db
+  db:seed               Seed the database
+
+ feature
+  feature:purge         Delete stored feature values
+
+ key
+  key:generate          Generate an application key
+
+ make
+  make:migration        Create a migration
+
+ migrate
+  migrate:fresh         Drop all tables and run every migration
+  migrate:status        List migrations and their status
+
+ queue
+  queue:clear           Delete all jobs on a queue
+  queue:continue        Continue a paused queue
+  queue:failed          List failed queue jobs
+  queue:flush           Delete failed queue jobs
+  queue:forget          Delete a failed queue job
+  queue:pause           Pause a queue
+  queue:prune-batches   Delete old batches
+  queue:restart         Restart the queue workers
+  queue:retry           Retry failed queue jobs
+  queue:retry-batch     Retry the failed jobs of batches
+  queue:work            Process jobs on the queue
+
+ route
+  route:list            List registered routes
+
+ schedule
+  schedule:clear-cache  Clear scheduled task overlap locks
+  schedule:interrupt    Interrupt the current scheduler run
+  schedule:list         List scheduled tasks
+  schedule:run          Run due scheduled tasks
+  schedule:work         Run the scheduler every minute
+
+ schema
+  schema:dump           Dump the database schema to a file
+
+ workflow
+  workflow:cancel       Cancel workflow runs, by ID or by a filter
+  workflow:list         List workflow runs, newest first
+  workflow:prune        Delete old workflow runs
+  workflow:recover      Wake overdue workflow runs
+  workflow:retry        Continue failed workflow runs from the step that failed
+  workflow:show         Show a workflow run with its steps

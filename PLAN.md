@@ -556,7 +556,36 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
 ## Step 9.4: Remaining runs
 - Goal: tasks 2-5 in the three arms (12 runs).
 - Done when: 15 run dirs scored.
-- Handoff:
+- Handoff (2026-12-02): 15 run dirs scored, all on the 9.3 harness (user chose to re-run 1-crud B and C). 14 runs
+  this step cost **$6.13** ($0.22-0.69 per run). No run hit an API error or the turn cap (`num_turns` can exceed 60:
+  it counts differently from `--max-turns`, subtype is `success` everywhere).
+  - Table (first-attempt errors / iterations to compile / agent tests / acceptance / turns / cost), A | B | C:
+    - 1-crud: 0/1/3/5-5/21/$0.26 | 0/1/6/5-5/20/$0.22 | 1/3/10/5-5/47/$0.69
+    - 2-auth: 0/1/7/5-5/31/$0.41 | 0/1/9/5-5/35/$0.39 | 0/1/9/5-5/28/$0.37
+    - 3-relation: 0/1/7/3-3/56/$0.47 | 0/1/8/3-3/41/$0.43 | 0/1/7/3-3/30/$0.33
+    - 4-job: 0/2/7/2-2/63/$0.68 | 1/2/6/2-2/70/$0.66 | 0/2/8/2-2/40/$0.54
+    - 5-test: 3/3/7/5-5/37/$0.39 | 3/3/7/5-5/29/$0.30 | 0/1/7/5-5/19/$0.25
+  - Hallucinated `laravel::` APIs: **0 in all 15 runs**. The only candidates (5-test A, B) were a missing
+    `use serde::Serialize`, not an invented API. 5-test is the one task where C is clearly ahead (0 first-attempt
+    errors vs 3, 1 iteration vs 3, fewest turns and cost). C also used the fewest turns in tasks 2-5.
+  - Acceptance fix: 4-job B and C first failed `a_visitor_subscribes` with a 302: following the official skills,
+    they wrote a form handler returning `Redirect::back()` (C with a flash), while A returned JSON. `TASK.md` does not
+    fix the response, so the test was too strict: it now accepts any status < 400 (`eval/acceptance/4-job.rs`),
+    `validate.sh 4-job` still passes on the reference and fails on bare; 4-job A/B/C re-scored, all 2/2. Worth a line
+    in 9.5: the official skills steer toward web form + redirect, not JSON.
+  - MCP: **0 bento MCP calls in all 5 C runs**. C did read the traps skill (testing.md x7, orm/migrations/requests
+    x6, queues/routing x3, auth x2). So C measures "official skills + traps skill", not the MCP server.
+  - Denials (4-9 per run, every arm alike): mostly smoke-test attempts outside the allowed Bash list (`cd ... &&`
+    27, `curl` 11, `git` 7, `sed` 7, `mktemp`, env-prefixed `cargo`). Same handicap in every arm; mention in 9.5.
+  - Not done: hand review of silent bugs (task 3 cascade delete; task 4 stored subscriber, `database` queue,
+    tries/backoff, welcomed flag); it belongs in 9.5 with the diffs (`eval/runs/<run>/final.diff`).
+  - Decision (user, 2026-12-02): **no repeat** of 5-test. Its A/B "3 errors" are one mistake (missing
+    `use serde::Serialize`, cascading into 2 `E0277` handler errors), fixed in one more compile; a second run per arm
+    could not separate it from noise. RESULTS.md states the 5-test difference as one mistake on one run, noise
+    unmeasured. Possible later step (not planned): harder tasks aimed at traps the baseline falls into, plus one
+    needing lookups that should draw MCP calls.
+  - Next action (9.5): hand-review the silent bugs from the 15 `final.diff`, then write `eval/RESULTS.md` from the
+    `score.json` files and the notes above.
 
 ## Step 9.5: Results
 - Goal: `eval/RESULTS.md`: table (task x arm x metrics), honest analysis per task, links to raw logs.

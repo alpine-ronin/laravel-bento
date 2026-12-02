@@ -1,0 +1,22 @@
+args: run -q -- serve --port 8765
+cwd: ~/workspace/bento/eval/runs/1-crud-C/project
+time: 2026-12-02T16:32:04+01:00
+exit: 1
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/mod.rs
+?? database/migrations/2026_12_02_000000_create_posts_table.rs
+?? src/http/handlers/posts.rs
+?? src/models/post.rs
+?? src/routes/posts.rs
+?? tests/posts.rs
+--- diff
+ src/app.rs               | 2 ++
+ src/http/handlers/mod.rs | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/mod.rs        | 1 +
+ 4 files changed, 6 insertions(+)
+--- output
+failed to serve on `127.0.0.1:8765`: Address already in use (os error 98)

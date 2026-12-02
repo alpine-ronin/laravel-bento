@@ -1,10 +1,13 @@
 
 #[laravel::test]
 async fn a_visitor_subscribes(app: Application) {
-    app.post("/newsletter/subscribe")
+    // TASK.md does not fix the response: JSON or a redirect back to a form are both valid.
+    let status = app
+        .post("/newsletter/subscribe")
         .json(json!({ "email": "ada@example.com" }))
         .await
-        .assert_successful();
+        .status();
+    assert!(status.as_u16() < 400, "subscribe failed: {status}");
 }
 
 #[laravel::test]

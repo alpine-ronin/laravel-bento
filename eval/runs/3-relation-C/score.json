@@ -1,0 +1,28 @@
+{
+  "run": "3-relation-C",
+  "cargo_calls": 8,
+  "first_attempt": "002.log (cargo check)",
+  "first_attempt_errors": 0,
+  "iterations_to_compile": 1,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 3,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 30,
+  "cost_usd": 0.32580109999999995,
+  "input_tokens": 28,
+  "cache_read_tokens": 511471,
+  "cache_creation_tokens": 45317,
+  "output_tokens": 9333,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 5,
+  "mcp_calls": {}
+}

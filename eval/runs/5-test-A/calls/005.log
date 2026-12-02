@@ -1,0 +1,15 @@
+args: fmt --check
+cwd: ~/workspace/bento/eval/runs/5-test-A/project
+time: 2026-12-02T16:48:55+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/api.rs
+ M tests/api.rs
+?? src/http/handlers/contact.rs
+--- diff
+ src/http/handlers/mod.rs |  1 +
+ src/routes/api.rs        |  4 ++++
+ tests/api.rs             | 57 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 62 insertions(+)
+--- output

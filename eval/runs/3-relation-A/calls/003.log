@@ -1,0 +1,55 @@
+args: fmt --check
+cwd: ~/workspace/bento/eval/runs/3-relation-A/project
+time: 2026-12-02T16:37:56+01:00
+exit: 1
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_02_000000_create_authors_table.rs
+?? database/migrations/2026_12_02_000001_create_books_table.rs
+?? src/http/handlers/authors.rs
+?? src/http/handlers/books.rs
+?? src/models/author.rs
+?? src/models/book.rs
+?? tests/library.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+--- output
+Diff in ~/workspace/bento/eval/runs/3-relation-A/project/tests/library.rs:32:
+ 
+ #[laravel::test]
+ async fn a_book_is_shown_with_its_author(app: Application) -> laravel::Result<()> {
+[31m-    let author = Author::factory()
+(B[m[31m-        .has(Author::books, Book::factory())
+(B[m[31m-        .create()
+(B[m[31m-        .await?;
+(B[m[32m+    let author = Author::factory().has(Author::books, Book::factory()).create().await?;
+(B[m     let book = &author.books[0];
+ 
+     app.get(&format!("/books/{}", book.id))
+Diff in ~/workspace/bento/eval/runs/3-relation-A/project/tests/library.rs:58:
+ 
+ #[laravel::test]
+ async fn deleting_an_author_deletes_their_books(app: Application) -> laravel::Result<()> {
+[31m-    let author = Author::factory()
+(B[m[31m-        .has(Author::books, Book::factory())
+(B[m[31m-        .create()
+(B[m[31m-        .await?;
+(B[m[32m+    let author = Author::factory().has(Author::books, Book::factory()).create().await?;
+(B[m     let book_id = author.books[0].id;
+     let other = Book::factory().create().await?;
+ 
+Diff in ~/workspace/bento/eval/runs/3-relation-A/project/tests/library.rs:68:
+     Author::find_or_fail(author.id).await?.delete().await?;
+ 
+[31m-    app.get(&format!("/books/{book_id}"))
+(B[m[31m-        .await
+(B[m[31m-        .assert_not_found();
+(B[m[32m+    app.get(&format!("/books/{book_id}")).await.assert_not_found();
+(B[m     app.get(&format!("/books/{}", other.id)).await.assert_ok();
+ 
+     Ok(())

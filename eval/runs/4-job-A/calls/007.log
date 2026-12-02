@@ -1,0 +1,72 @@
+args: fmt --check
+cwd: ~/workspace/bento/eval/runs/4-job-A/project
+time: 2026-12-02T16:43:32+01:00
+exit: 1
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_02_000000_create_subscribers_table.rs
+?? src/http/handlers/newsletter.rs
+?? src/jobs/
+?? src/models/subscriber.rs
+?? tests/newsletter.rs
+?? tests/newsletter_queue.rs
+--- diff
+ src/http/handlers/mod.rs | 1 +
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/web.rs        | 3 ++-
+ 4 files changed, 6 insertions(+), 1 deletion(-)
+--- output
+Diff in ~/workspace/bento/eval/runs/4-job-A/project/src/jobs/send_welcome_email.rs:16:
+ 
+         tracing::info!(subscriber_id = subscriber.id, "Welcome email sent");
+ 
+[31m-        update!(subscriber { welcomed_at: laravel::now() }).await?;
+(B[m[32m+        update!(subscriber {
+(B[m[32m+            welcomed_at: laravel::now()
+(B[m[32m+        })
+(B[m[32m+        .await?;
+(B[m 
+         Ok(())
+     }
+Diff in ~/workspace/bento/eval/runs/4-job-A/project/tests/newsletter.rs:13:
+         .await
+         .assert_created();
+ 
+[31m-    app.assert_database_has("subscribers", json!({ "email": "taylor@example.com", "welcomed_at": null }))
+(B[m[31m-        .await;
+(B[m[32m+    app.assert_database_has(
+(B[m[32m+        "subscribers",
+(B[m[32m+        json!({ "email": "taylor@example.com", "welcomed_at": null }),
+(B[m[32m+    )
+(B[m[32m+    .await;
+(B[m     queue.assert_pushed_times::<SendWelcomeEmail>(1);
+     queue.assert_pushed_where::<SendWelcomeEmail>(|job| job.connection() == "database");
+ }
+Diff in ~/workspace/bento/eval/runs/4-job-A/project/tests/newsletter.rs:21:
+ 
+ #[laravel::test]
+ async fn a_missing_malformed_or_taken_email_is_rejected(app: Application) -> laravel::Result<()> {
+[31m-    create!(Subscriber { email: "taken@example.com" }).await?;
+(B[m[32m+    create!(Subscriber {
+(B[m[32m+        email: "taken@example.com"
+(B[m[32m+    })
+(B[m[32m+    .await?;
+(B[m     let queue = queue::fake();
+ 
+     for body in [
+Diff in ~/workspace/bento/eval/runs/4-job-A/project/tests/newsletter.rs:44:
+ 
+ #[laravel::test]
+ async fn the_job_marks_the_subscriber_as_welcomed(app: Application) -> laravel::Result<()> {
+[31m-    let subscriber = create!(Subscriber { email: "taylor@example.com" }).await?;
+(B[m[32m+    let subscriber = create!(Subscriber {
+(B[m[32m+        email: "taylor@example.com"
+(B[m[32m+    })
+(B[m[32m+    .await?;
+(B[m 
+     app.job(SendWelcomeEmail {
+         subscriber_id: subscriber.id,

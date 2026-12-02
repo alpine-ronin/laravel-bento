@@ -1,0 +1,63 @@
+args: run -q -- queue:work --help
+cwd: ~/workspace/bento/eval/runs/4-job-B/project
+time: 2026-12-02T16:45:27+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_02_000000_create_subscribers_table.rs
+?? src/http/handlers/newsletter_subscriptions.rs
+?? src/jobs/
+?? src/models/subscriber.rs
+?? tests/newsletter.rs
+--- diff
+ src/http/handlers/mod.rs | 1 +
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/web.rs        | 3 ++-
+ 4 files changed, 6 insertions(+), 1 deletion(-)
+--- output
+Process jobs on the queue
+
+Usage: laravel-rust-skeleton queue:work [OPTIONS] [CONNECTION]
+
+Arguments:
+  [CONNECTION]
+          The queue connection to work
+
+Options:
+      --queue <QUEUES>
+          The queues to work, in priority order, as `high,default`, instead of the connection's
+
+      --concurrency <COUNT>
+          How many jobs to run at the same time
+          
+          [default: 1]
+
+      --sleep <SECONDS>
+          How many seconds to wait before checking again when no job is available
+          
+          [default: 3]
+
+      --max-jobs <COUNT>
+          Stop after taking this many jobs, once they finish
+
+      --max-time <SECONDS>
+          Stop after this many seconds, once running jobs finish
+
+      --stop-when-empty
+          Stop once no job is available
+
+  -q, --quiet
+          Show errors only
+
+  -v, --verbose...
+          Increase output detail (-v, -vv, -vvv)
+
+  -n, --no-interaction
+          Use prompt defaults without asking questions
+
+  -h, --help
+          Print help

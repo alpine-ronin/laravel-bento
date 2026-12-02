@@ -1,0 +1,17 @@
+args: check
+cwd: ~/workspace/bento/eval/runs/2-auth-C/project
+time: 2026-12-02T16:35:53+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/web.rs
+?? src/http/handlers/dashboard.rs
+?? src/http/handlers/session.rs
+?? tests/session.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/routes/web.rs        | 6 +++++-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/2-auth-C/project)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.69s

@@ -1,20 +1,84 @@
-args: clippy --all-targets
+args: test
 cwd: ~/workspace/bento/eval/runs/1-crud-C/project
-time: 2026-12-02T15:48:14+01:00
-exit: 0
+time: 2026-12-02T16:31:24+01:00
+exit: 101
 --- status
+ M src/app.rs
  M src/http/handlers/mod.rs
  M src/models/mod.rs
- M src/routes/web.rs
+ M src/routes/mod.rs
 ?? database/migrations/2026_12_02_000000_create_posts_table.rs
 ?? src/http/handlers/posts.rs
 ?? src/models/post.rs
+?? src/routes/posts.rs
 ?? tests/posts.rs
 --- diff
+ src/app.rs               | 2 ++
  src/http/handlers/mod.rs | 1 +
  src/models/mod.rs        | 2 ++
- src/routes/web.rs        | 7 ++++++-
- 3 files changed, 9 insertions(+), 1 deletion(-)
+ src/routes/mod.rs        | 1 +
+ 4 files changed, 6 insertions(+)
 --- output
    Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/1-crud-C/project)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.24s
+error[E0277]: this function can't handle requests
+   --> src/routes/posts.rs:7:26
+    |
+  7 |     route.post("/posts", posts::store);
+    |           ----           ^^^^^^^^^^^^ not a handler
+    |           |
+    |           required by a bound introduced by this call
+    |
+    = help: the trait `laravel::routing::Handler<_>` is not implemented for fn item `fn(Valid<PostInput>) -> impl Future<Output = Result<_, Error>> {store}`
+    = note: an argument that reads the request body, such as `Valid<T>`, `ValidRequest<T>`, `Json<T>` or `Request`, must be the last argument
+    = note: every argument must be an extractor, such as `Inject<T>`, `Params<T>`, `Session` or `Auth<T>`, and the handler must be async and return a response
+    = note: add `#[laravel::routing::debug_handler]` to the handler to see which part is wrong
+help: the trait `laravel::routing::Handler<(laravel::broadcast::Channels,)>` is implemented for `laravel::broadcast::Channels`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.1.4/src/broadcast/channels.rs:323:1
+    |
+323 | impl crate::routing::Handler<(Channels,)> for Channels {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `laravel::prelude::Router::post`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.1.4/src/routing/router.rs:109:12
+    |
+ 94 | impl Router {
+...
+107 |     pub fn post<H, T>(&mut self, uri: &str, handler: H) -> &mut Route
+108 |     where
+109 |         H: Handler<T>,
+    |            ^^^^^^^^^^ required by this bound in `Router::post`
+    = note: the full name for the type has been written to '~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/9d3cd211d4c51cc7/out/app-9d3cd211d4c51cc7.long-type-8541958141493288215.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: this function can't handle requests
+   --> src/routes/posts.rs:7:26
+    |
+  7 |     route.post("/posts", posts::store);
+    |           ----           ^^^^^^^^^^^^ not a handler
+    |           |
+    |           required by a bound introduced by this call
+    |
+    = help: the trait `laravel::routing::Handler<_>` is not implemented for fn item `fn(Valid<PostInput>) -> impl Future<Output = Result<_, Error>> {store}`
+    = note: an argument that reads the request body, such as `Valid<T>`, `ValidRequest<T>`, `Json<T>` or `Request`, must be the last argument
+    = note: every argument must be an extractor, such as `Inject<T>`, `Params<T>`, `Session` or `Auth<T>`, and the handler must be async and return a response
+    = note: add `#[laravel::routing::debug_handler]` to the handler to see which part is wrong
+help: the trait `laravel::routing::Handler<(laravel::broadcast::Channels,)>` is implemented for `laravel::broadcast::Channels`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.1.4/src/broadcast/channels.rs:323:1
+    |
+323 | impl crate::routing::Handler<(Channels,)> for Channels {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `laravel::prelude::Router::post`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.1.4/src/routing/router.rs:109:12
+    |
+ 94 | impl Router {
+...
+107 |     pub fn post<H, T>(&mut self, uri: &str, handler: H) -> &mut Route
+108 |     where
+109 |         H: Handler<T>,
+    |            ^^^^^^^^^^ required by this bound in `Router::post`
+    = note: the full name for the type has been written to '~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/a15449421ca49621/out/app-a15449421ca49621.long-type-11468844025504886551.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `laravel-rust-skeleton` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `laravel-rust-skeleton` (lib test) due to 1 previous error

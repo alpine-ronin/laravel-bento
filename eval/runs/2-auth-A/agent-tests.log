@@ -1,0 +1,44 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/a15449421ca49621/out/app-a15449421ca49621)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/1c92003b3755bf65/out/laravel_rust_skeleton-1c92003b3755bf65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/dd09a6e02b7cdb96/out/api-dd09a6e02b7cdb96)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/auth.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/617ec9f5d1ca1c32/out/auth-617ec9f5d1ca1c32)
+
+running 5 tests
+test the_login_input_is_validated ... ok
+test guests_cannot_reach_protected_routes ... ok
+test users_can_log_in_see_the_dashboard_and_log_out ... ok
+test wrong_credentials_are_rejected ... ok
+test repeated_login_attempts_are_throttled ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/welcome.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/c77d5f9dc3a4234a/out/welcome-c77d5f9dc3a4234a)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

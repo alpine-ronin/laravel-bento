@@ -25,7 +25,7 @@ index 3d8b2be..8046ce6 100644
  pub mod welcome;
 diff --git a/src/http/handlers/posts.rs b/src/http/handlers/posts.rs
 new file mode 100644
-index 0000000..59b72ee
+index 0000000..e93ddd4
 --- /dev/null
 +++ b/src/http/handlers/posts.rs
 @@ -0,0 +1,40 @@
@@ -45,7 +45,7 @@ index 0000000..59b72ee
 +}
 +
 +pub async fn index() -> laravel::Result<Json<Vec<Post>>> {
-+    Ok(Json(Post::all().await?))
++    Ok(Json(Post::query().order_by(Post::id.asc()).get().await?))
 +}
 +
 +pub async fn show(post: Post) -> Json<Post> {
@@ -97,12 +97,13 @@ index 0000000..ca2f1e6
 +    pub updated_at: Timestamp,
 +}
 diff --git a/src/routes/web.rs b/src/routes/web.rs
-index 229ffc7..79d41ad 100644
+index 229ffc7..af85b7e 100644
 --- a/src/routes/web.rs
 +++ b/src/routes/web.rs
-@@ -1,11 +1,20 @@
+@@ -1,11 +1,16 @@
  use laravel::http::middleware::PreventRequestForgery;
  use laravel::prelude::*;
++use laravel::routing::{Action, resource};
  
 -use crate::http::handlers::welcome;
 +use crate::http::handlers::{posts, welcome};
@@ -110,81 +111,73 @@ index 229ffc7..79d41ad 100644
  pub fn routes(route: &mut Router) {
      route.get("/", welcome::show);
  
-+    route.without_middleware::<PreventRequestForgery>().group(|route| {
-+        route.get("/posts", posts::index);
-+        route.post("/posts", posts::store);
-+        route.get("/posts/{post}", posts::show);
-+        route.put("/posts/{post}", posts::update);
-+        route.patch("/posts/{post}", posts::update);
-+        route.delete("/posts/{post}", posts::destroy);
-+    });
++    resource!(posts)
++        .except([Action::Create, Action::Edit])
++        .without_middleware::<PreventRequestForgery>();
 +
      route
          .fallback(async || laravel::abort(404))
          .without_middleware::<PreventRequestForgery>();
 diff --git a/tests/posts.rs b/tests/posts.rs
 new file mode 100644
-index 0000000..373ba81
+index 0000000..f9a84d9
 --- /dev/null
 +++ b/tests/posts.rs
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,57 @@
 +use laravel::testing::prelude::*;
 +
 +#[laravel::test]
-+async fn posts_can_be_created_listed_shown_updated_and_deleted(app: Application) {
-+    app.post("/posts")
-+        .json(json!({ "title": "Hello", "body": "World" }))
-+        .await
-+        .assert_created()
-+        .assert_json(json!({ "title": "Hello", "body": "World" }));
-+
-+    app.get("/posts")
-+        .await
-+        .assert_ok()
-+        .assert_json_count(1)
-+        .assert_json_path("0.title", "Hello");
-+
-+    app.get("/posts/1")
-+        .await
-+        .assert_ok()
-+        .assert_json(json!({ "id": 1, "title": "Hello" }));
-+
-+    app.put("/posts/1")
-+        .json(json!({ "title": "Changed", "body": "Body" }))
-+        .await
-+        .assert_ok()
-+        .assert_json(json!({ "title": "Changed", "body": "Body" }));
-+
-+    app.get("/posts/1").await.assert_json(json!({ "title": "Changed" }));
-+
-+    app.delete("/posts/1").await.assert_no_content();
-+    app.get("/posts/1").await.assert_not_found();
-+}
-+
-+#[laravel::test]
-+async fn invalid_posts_are_rejected(app: Application) {
-+    app.post("/posts")
-+        .json(json!({ "body": "World" }))
-+        .await
-+        .assert_unprocessable();
-+
-+    app.post("/posts")
-+        .json(json!({ "title": "x".repeat(256), "body": "World" }))
-+        .await
-+        .assert_unprocessable();
-+
-+    app.post("/posts")
-+        .json(json!({ "title": "Hello", "body": "" }))
-+        .await
-+        .assert_unprocessable();
-+
++async fn posts_can_be_listed_and_shown(app: Application) {
 +    app.post("/posts")
 +        .json(json!({ "title": "Hello", "body": "World" }))
 +        .await
 +        .assert_created();
 +
-+    app.put("/posts/1")
-+        .json(json!({ "title": "", "body": "World" }))
++    app.get("/posts").await.assert_ok().assert_json_count(1);
++    app.get("/posts/1").await.assert_ok().assert_json_path("title", "Hello");
++    app.get("/posts/99").await.assert_not_found();
++}
++
++#[laravel::test]
++async fn creating_a_post_requires_valid_input(app: Application) {
++    app.post("/posts")
++        .json(json!({ "body": "World" }))
 +        .await
 +        .assert_unprocessable();
++    app.post("/posts")
++        .json(json!({ "title": "Hello" }))
++        .await
++        .assert_unprocessable();
++    app.post("/posts")
++        .json(json!({ "title": "x".repeat(256), "body": "World" }))
++        .await
++        .assert_unprocessable();
++}
++
++#[laravel::test]
++async fn a_post_can_be_updated(app: Application) {
++    app.post("/posts")
++        .json(json!({ "title": "Hello", "body": "World" }))
++        .await;
++
++    app.put("/posts/1")
++        .json(json!({ "title": "New", "body": "Text" }))
++        .await
++        .assert_ok()
++        .assert_json_path("title", "New");
++    app.get("/posts/1").await.assert_json_path("body", "Text");
++    app.put("/posts/1")
++        .json(json!({ "title": "", "body": "Text" }))
++        .await
++        .assert_unprocessable();
++}
++
++#[laravel::test]
++async fn a_post_can_be_deleted(app: Application) {
++    app.post("/posts")
++        .json(json!({ "title": "Hello", "body": "World" }))
++        .await;
++
++    app.delete("/posts/1").await.assert_no_content();
++    app.get("/posts/1").await.assert_not_found();
 +}

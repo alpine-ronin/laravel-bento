@@ -1,0 +1,91 @@
+args: test
+cwd: ~/workspace/bento/eval/runs/4-job-B/project
+time: 2026-12-02T16:45:24+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_02_000000_create_subscribers_table.rs
+?? src/http/handlers/newsletter_subscriptions.rs
+?? src/jobs/
+?? src/models/subscriber.rs
+?? tests/newsletter.rs
+--- diff
+ src/http/handlers/mod.rs | 1 +
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/web.rs        | 3 ++-
+ 4 files changed, 6 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/4-job-B/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.80s
+     Running unittests src/lib.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/a15449421ca49621/out/app-a15449421ca49621)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1c92003b3755bf65/out/laravel_rust_skeleton-1c92003b3755bf65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/dd09a6e02b7cdb96/out/api-dd09a6e02b7cdb96)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/newsletter.rs (~/workspace/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/51c5a57e9a3fadd3/out/newsletter-51c5a57e9a3fadd3)
+
+running 4 tests
+test subscribing_stores_the_subscriber_and_queues_the_welcome_email ... ok
+test a_failing_welcome_email_is_retried_three_times_ten_seconds_apart ... FAILED
+test a_database_worker_welcomes_the_subscriber ... FAILED
+test invalid_or_duplicate_emails_are_rejected ... ok
+
+failures:
+
+---- a_failing_welcome_email_is_retried_three_times_ten_seconds_apart stdout ----
+
+thread 'a_failing_welcome_email_is_retried_three_times_ten_seconds_apart' (2433702) panicked at tests/newsletter.rs:83:57:
+expected exit code 0
+exit code: 2
+stdout:
+
+stderr:
+unexpected argument `--once`
+
+Usage: app queue:work [OPTIONS] [CONNECTION]
+
+For more information, try `--help`.
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_database_worker_welcomes_the_subscriber stdout ----
+
+thread 'a_database_worker_welcomes_the_subscriber' (2433701) panicked at tests/newsletter.rs:64:53:
+expected exit code 0
+exit code: 2
+stdout:
+
+stderr:
+unexpected argument `--once`
+
+Usage: app queue:work [OPTIONS] [CONNECTION]
+
+For more information, try `--help`.
+
+
+
+failures:
+    a_database_worker_welcomes_the_subscriber
+    a_failing_welcome_email_is_retried_three_times_ten_seconds_apart
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test newsletter`

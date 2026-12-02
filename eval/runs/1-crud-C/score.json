@@ -1,12 +1,12 @@
 {
   "run": "1-crud-C",
-  "cargo_calls": 3,
-  "first_attempt": "002.log (cargo test)",
-  "first_attempt_errors": 0,
-  "iterations_to_compile": 1,
+  "cargo_calls": 20,
+  "first_attempt": "002.log (cargo check)",
+  "first_attempt_errors": 1,
+  "iterations_to_compile": 3,
   "hallucination_candidates": [],
   "agent_tests": {
-    "passed": 7,
+    "passed": 10,
     "failed": 0,
     "compiled": true
   },
@@ -15,14 +15,14 @@
     "failed": 0,
     "compiled": true
   },
-  "turns": 25,
-  "cost_usd": 0.2689052,
-  "input_tokens": 30,
-  "cache_read_tokens": 455172,
-  "cache_creation_tokens": 36592,
-  "output_tokens": 7696,
+  "turns": 47,
+  "cost_usd": 0.6921520999999999,
+  "input_tokens": 50,
+  "cache_read_tokens": 1588741,
+  "cache_creation_tokens": 88277,
+  "output_tokens": 18007,
   "is_error": false,
   "subtype": "success",
-  "permission_denials": 5,
+  "permission_denials": 7,
   "mcp_calls": {}
 }

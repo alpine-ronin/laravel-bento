@@ -1,0 +1,1 @@
+{"mcpServers":{"bento":{"command":"~/workspace/bento/mcp/target/release/bento-mcp","args":["--project","~/workspace/bento/eval/runs/3-relation-C/project"]}}}

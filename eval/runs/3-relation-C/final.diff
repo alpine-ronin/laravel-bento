@@ -1,0 +1,230 @@
+diff --git a/database/migrations/2026_12_02_000000_create_authors_table.rs b/database/migrations/2026_12_02_000000_create_authors_table.rs
+new file mode 100644
+index 0000000..a76249e
+--- /dev/null
++++ b/database/migrations/2026_12_02_000000_create_authors_table.rs
+@@ -0,0 +1,11 @@
++use laravel::db::AnyTransaction;
++
++pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("authors", |table| {
++            table.id();
++            table.string("name");
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/database/migrations/2026_12_02_000001_create_books_table.rs b/database/migrations/2026_12_02_000001_create_books_table.rs
+new file mode 100644
+index 0000000..929c1f9
+--- /dev/null
++++ b/database/migrations/2026_12_02_000001_create_books_table.rs
+@@ -0,0 +1,16 @@
++use laravel::db::AnyTransaction;
++
++pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("books", |table| {
++            table.id();
++            table
++                .foreign_id("author_id")
++                .index()
++                .constrained()
++                .cascade_on_delete();
++            table.string("title");
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/src/http/handlers/author_books.rs b/src/http/handlers/author_books.rs
+new file mode 100644
+index 0000000..c293f2f
+--- /dev/null
++++ b/src/http/handlers/author_books.rs
+@@ -0,0 +1,9 @@
++use laravel::prelude::*;
++
++use crate::models::{Author, Book};
++
++pub async fn index(author: Author) -> laravel::Result<Json<Vec<Book>>> {
++    let books = author.books().order_by(Book::id.asc()).get().await?;
++
++    Ok(Json(books))
++}
+diff --git a/src/http/handlers/books.rs b/src/http/handlers/books.rs
+new file mode 100644
+index 0000000..fac6ae1
+--- /dev/null
++++ b/src/http/handlers/books.rs
+@@ -0,0 +1,9 @@
++use laravel::prelude::*;
++
++use crate::models::Book;
++
++pub async fn show(mut book: Book) -> laravel::Result<Json<Book>> {
++    book.load(Book::author).await?;
++
++    Ok(Json(book))
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..cb77a40 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,3 @@
++pub mod author_books;
++pub mod books;
+ pub mod welcome;
+diff --git a/src/models/author.rs b/src/models/author.rs
+new file mode 100644
+index 0000000..6325cb9
+--- /dev/null
++++ b/src/models/author.rs
+@@ -0,0 +1,15 @@
++use laravel::model::{HasMany, model};
++use laravel::time::Timestamp;
++
++use super::Book;
++
++#[model]
++pub struct Author {
++    pub id: i64,
++    pub name: String,
++    pub created_at: Timestamp,
++    pub updated_at: Timestamp,
++
++    #[has_many]
++    pub books: HasMany<Book>,
++}
+diff --git a/src/models/book.rs b/src/models/book.rs
+new file mode 100644
+index 0000000..c9f43ce
+--- /dev/null
++++ b/src/models/book.rs
+@@ -0,0 +1,16 @@
++use laravel::model::{BelongsTo, model};
++use laravel::time::Timestamp;
++
++use super::Author;
++
++#[model]
++pub struct Book {
++    pub id: i64,
++    pub author_id: i64,
++    pub title: String,
++    pub created_at: Timestamp,
++    pub updated_at: Timestamp,
++
++    #[belongs_to]
++    pub author: BelongsTo<Author>,
++}
+diff --git a/src/models/mod.rs b/src/models/mod.rs
+index 4cea044..f3831da 100644
+--- a/src/models/mod.rs
++++ b/src/models/mod.rs
+@@ -1,3 +1,7 @@
++mod author;
++mod book;
+ mod user;
+ 
++pub use author::Author;
++pub use book::Book;
+ pub use user::{User, UserFactory};
+diff --git a/src/routes/web.rs b/src/routes/web.rs
+index 229ffc7..13238c8 100644
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,10 +1,12 @@
+ use laravel::http::middleware::PreventRequestForgery;
+ use laravel::prelude::*;
+ 
+-use crate::http::handlers::welcome;
++use crate::http::handlers::{author_books, books, welcome};
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
++    route.get("/authors/{author}/books", author_books::index);
++    route.get("/books/{book}", books::show);
+ 
+     route
+         .fallback(async || laravel::abort(404))
+diff --git a/tests/books.rs b/tests/books.rs
+new file mode 100644
+index 0000000..854f739
+--- /dev/null
++++ b/tests/books.rs
+@@ -0,0 +1,74 @@
++use app::models::{Author, Book};
++use laravel::model::create;
++use laravel::testing::prelude::*;
++
++async fn author(name: &str) -> Author {
++    create!(Author { name: name }).await.unwrap()
++}
++
++async fn book(author: &Author, title: &str) -> Book {
++    create!(Book {
++        author_id: author.id,
++        title: title,
++    })
++    .await
++    .unwrap()
++}
++
++#[laravel::test]
++async fn an_authors_books_are_listed_without_other_authors_books(app: Application) {
++    let le_guin = author("Ursula K. Le Guin").await;
++    let herbert = author("Frank Herbert").await;
++    let first = book(&le_guin, "A Wizard of Earthsea").await;
++    book(&herbert, "Dune").await;
++    let second = book(&le_guin, "The Dispossessed").await;
++
++    app.get(format!("/authors/{}/books", le_guin.id))
++        .await
++        .assert_ok()
++        .assert_json(json!([
++            { "id": first.id, "author_id": le_guin.id, "title": "A Wizard of Earthsea" },
++            { "id": second.id, "author_id": le_guin.id, "title": "The Dispossessed" },
++        ]));
++}
++
++#[laravel::test]
++async fn an_author_without_books_has_an_empty_list(app: Application) {
++    let author = author("New Author").await;
++
++    app.get(format!("/authors/{}/books", author.id))
++        .await
++        .assert_ok()
++        .assert_json(json!([]));
++}
++
++#[laravel::test]
++async fn a_book_is_shown_with_its_author(app: Application) {
++    let herbert = author("Frank Herbert").await;
++    let dune = book(&herbert, "Dune").await;
++
++    app.get(format!("/books/{}", dune.id))
++        .await
++        .assert_ok()
++        .assert_json(json!({
++            "id": dune.id,
++            "title": "Dune",
++            "author": { "id": herbert.id, "name": "Frank Herbert" },
++        }));
++}
++
++#[laravel::test]
++async fn missing_authors_and_books_are_not_found(app: Application) {
++    app.get("/authors/999/books").await.assert_not_found();
++    app.get("/books/999").await.assert_not_found();
++}
++
++#[laravel::test]
++async fn deleting_an_author_deletes_their_books(_app: Application) {
++    let herbert = author("Frank Herbert").await;
++    let dune = book(&herbert, "Dune").await;
++
++    herbert.delete().await.unwrap();
++
++    assert!(Book::find(dune.id).await.unwrap().is_none());
++}

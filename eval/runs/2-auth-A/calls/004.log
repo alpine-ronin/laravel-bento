@@ -1,0 +1,37 @@
+args: fmt --check
+cwd: ~/workspace/bento/eval/runs/2-auth-A/project
+time: 2026-12-02T16:33:28+01:00
+exit: 1
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/web.rs
+?? src/http/handlers/auth.rs
+?? src/http/handlers/dashboard.rs
+?? tests/auth.rs
+--- diff
+ src/http/handlers/mod.rs |  2 ++
+ src/routes/web.rs        | 12 +++++++++++-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+--- output
+Diff in ~/workspace/bento/eval/runs/2-auth-A/project/tests/auth.rs:23:
+     let user = taylor().await?;
+ 
+     let logged_in = log_in(&app, "Taylor@Example.com", "secret-password").await;
+[31m-    logged_in.assert_redirect_to("/dashboard").assert_authenticated_as(&user);
+(B[m[32m+    logged_in
+(B[m[32m+        .assert_redirect_to("/dashboard")
+(B[m[32m+        .assert_authenticated_as(&user);
+(B[m 
+     app.get("/dashboard")
+         .with_cookies_from(&logged_in)
+Diff in ~/workspace/bento/eval/runs/2-auth-A/project/tests/auth.rs:75:
+     taylor().await?;
+ 
+     for _ in 0..5 {
+[31m-        log_in(&app, "taylor@example.com", "wrong").await.assert_invalid(&["email"]);
+(B[m[32m+        log_in(&app, "taylor@example.com", "wrong")
+(B[m[32m+            .await
+(B[m[32m+            .assert_invalid(&["email"]);
+(B[m     }
+ 
+     log_in(&app, "taylor@example.com", "secret-password")

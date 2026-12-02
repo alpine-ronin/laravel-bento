@@ -1,0 +1,23 @@
+args: clippy --all-targets
+cwd: ~/workspace/bento/eval/runs/3-relation-C/project
+time: 2026-12-02T16:41:02+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_02_000000_create_authors_table.rs
+?? database/migrations/2026_12_02_000001_create_books_table.rs
+?? src/http/handlers/author_books.rs
+?? src/http/handlers/books.rs
+?? src/models/author.rs
+?? src/models/book.rs
+?? tests/books.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+--- output
+    Checking laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/3-relation-C/project)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s

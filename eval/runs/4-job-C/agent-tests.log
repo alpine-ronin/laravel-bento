@@ -1,0 +1,45 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src/lib.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/a15449421ca49621/out/app-a15449421ca49621)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/1c92003b3755bf65/out/laravel_rust_skeleton-1c92003b3755bf65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/dd09a6e02b7cdb96/out/api-dd09a6e02b7cdb96)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/newsletter.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/51c5a57e9a3fadd3/out/newsletter-51c5a57e9a3fadd3)
+
+running 6 tests
+test an_invalid_email_is_rejected ... ok
+test subscribing_stores_the_subscriber_and_queues_the_welcome_email ... ok
+test the_job_marks_the_subscriber_as_welcomed ... ok
+test an_email_can_subscribe_only_once ... ok
+test a_worker_sends_the_queued_welcome_email ... ok
+test a_failing_job_is_retried_three_times_ten_seconds_apart ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/welcome.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/c77d5f9dc3a4234a/out/welcome-c77d5f9dc3a4234a)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

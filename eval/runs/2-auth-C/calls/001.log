@@ -1,0 +1,15 @@
+args: fmt
+cwd: ~/workspace/bento/eval/runs/2-auth-C/project
+time: 2026-12-02T16:35:52+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/web.rs
+?? src/http/handlers/dashboard.rs
+?? src/http/handlers/session.rs
+?? tests/session.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/routes/web.rs        | 6 +++++-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+--- output

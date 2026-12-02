@@ -1,0 +1,65 @@
+args: clippy --all-targets
+cwd: ~/workspace/bento/eval/runs/3-relation-A/project
+time: 2026-12-02T16:38:00+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_02_000000_create_authors_table.rs
+?? database/migrations/2026_12_02_000001_create_books_table.rs
+?? src/http/handlers/authors.rs
+?? src/http/handlers/books.rs
+?? src/models/author.rs
+?? src/models/book.rs
+?? tests/library.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/3-relation-A/project)
+warning: the borrowed expression implements the required traits
+  --> tests/library.rs:12:13
+   |
+12 |     app.get(&format!("/authors/{}/books", author.id))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/authors/{}/books", author.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+   = note: `#[warn(clippy::needless_borrows_for_generic_args)]` on by default
+
+warning: the borrowed expression implements the required traits
+  --> tests/library.rs:25:13
+   |
+25 |     app.get(&format!("/authors/{}/books", author.id))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/authors/{}/books", author.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+  --> tests/library.rs:41:13
+   |
+41 |     app.get(&format!("/books/{}", book.id))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/books/{}", book.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+  --> tests/library.rs:70:13
+   |
+70 |     app.get(&format!("/books/{book_id}"))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/books/{book_id}")`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+  --> tests/library.rs:73:13
+   |
+73 |     app.get(&format!("/books/{}", other.id)).await.assert_ok();
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/books/{}", other.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: `laravel-rust-skeleton` (test "library") generated 5 warnings (run `cargo clippy --fix --test "library" -p laravel-rust-skeleton -- ` to apply 5 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.08s

@@ -1,0 +1,10 @@
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/4-job-C/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.50s
+     Running tests/acceptance.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/37c33493da6031c1/out/acceptance-37c33493da6031c1)
+
+running 2 tests
+test the_email_is_validated ... ok
+test a_visitor_subscribes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

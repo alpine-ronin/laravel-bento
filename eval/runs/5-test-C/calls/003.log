@@ -1,0 +1,67 @@
+args: test
+cwd: ~/workspace/bento/eval/runs/5-test-C/project
+time: 2026-12-02T16:50:54+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/api.rs
+?? src/http/handlers/contact.rs
+?? src/http/handlers/status.rs
+?? tests/contact.rs
+?? tests/status.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/routes/api.rs        | 4 ++++
+ 2 files changed, 6 insertions(+)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/5-test-C/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.84s
+     Running unittests src/lib.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/a15449421ca49621/out/app-a15449421ca49621)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/1c92003b3755bf65/out/laravel_rust_skeleton-1c92003b3755bf65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/dd09a6e02b7cdb96/out/api-dd09a6e02b7cdb96)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/contact.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/64eabc55f80af68a/out/contact-64eabc55f80af68a)
+
+running 4 tests
+test the_email_must_be_valid_and_the_message_long_enough ... ok
+test a_message_of_exactly_10_characters_is_accepted ... ok
+test a_contact_message_is_returned_with_a_201 ... ok
+test every_field_is_required ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/status.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/3790d8767b82e413/out/status-3790d8767b82e413)
+
+running 1 test
+test the_status_is_ok ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/welcome.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/c77d5f9dc3a4234a/out/welcome-c77d5f9dc3a4234a)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

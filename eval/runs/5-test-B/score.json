@@ -1,0 +1,30 @@
+{
+  "run": "5-test-B",
+  "cargo_calls": 9,
+  "first_attempt": "003.log (cargo check --all-targets)",
+  "first_attempt_errors": 3,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [
+    "cannot find derive macro `Serialize` in this scope"
+  ],
+  "agent_tests": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 5,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 29,
+  "cost_usd": 0.29774519999999993,
+  "input_tokens": 38,
+  "cache_read_tokens": 666692,
+  "cache_creation_tokens": 38915,
+  "output_tokens": 7534,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 4,
+  "mcp_calls": {}
+}

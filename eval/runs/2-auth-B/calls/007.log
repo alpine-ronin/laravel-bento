@@ -1,0 +1,7 @@
+args: fmt --manifest-path ~/workspace/bento/eval/runs/2-auth-B/project/Cargo.toml --check
+cwd: ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.4
+time: 2026-12-02T16:34:43+01:00
+exit: 0
+--- status
+--- diff
+--- output

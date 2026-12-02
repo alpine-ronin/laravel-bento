@@ -1,0 +1,9 @@
+args: run -q --manifest-path ~/workspace/bento/eval/runs/4-job-A/project/Cargo.toml -- migrate
+cwd: ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.4/docs
+time: 2026-12-02T16:43:04+01:00
+exit: 1
+--- status
+--- diff
+--- output
+The application is in production.
+Command cancelled.

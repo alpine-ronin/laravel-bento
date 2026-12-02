@@ -1,0 +1,55 @@
+args: test
+cwd: ~/workspace/bento/eval/runs/2-auth-B/project
+time: 2026-12-02T16:34:25+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/web.rs
+?? src/http/handlers/dashboard.rs
+?? src/http/handlers/session.rs
+?? tests/session.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/routes/web.rs        | 9 ++++++++-
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/2-auth-B/project)
+error[E0599]: no method named `assert_session_has_errors` found for struct `TestResponse` in the current scope
+    --> tests/session.rs:31:10
+     |
+  28 |     app.post("/login")
+  29 |         .form([("email", user.email.as_str()), ("password", "wrong-password")])
+  30 |         .await
+  31 |         .assert_session_has_errors(["email"])
+     |          ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `assert_session_has` with a similar name, but with different arguments
+    --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.4/src/testing/response.rs:1614:5
+     |
+1614 |     pub fn assert_session_has(&self, key: &str, expected: impl Serialize) -> &Self {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `assert_session_has_errors` found for struct `TestResponse` in the current scope
+    --> tests/session.rs:42:10
+     |
+  39 |     app.post("/login")
+  40 |         .form([("email", "not-an-email"), ("password", "")])
+  41 |         .await
+  42 |         .assert_session_has_errors(["email", "password"])
+     |          ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `assert_session_has` with a similar name, but with different arguments
+    --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.4/src/testing/response.rs:1614:5
+     |
+1614 |     pub fn assert_session_has(&self, key: &str, expected: impl Serialize) -> &Self {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `acting_as` found for struct `laravel::Application` in the current scope
+  --> tests/session.rs:67:9
+   |
+67 |     app.acting_as(&user)
+   |         ^^^^^^^^^ method not found in `laravel::Application`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `laravel-rust-skeleton` (test "session") due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...

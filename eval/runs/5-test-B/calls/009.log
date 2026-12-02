@@ -1,0 +1,19 @@
+args: run -- serve --host 127.0.0.1 --port 8765
+cwd: ~/workspace/bento/eval/runs/5-test-B/project
+time: 2026-12-02T16:50:05+01:00
+exit: 1
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/api.rs
+?? src/http/handlers/contact.rs
+?? src/http/handlers/status.rs
+?? tests/contact.rs
+?? tests/status.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/routes/api.rs        | 4 ++++
+ 2 files changed, 6 insertions(+)
+--- output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `~/workspace/bento/eval/.target/B/debug/laravel-rust-skeleton serve --host 127.0.0.1 --port 8765`
+failed to serve on `127.0.0.1:8765`: Address already in use (os error 98)

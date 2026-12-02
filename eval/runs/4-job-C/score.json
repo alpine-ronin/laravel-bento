@@ -1,0 +1,28 @@
+{
+  "run": "4-job-C",
+  "cargo_calls": 9,
+  "first_attempt": "002.log (cargo test --manifest-path ~/workspace/bento/eval/runs/4-job-C/project/Cargo.toml -q)",
+  "first_attempt_errors": 0,
+  "iterations_to_compile": 2,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 8,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 2,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 40,
+  "cost_usd": 0.5379259000000001,
+  "input_tokens": 48,
+  "cache_read_tokens": 1257639,
+  "cache_creation_tokens": 65779,
+  "output_tokens": 14895,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 8,
+  "mcp_calls": {}
+}

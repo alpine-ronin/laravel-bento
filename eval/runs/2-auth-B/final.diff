@@ -1,0 +1,191 @@
+diff --git a/src/http/handlers/dashboard.rs b/src/http/handlers/dashboard.rs
+new file mode 100644
+index 0000000..192bcae
+--- /dev/null
++++ b/src/http/handlers/dashboard.rs
+@@ -0,0 +1,18 @@
++use laravel::auth::Authenticated;
++use laravel::prelude::*;
++use serde::Serialize;
++
++use crate::models::User;
++
++#[derive(Serialize)]
++pub struct Dashboard {
++    name: String,
++    email: String,
++}
++
++pub async fn show(Authenticated(user): Authenticated<User>) -> Json<Dashboard> {
++    Json(Dashboard {
++        name: user.name,
++        email: user.email,
++    })
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..e5d4b8b 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,3 @@
++pub mod dashboard;
++pub mod session;
+ pub mod welcome;
+diff --git a/src/http/handlers/session.rs b/src/http/handlers/session.rs
+new file mode 100644
+index 0000000..31d97f0
+--- /dev/null
++++ b/src/http/handlers/session.rs
+@@ -0,0 +1,40 @@
++use laravel::auth::Auth;
++use laravel::hash::Password;
++use laravel::prelude::*;
++use laravel::rate_limit::{self, Limit};
++use laravel::validation::ValidRequest;
++
++use crate::http::handlers::dashboard;
++use crate::models::User;
++
++#[laravel::input]
++#[validate(anyone)]
++pub struct Login {
++    #[transform(lowercase)]
++    #[validate(required, email)]
++    email: String,
++    #[validate(required)]
++    password: Password,
++}
++
++pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
++    let limit = Limit::per_minute(5);
++    let key = format!("login:{}|{}", login.email, login.request().ip());
++
++    rate_limit::check(&key, limit).await??;
++
++    if let Err(error) = auth.attempt(&login.email, &login.password).await {
++        rate_limit::hit(&key, limit).await?;
++        return Err(error);
++    }
++
++    rate_limit::clear(&key).await?;
++
++    Ok(Redirect::intended(dashboard::show, ()))
++}
++
++pub async fn destroy(auth: Auth<User>) -> laravel::Result<Redirect> {
++    auth.logout().await?;
++
++    Ok(Redirect::to("/"))
++}
+diff --git a/src/routes/web.rs b/src/routes/web.rs
+index 229ffc7..1abd860 100644
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,10 +1,17 @@
++use laravel::auth::Authenticate;
+ use laravel::http::middleware::PreventRequestForgery;
+ use laravel::prelude::*;
+ 
+-use crate::http::handlers::welcome;
++use crate::http::handlers::{dashboard, session, welcome};
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
++    route.post("/login", session::store);
++
++    route.middleware(Authenticate).group(|route| {
++        route.get("/dashboard", dashboard::show);
++        route.post("/logout", session::destroy);
++    });
+ 
+     route
+         .fallback(async || laravel::abort(404))
+diff --git a/tests/session.rs b/tests/session.rs
+new file mode 100644
+index 0000000..756ef15
+--- /dev/null
++++ b/tests/session.rs
+@@ -0,0 +1,84 @@
++use app::models::User;
++use laravel::testing::prelude::*;
++
++#[laravel::test]
++async fn users_can_log_in_and_see_their_dashboard(app: Application) -> laravel::Result<()> {
++    let user = User::factory().create().await?;
++
++    let response = app
++        .post("/login")
++        .form([("email", user.email.as_str()), ("password", "password")])
++        .await;
++
++    response.assert_redirect_to("/dashboard").assert_authenticated_as(&user);
++
++    app.get("/dashboard")
++        .with_cookies_from(&response)
++        .await
++        .assert_ok()
++        .assert_json(json!({ "name": user.name, "email": user.email }));
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn a_wrong_password_is_rejected(app: Application) -> laravel::Result<()> {
++    let user = User::factory().create().await?;
++
++    app.post("/login")
++        .form([("email", user.email.as_str()), ("password", "wrong-password")])
++        .await
++        .assert_invalid(&["email"])
++        .assert_guest();
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn login_requires_a_valid_email_and_a_password(app: Application) {
++    app.post("/login")
++        .form([("email", "not-an-email"), ("password", "")])
++        .await
++        .assert_invalid(&["email", "password"])
++        .assert_guest();
++}
++
++#[laravel::test]
++async fn repeated_failed_logins_are_throttled(app: Application) -> laravel::Result<()> {
++    let user = User::factory().create().await?;
++    let credentials = [("email", user.email.as_str()), ("password", "wrong-password")];
++
++    for _ in 0..5 {
++        app.post("/login").form(credentials).await;
++    }
++
++    app.post("/login")
++        .json(json!({ "email": user.email, "password": "password" }))
++        .await
++        .assert_too_many_requests();
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn users_can_log_out(app: Application) -> laravel::Result<()> {
++    let user = User::factory().create().await?;
++
++    app.post("/logout")
++        .acting_as(&user)
++        .await
++        .assert_redirect_to("/")
++        .assert_guest();
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn guests_cannot_reach_the_dashboard(app: Application) {
++    app.get("/dashboard").await.assert_unauthorized();
++}
++
++#[laravel::test]
++async fn guests_cannot_log_out(app: Application) {
++    app.post("/logout").await.assert_unauthorized();
++}

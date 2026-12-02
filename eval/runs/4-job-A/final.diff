@@ -1,0 +1,284 @@
+diff --git a/database/migrations/2026_12_02_000000_create_subscribers_table.rs b/database/migrations/2026_12_02_000000_create_subscribers_table.rs
+new file mode 100644
+index 0000000..5c138ad
+--- /dev/null
++++ b/database/migrations/2026_12_02_000000_create_subscribers_table.rs
+@@ -0,0 +1,12 @@
++use laravel::db::AnyTransaction;
++
++pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("subscribers", |table| {
++            table.id();
++            table.string("email").unique();
++            table.timestamp("welcomed_at").nullable();
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..c5e2213 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,2 @@
++pub mod newsletter;
+ pub mod welcome;
+diff --git a/src/http/handlers/newsletter.rs b/src/http/handlers/newsletter.rs
+new file mode 100644
+index 0000000..0cbb7cb
+--- /dev/null
++++ b/src/http/handlers/newsletter.rs
+@@ -0,0 +1,27 @@
++use laravel::model::create;
++use laravel::prelude::*;
++use serde_json::{Value, json};
++
++use crate::jobs::SendWelcomeEmail;
++use crate::models::Subscriber;
++
++#[laravel::input(fills = Subscriber)]
++#[validate(anyone)]
++pub struct NewSubscriber {
++    #[transform(lowercase)]
++    #[validate(required, email, max_length(255), unique(Subscriber::email))]
++    email: String,
++}
++
++pub async fn subscribe(Valid(input): Valid<NewSubscriber>) -> laravel::Result<(StatusCode, Json<Value>)> {
++    let subscriber = create!(Subscriber { ..input }).await?;
++
++    SendWelcomeEmail {
++        subscriber_id: subscriber.id,
++    }
++    .dispatch()
++    .on_connection("database")
++    .await?;
++
++    Ok((StatusCode::CREATED, Json(json!({ "message": "Subscribed." }))))
++}
+diff --git a/src/jobs/mod.rs b/src/jobs/mod.rs
+new file mode 100644
+index 0000000..c217819
+--- /dev/null
++++ b/src/jobs/mod.rs
+@@ -0,0 +1,3 @@
++mod send_welcome_email;
++
++pub use send_welcome_email::SendWelcomeEmail;
+diff --git a/src/jobs/send_welcome_email.rs b/src/jobs/send_welcome_email.rs
+new file mode 100644
+index 0000000..9b96348
+--- /dev/null
++++ b/src/jobs/send_welcome_email.rs
+@@ -0,0 +1,26 @@
++use laravel::model::update;
++use laravel::queue::{Queueable, job};
++
++use crate::models::Subscriber;
++
++#[derive(Queueable)]
++pub struct SendWelcomeEmail {
++    pub subscriber_id: i64,
++}
++
++// `tries` counts the first run, so 4 tries are 3 retries.
++#[job(tries = 4, backoff = 10.seconds())]
++impl SendWelcomeEmail {
++    async fn handle(self) -> laravel::Result<()> {
++        let mut subscriber = Subscriber::find_or_fail(self.subscriber_id).await?;
++
++        tracing::info!(subscriber_id = subscriber.id, "Welcome email sent");
++
++        update!(subscriber {
++            welcomed_at: laravel::now()
++        })
++        .await?;
++
++        Ok(())
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index bee57ef..1da9b6b 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -3,6 +3,7 @@ pub mod config;
+ mod console;
+ pub mod events;
+ pub mod http;
++pub mod jobs;
+ pub mod listeners;
+ pub mod models;
+ pub mod routes;
+diff --git a/src/models/mod.rs b/src/models/mod.rs
+index 4cea044..e1e6e27 100644
+--- a/src/models/mod.rs
++++ b/src/models/mod.rs
+@@ -1,3 +1,5 @@
++mod subscriber;
+ mod user;
+ 
++pub use subscriber::Subscriber;
+ pub use user::{User, UserFactory};
+diff --git a/src/models/subscriber.rs b/src/models/subscriber.rs
+new file mode 100644
+index 0000000..69f4a65
+--- /dev/null
++++ b/src/models/subscriber.rs
+@@ -0,0 +1,11 @@
++use laravel::model::model;
++use laravel::time::Timestamp;
++
++#[model]
++pub struct Subscriber {
++    pub id: i64,
++    pub email: String,
++    pub welcomed_at: Option<Timestamp>,
++    pub created_at: Timestamp,
++    pub updated_at: Timestamp,
++}
+diff --git a/src/routes/web.rs b/src/routes/web.rs
+index 229ffc7..0c3a2ce 100644
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,10 +1,11 @@
+ use laravel::http::middleware::PreventRequestForgery;
+ use laravel::prelude::*;
+ 
+-use crate::http::handlers::welcome;
++use crate::http::handlers::{newsletter, welcome};
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
++    route.post("/newsletter/subscribe", newsletter::subscribe);
+ 
+     route
+         .fallback(async || laravel::abort(404))
+diff --git a/tests/newsletter.rs b/tests/newsletter.rs
+new file mode 100644
+index 0000000..ba09a6b
+--- /dev/null
++++ b/tests/newsletter.rs
+@@ -0,0 +1,67 @@
++use app::jobs::SendWelcomeEmail;
++use app::models::Subscriber;
++use laravel::model::create;
++use laravel::queue;
++use laravel::testing::prelude::*;
++
++#[laravel::test]
++async fn subscribing_stores_the_subscriber_and_queues_the_welcome_email(app: Application) {
++    let queue = queue::fake();
++
++    app.post("/newsletter/subscribe")
++        .json(json!({ "email": "Taylor@Example.com" }))
++        .await
++        .assert_created();
++
++    app.assert_database_has(
++        "subscribers",
++        json!({ "email": "taylor@example.com", "welcomed_at": null }),
++    )
++    .await;
++    queue.assert_pushed_times::<SendWelcomeEmail>(1);
++    queue.assert_pushed_where::<SendWelcomeEmail>(|job| job.connection() == "database");
++}
++
++#[laravel::test]
++async fn a_missing_malformed_or_taken_email_is_rejected(app: Application) -> laravel::Result<()> {
++    create!(Subscriber {
++        email: "taken@example.com"
++    })
++    .await?;
++    let queue = queue::fake();
++
++    for body in [
++        json!({}),
++        json!({ "email": "not-an-email" }),
++        json!({ "email": "TAKEN@example.com" }),
++    ] {
++        app.post("/newsletter/subscribe")
++            .json(body)
++            .await
++            .assert_unprocessable()
++            .assert_invalid(&["email"]);
++    }
++
++    app.assert_database_count("subscribers", 1).await;
++    queue.assert_pushed_times::<SendWelcomeEmail>(0);
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn the_job_marks_the_subscriber_as_welcomed(app: Application) -> laravel::Result<()> {
++    let subscriber = create!(Subscriber {
++        email: "taylor@example.com"
++    })
++    .await?;
++
++    app.job(SendWelcomeEmail {
++        subscriber_id: subscriber.id,
++    })
++    .await
++    .assert_succeeded();
++
++    assert!(Subscriber::find_or_fail(subscriber.id).await?.welcomed_at.is_some());
++
++    Ok(())
++}
+diff --git a/tests/newsletter_queue.rs b/tests/newsletter_queue.rs
+new file mode 100644
+index 0000000..9abd51c
+--- /dev/null
++++ b/tests/newsletter_queue.rs
+@@ -0,0 +1,50 @@
++use app::jobs::SendWelcomeEmail;
++use app::models::Subscriber;
++use laravel::testing::prelude::*;
++
++fn app_with_database_queue() -> Application {
++    app::testing::configure()
++        .with_env("QUEUE_CONNECTION", "database")
++        .create()
++}
++
++#[laravel::test(app = app_with_database_queue)]
++async fn a_worker_welcomes_a_new_subscriber(app: Application) -> laravel::Result<()> {
++    app.post("/newsletter/subscribe")
++        .json(json!({ "email": "taylor@example.com" }))
++        .await
++        .assert_created();
++    app.assert_database_count("jobs", 1).await;
++
++    app.command("queue:work --stop-when-empty").await.assert_successful();
++
++    let subscriber = Subscriber::query().first_or_fail().await?;
++    assert!(subscriber.welcomed_at.is_some());
++    app.assert_database_empty("jobs").await;
++    app.assert_database_empty("failed_jobs").await;
++
++    Ok(())
++}
++
++#[laravel::test(app = app_with_database_queue)]
++async fn a_failing_job_is_retried_three_times_ten_seconds_apart(app: Application) -> laravel::Result<()> {
++    app.freeze_time();
++
++    // No such subscriber, so every attempt fails.
++    SendWelcomeEmail { subscriber_id: 404 }.dispatch().await?;
++    app.command("queue:work --stop-when-empty").await.assert_successful();
++
++    for attempts in 1..=3 {
++        app.travel(9.seconds());
++        app.command("queue:work --stop-when-empty").await.assert_successful();
++        app.assert_database_has("jobs", json!({ "attempts": attempts })).await;
++
++        app.travel(1.seconds());
++        app.command("queue:work --stop-when-empty").await.assert_successful();
++    }
++
++    app.assert_database_empty("jobs").await;
++    app.assert_database_count("failed_jobs", 1).await;
++
++    Ok(())
++}

@@ -1,0 +1,30 @@
+args: run -q -- route:list
+cwd: ~/workspace/bento/eval/runs/3-relation-A/project
+time: 2026-12-02T16:38:22+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_02_000000_create_authors_table.rs
+?? database/migrations/2026_12_02_000001_create_books_table.rs
+?? src/http/handlers/authors.rs
+?? src/http/handlers/books.rs
+?? src/models/author.rs
+?? src/models/book.rs
+?? tests/library.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+--- output
+Method         URI                      Handler
+GET|HEAD       /                        welcome::show
+GET|HEAD       /authors/{author}/books  authors::books
+GET|HEAD       /books/{book}            books::show
+GET|HEAD       /api/version             Closure
+POST           /broadcasting/auth       laravel::channels::Channels
+GET|POST|HEAD  /_workflow/resume        laravel::url::accept
+ANY            /{fallback}              Closure
+ANY            /api/{fallback}          Closure

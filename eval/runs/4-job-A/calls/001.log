@@ -1,0 +1,36 @@
+args: check --all-targets --manifest-path ~/workspace/bento/eval/runs/4-job-A/project/Cargo.toml
+cwd: ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.4/docs
+time: 2026-12-02T16:42:33+01:00
+exit: 101
+--- status
+--- diff
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/4-job-A/project)
+warning: unused import: `laravel::prelude`
+ --> src/jobs/send_welcome_email.rs:2:5
+  |
+2 | use laravel::prelude::*;
+  |     ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `laravel-rust-skeleton` (lib) generated 1 warning (1 duplicate)
+warning: `laravel-rust-skeleton` (lib test) generated 1 warning
+error[E0599]: no method named `assert_json_validation_errors` found for reference `&TestResponse` in the current scope
+   --> tests/newsletter.rs:36:14
+    |
+ 32 |         app.post("/newsletter/subscribe")
+ 33 |             .json(body)
+ 34 |             .await
+ 35 |             .assert_unprocessable()
+ 36 |             .assert_json_validation_errors(["email"]);
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `assert_client_error` with a similar name, but with different arguments
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.4/src/testing/response.rs:401:5
+    |
+401 |     pub fn assert_client_error(&self) -> &Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `laravel-rust-skeleton` (test "newsletter") due to 1 previous error

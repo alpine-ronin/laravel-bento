@@ -1,0 +1,9 @@
+args: clippy --manifest-path ~/workspace/bento/eval/runs/2-auth-B/project/Cargo.toml --all-targets
+cwd: ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.4
+time: 2026-12-02T16:34:43+01:00
+exit: 0
+--- status
+--- diff
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/2-auth-B/project)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.25s
