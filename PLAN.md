@@ -231,7 +231,29 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   - Harness, whole `skills/`: 6 files, 34 good blocks, 26 compile_fail, PASS; selftest passes.
   - Next action: 6b, auth first (`research/domains/auth.md` Traps; top-20 #16, #18, 401 vs redirect), then queues
     (#9 is in migrations.md, #10, #15), testing (#14, #19). Same run command as step 5.
-- Handoff 6b:
+- Handoff 6b (2026-12-02): done.
+  - `auth.md`: 7 pairs (`Auth::attempt` facade E0433 → `Auth<U>` + `with_auth` session guard, `String` password
+    E0308 → `hash::Password`, model without `#[serde(skip)]` on `PasswordHash` (macro error), lazy `login`/`attempt`
+    (warning only), inline 401 checks → `Authenticated<U>`/`Authenticate` + `#[laravel::auth::page(login)]` (prose),
+    `hash::check` without `.await` E0308, `Gate::allows` E0433 → `#[policy]` + `authorize`), checklist, sources.
+  - `queues.md`: 5 pairs (`impl Job` with `fn tries` E0407 → `Queueable` + `#[job(name, tries, backoff, timeout)]`,
+    `dispatch()` without await (warning only), plain service argument in `handle` (macro error) → `Inject<T>` +
+    `&Attempt`, `tokio::spawn`/`task::background` for durable work (prose), sleep loop → `#[schedule::tasks]`
+    (prose)), checklist, sources.
+  - `testing.md`: 4 pairs (`laravel::testing::TestClient` E0432 → `#[laravel::test]` + `app.get(..)`,
+    `app.acting_as(..)` E0599 → on the request, `let _ = queue::fake()` (prose), database assertions without
+    `.await` (prose)), checklist, sources. Blocks use `#[laravel::test(app = test_app)]` with a local factory,
+    because the harness lib is not named `app`; the file says so.
+  - Findings: `#[laravel::container::singleton]` goes on the struct (with `Default`), not on an impl;
+    `schedule.job(JobValue)` takes the job, not a closure; the scaffold has no `tracing` dependency.
+  - Every compile_fail block was checked to fail for the intended reason (wrong sides compiled as good blocks in
+    the scratchpad, errors read).
+  - Harness, whole `skills/`: 9 files, 47 good blocks, 35 compile_fail, PASS; selftest passes.
+  - Not committed (left for the user).
+  - Next action: 6c, views first (`research/domains/views.md` Traps), then bootstrap/CLI
+    (`bootstrap.md`, `cli.md`; `#[async_trait]` in the prelude, next-in-line list in `research/traps.md`), then the
+    rules generator (`rules/AGENTS.md`, `rules/CLAUDE.md`, `rules/cursor/laravel-rust.mdc` from the skill;
+    idempotent). Same run command as step 5.
 - Handoff 6c:
 
 ## Step 7: CI (Phase 5.4)

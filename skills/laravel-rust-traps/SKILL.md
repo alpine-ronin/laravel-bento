@@ -46,6 +46,12 @@ Read the file for the code you are about to write:
   status codes, session.
 - [errors.md](errors.md): `laravel::Result`, `abort!`, `Option` → 404, client-visible messages, `invalid!`,
   `laravel::task::spawn`.
+- [auth.md](auth.md): user model, `Auth<U>` login and `attempt`, `Password` fields, `Authenticated<U>` and
+  `Authenticate`, login page marking, hashing, `#[policy]` and `authorize`.
+- [queues.md](queues.md): `#[derive(Queueable)]` + `#[job]`, options and retries, awaited `dispatch`, `Inject<T>` in
+  `handle`, durable vs background work, `#[schedule::tasks]`.
+- [testing.md](testing.md): `#[laravel::test]` and the test factory, request builders and assertions, `acting_as`,
+  fake guards, awaited database assertions.
 
 ## On a compile error
 
