@@ -297,11 +297,74 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   - Next action: step 8 (MCP server): check the current official Rust MCP SDK crate and API first, then split the
     step into sub-steps in this file.
 
-## Step 8: MCP server (Phase 6, without `search_docs` if the user keeps the docs-in-crate finding)
-- Goal: Rust stdio server with the official Rust MCP SDK (check its current crate and API first):
-  `laravel_rust_version`, `lookup_symbol`, `list_module`, `check_traps`; tests on the real sources. Likely split into
-  sub-steps when reached.
-- Done when: each tool has tests on the 0.1.4 sources; lookups under 50 ms; README has `claude mcp add` setup.
+## Step 8: MCP server (Phase 6)
+- Goal: Rust stdio server with the official Rust MCP SDK: `laravel_rust_version`, `lookup_symbol`, `list_module`,
+  `search_docs`, `check_traps`; tests on the real sources.
+- Done when: steps 8.1-8.5 are done.
+- Decisions (2026-12-02):
+  - SDK: `rmcp` 3.12.0 (crates.io, repo `modelcontextprotocol/rust-sdk`, "the official Rust SDK", MSRV 1.88).
+    API read from its sources: `#[tool_router(server_handler)] impl S { #[tool(description = "..")] fn f(&self,
+    Parameters(p): Parameters<P>) -> Json<O> | String | Result<CallToolResult, ErrorData> }`, params derive
+    `Deserialize + schemars::JsonSchema` (`rmcp::schemars`); stdio via feature `transport-io`,
+    `S.serve(rmcp::transport::stdio()).await?.waiting().await?`. Default features pull `chrono`
+    (RUSTSEC-2026-0543): use `default-features = false, features = ["base64", "macros", "server", "transport-io"]`.
+  - `search_docs` (user, 2026-12-02): kept, but it searches `docs/` of the `laravel-rust` version resolved in the
+    project's `Cargo.lock` (shipped in the crate since 0.1.4), not a snapshot bundled at build time. No refresh
+    script. Departs from `MISSION.md` Phase 6.4, stated.
+  - Project root: the server's cwd, overridable with `--project <dir>`; registry from `$CARGO_HOME` (default
+    `~/.cargo`)`/registry/src/*/`. Read-only, no network.
+
+## Step 8.1: Server skeleton + `laravel_rust_version`
+- Goal: `mcp/` crate (binary `bento-mcp`, own `Cargo.lock`, rmcp as above, tokio), stdio server with
+  `laravel_rust_version`: reads the project `Cargo.lock`, returns `laravel-rust` and every `laravel-rust-*` /
+  `*-laravel-rust*` package with its version and whether its sources are in the registry.
+- Done when: `cargo test` in `mcp/` passes with a test on `research/sandbox/Cargo.lock` (0.1.4) and one on a
+  missing lock; a stdio smoke test (initialize, tools/list, tools/call) passes against the built binary.
+- Handoff (2026-12-02): done.
+  - `mcp/` (edition 2024): `src/main.rs` (`--project <dir>`, canonicalised, default cwd), `src/lib.rs` (`Bento`
+    server: `#[tool_router]` + `#[tool_handler(name = "bento-mcp", instructions = ..)]`; without `name` the
+    server reports itself as `rmcp` 3.12.0; `version = env!(..)` is rejected by the macro, `name` alone takes our
+    `CARGO_PKG_VERSION`), `src/lock.rs` (finds `Cargo.lock` in the project or a parent; keeps packages named
+    `laravel-*` or `*-laravel-*`; `source_dir` = first `$CARGO_HOME/registry/src/*/<name>-<version>`; errors as
+    tool errors with `isError: true`). `lock::registry_source_dir` is for 8.2/8.3 to locate sources and docs.
+  - Tests: `tests/version.rs` (sandbox lock with a fake cargo home, missing lock, lock without laravel-rust),
+    `tests/stdio.rs` (spawns the binary, protocol `2025-11-25`: initialize, tools/list, tools/call). 4 pass; clippy
+    and fmt clean. Real registry on the sandbox: 25 packages, all 25 sources found.
+  - rmcp notes for 8.2+: params struct needs `Deserialize + rmcp::schemars::JsonSchema`, taken as
+    `Parameters(p): Parameters<P>` (`rmcp::handler::server::wrapper::Parameters`); `Result<Json<T>, String>` works.
+    Protocol `2026-07-28` (rmcp `LATEST`) has no initialize handshake; clients still use `2025-11-25`.
+  - Not committed (left for the user). `mcp/target/` is ignored by the root `target/` rule.
+  - Next action: step 8.2: list the `pub use` re-exports in `laravel-rust-0.1.4/src/lib.rs` and compare with
+    `research/crates.md`'s module map before writing the indexer; add `syn` (full, visit) to `mcp/`.
+
+## Step 8.2: Symbol index, `lookup_symbol`, `list_module`
+- Goal: parse the resolved crates' `src/` with `syn` (full), index public items (struct, enum, trait, fn, macro,
+  type, const, methods of inherent and trait impls) with signature, doc comment, file:line; map the `laravel::*`
+  facade paths through `pub use` re-exports (see `research/crates.md` for the module map). Cache per version
+  (in memory, built once per process; on-disk cache only if the cold build is over a few seconds).
+- Done when: tests on 0.1.4 (e.g. `Model`, `create!`, `Valid`, a method like `query`, `list_module("laravel::model")`
+  and an unknown name with suggestions); cold index build and lookup times measured, lookups under 50 ms.
+- Handoff:
+
+## Step 8.3: `search_docs`
+- Goal: split `docs/*.md` of the resolved `laravel-rust` into heading sections, rank by term match (simple BM25),
+  return top sections with file, heading, line and the laravel.com URL if a mapping exists (check the docs site).
+- Done when: tests on the 0.1.4 docs (queries like "route model binding", "migration", "fake queue") return the
+  right section first.
+- Handoff:
+
+## Step 8.4: `check_traps`
+- Goal: regex/token heuristics for the traps in `research/traps.md` that are detectable in a snippet, each warning
+  with the right alternative and the skill file to read; description says what it cannot catch.
+- Done when: every `compile_fail` block in `skills/` that has a detectable trap gets the expected warning, and no
+  good block of `skills/` and `rules/` gets any (test reads the markdown).
+- Handoff:
+
+## Step 8.5: Binary, CI, setup docs
+- Goal: release build as one binary (size noted), CI job running `cargo test` in `mcp/`, README sections for
+  `claude mcp add bento -- <path>/bento-mcp` and Cursor `.cursor/mcp.json`; tried in a real Claude Code session on
+  the sandbox.
+- Done when: CI validated by `actionlint`, each tool called once from Claude Code on the sandbox.
 - Handoff:
 
 ## Step 9: Three-way eval (Phase 7)
