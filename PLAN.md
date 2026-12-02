@@ -408,7 +408,29 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   with the right alternative and the skill file to read; description says what it cannot catch.
 - Done when: every `compile_fail` block in `skills/` that has a detectable trap gets the expected warning, and no
   good block of `skills/` and `rules/` gets any (test reads the markdown).
-- Handoff:
+- Handoff (2026-12-02): done.
+  - `mcp/src/traps.rs` (dependency `regex` 1): 61 traps, each with id, problem, fix and `read` (`laravel-rust-traps/<file>.md,
+    trap N`). No parsing: comments blanked, string contents blanked for code checks (byte offsets kept), then regexes plus
+    small bracket scans: struct attributes/fields (`#[model]` + std derives, field named like a generated method,
+    `PasswordHash` without `#[serde(skip)]`, `impl Hooks` without `#[model(hooks)]`, `Valid<T>` without an authorization
+    rule, `Json<T>` of a Deserialize-only struct), fn arguments (body extractor not last, job `handle` args, `#[once]`
+    borrowed args), `Result<T>` with one parameter (skipped when a `use .. Result` or `type Result` exists), lazy calls
+    whose statement has no `.await` (`dispatch`, `hash::check/make`, `attempt/login/logout`, `tx.schema().create..`,
+    `assert_database_*`, `seed`; `process::run` without `ensure_successful`), `update!(x {..})` with `x` not `mut`,
+    facades by name (`Auth::`, `Hash::`, `Gate::`, `Schema::`, `DB::`, `Log::`, `Cache::`, ...), view/inertia imports when
+    the snippet has `use` lines. Output: `warnings` (rule, line, code, problem, fix, read), `checked`, `limits`.
+  - Tool `check_traps { code }` in `lib.rs`; its description and `LIMITS` say what it cannot catch.
+  - Not detectable (listed in the test): errors.md traps 3 (`?` on `Option`) and 5 (`i32` status), both type-level.
+  - Tests: `tests/traps.rs` (6): reads every ```` ```rust ```` block of `skills/` and `rules/`; each `compile_fail` block maps
+    by (file, `### N.`) to an expected rule (43 mapped, 2 undetectable, a new block without a mapping fails); no other block
+    gets a warning; 25 snippets cover the run-time traps; every trap id is tested. 2 unit tests in `traps.rs`,
+    `tests/stdio.rs` lists 5 tools and calls `check_traps`. 31 pass; clippy `-D warnings` and fmt clean.
+  - Real code (release, over stdio): sandbox app 0 warnings; the 36 no-kit baseline files 95 warnings over 23 traps,
+    all read as true positives (`Result<T>`, `Path`, `Response::json`, `impl Migration`, `request.session().put`, ...).
+    4-11 ms per call (some regexes are compiled per call; fine at this size). Release binary 9.8 MB (was 7.7).
+  - Not committed (left for the user).
+  - Next action: step 8.5: add the CI job (`cargo fetch` in `research/sandbox`, then `cargo test` in `mcp/`) next to the
+    existing workflows, validate with `actionlint` (Docker `rhysd/actionlint`).
 
 ## Step 8.5: Binary, CI, setup docs
 - Goal: release build as one binary (size noted), CI job running `cargo test` in `mcp/`, README sections for

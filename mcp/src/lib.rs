@@ -1,6 +1,7 @@
 pub mod docs;
 pub mod index;
 pub mod lock;
+pub mod traps;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -39,6 +40,12 @@ pub struct SearchParams {
     pub query: String,
     /// Number of sections to return (default 5, at most 20).
     pub limit: Option<usize>,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct CheckParams {
+    /// Rust code to check: a whole file, some items or a few statements.
+    pub code: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
@@ -148,6 +155,13 @@ impl Bento {
     ) -> Result<Json<docs::DocSearch>, String> {
         let limit = params.limit.unwrap_or(SEARCH_LIMIT).clamp(1, SEARCH_MAX);
         self.docs()?.search(&params.query, limit).map(Json)
+    }
+
+    #[tool(
+        description = "Check a laravel-rust code snippet for the known agent traps (PHP Laravel reflexes and framework pitfalls: facades, `Model::create(&[..])`, where-chains, `Path<T>`, `impl Migration`, `Result<T>` from the prelude, `dispatch()` or `attempt()` without `.await`, `let _ = fake()`, ...). Each warning has the line, the problem, the laravel-rust fix and the skill file to read. Textual heuristics: it does not compile the code, can give false positives, and misses type-level mistakes, relations read without `with`/`load`, unregistered migration files and anything spread across files. Run it on code you wrote, then compile."
+    )]
+    fn check_traps(&self, Parameters(params): Parameters<CheckParams>) -> Json<traps::TrapReport> {
+        Json(traps::check(&params.code))
     }
 }
 

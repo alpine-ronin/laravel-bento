@@ -48,6 +48,7 @@ fn initialize_list_and_call_over_stdio() {
     assert_eq!(
         names,
         [
+            "check_traps",
             "laravel_rust_version",
             "list_module",
             "lookup_symbol",
@@ -64,6 +65,18 @@ fn initialize_list_and_call_over_stdio() {
     assert_eq!(call["result"]["isError"], false, "{call}");
     assert_eq!(
         call["result"]["structuredContent"]["laravel_rust"], "0.1.4",
+        "{call}"
+    );
+
+    send(
+        json!({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {
+            "name": "check_traps", "arguments": {"code": "Post::create(&[(\"title\", t)]).await?;"}
+        }}),
+    );
+    let call = receive();
+    assert_eq!(call["result"]["isError"], false, "{call}");
+    assert_eq!(
+        call["result"]["structuredContent"]["warnings"][0]["rule"], "create-slice",
         "{call}"
     );
 
