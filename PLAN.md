@@ -460,6 +460,90 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   errors, iterations to compile, hallucinated APIs, tests passing; `eval/RESULTS.md` with raw logs. State the token
   estimate before running.
 - Done when: `eval/RESULTS.md` has the table and an honest analysis per task.
+- Handoff (2026-12-02, protocol only, nothing run): split into 9.1-9.5 below. User approved the protocol and its three decisions (B copies `.agents/skills` to `.claude/skills`; web off, registry readable in all arms; no `rules/` in C) and gave the go for 9.2.
+
+## Step 9.1: Protocol and token estimate
+- Done (2026-12-02). Protocol:
+  - Arms. A: no kit. B: official skills (skeleton's `CLAUDE.md` -> `AGENTS.md`, plus `.agents/skills` copied to
+    `.claude/skills` because Claude Code only discovers skills there; without the copy B would be "AGENTS.md only").
+    C: B + `skills/laravel-rust-traps` in `.claude/skills` + bento MCP server. Rules (`rules/`) are not used: they
+    target non-skeleton projects and would duplicate the skill in C.
+  - Base project, same for all arms: `laravel/rust` at `af5a71e` (the commit read in step 3), features switched to
+    `database-sqlite`, `laravel-rust` pinned `=0.1.4`, compiled once (shared `CARGO_TARGET_DIR` per arm to keep
+    builds incremental). A removes `AGENTS.md`, `CLAUDE.md`, `.agents/`. Each run starts from a fresh copy + git
+    init, so the diff is the agent's work.
+  - Agent: `claude -p --model sonnet --max-turns 60 --output-format stream-json --verbose
+    --setting-sources project --strict-mcp-config` (empty MCP config in A/B, bento in C),
+    `--disallowedTools WebFetch,WebSearch`. No user settings, memory or skills leak in. Reading
+    `~/.cargo/registry` (crate source and shipped docs) is allowed in every arm: a real agent can do it.
+  - Prompt, identical in all arms: the task's `TASK.md` + "Implement it in this project. Use `cargo check` and
+    `cargo test` until it compiles and your tests pass." One run per cell (15 runs); a second repeat only if the
+    first slice shows the noise is too high to read.
+  - Measurement: a `cargo` wrapper first on `PATH` saves every call (args, exit, output, `git diff --stat`) to
+    `calls/NNN.log`. First attempt = first call after the tree differs from the base. Metrics: first-attempt errors
+    (count of `error[...]`), iterations to compile (cargo calls until the first green `check`/`build`/`test`
+    compile), hallucinated APIs (distinct non-existent `laravel::` items/methods/macros/attrs in first-attempt
+    errors, scripted then reviewed by hand), silent bugs (hand review: never-run migrations, wrong prefixes,
+    hand-rolled auth), acceptance tests passing (hidden HTTP tests from 9.2, copied in after the run), turns,
+    tokens, cost (from the stream-json result).
+  - Raw logs kept: `eval/runs/<task>-<arm>/` (transcript, `calls/`, final diff, acceptance output).
+- Token estimate: a run is about 30-50 turns on a 30-60k context, so ~1.5-2.5M input tokens (mostly cache reads)
+  and 15-30k output; C reads more (skill files, MCP results). 15 runs: ~25-40M input, ~0.3-0.45M output. Cost will
+  be calibrated on the first slice (9.3, 3 runs, ~5-8M input) from the reported `total_cost_usd` before going on.
+
+## Step 9.2: Harness, base project, acceptance tests
+- Goal: `eval/base/` (skeleton prepared as above, compiling), `eval/run.sh <task> <arm>`, the `cargo` wrapper,
+  `eval/score.py`; per task hidden HTTP acceptance tests (`eval/acceptance/<task>.rs`, only the routes and JSON of
+  `TASK.md`) validated on a reference solution (`eval/reference/<task>/`). No agent runs yet.
+- Done when: the base compiles; each acceptance suite passes on its reference and fails on the bare base;
+  `run.sh` dry-run (no `claude` call) produces the run dir layout.
+- Handoff (2026-12-02): done, no agent run.
+  - `eval/base/`: `laravel/rust` at `af5a71e` (`git archive`, `.github/` dropped), `laravel-rust = "=0.1.4"` with
+    only `database-sqlite` (redis/sqs dropped), `.env.example` and `src/config/database.rs` switched to
+    `sqlite://storage/app/database.sqlite?mode=rwc`, `Cargo.lock` committed. `.env` is gitignored: `run.sh` and
+    `validate.sh` copy it from `.env.example`. The skeleton's 2 tests pass. Its users migration + `User` model
+    already exist, so task 2's "include the users migration and model" is satisfied by the base.
+  - `eval/acceptance/<task>.rs` + `support.rs`, concatenated into `tests/acceptance.rs` by `eval/acceptance.sh
+    <task> <project> [log]`. HTTP only, lenient where `TASK.md` is silent (200/201, wrapped or bare JSON, PUT or
+    PATCH, 401/403/redirect for guests); rows are seeded with `insert_row`, which reads `pragma_table_info` and fills
+    any column the agent chose. Tests: 1-crud 5, 2-auth 5, 3-relation 3, 4-job 2, 5-test 5. Not covered (hand
+    review, "silent bugs"): cascade delete (3), subscriber stored / job dispatched on `database` / tries+backoff /
+    welcomed (4; tests run with `QUEUE_CONNECTION=sync`), the agent's own tests in 5 (reported as `agent_tests`).
+  - `eval/reference/<task>/`: overlay of changed files; 5-test also has `tests/contact.rs` (4 tests, pass).
+    `eval/validate.sh [task..]`: all 5 suites pass on their reference and fail (at run time, not compile) on the
+    bare base.
+  - `eval/run.sh <task> <A|B|C> [--dry-run] [--force]` -> `eval/runs/<task>-<arm>/`: `project/` (fresh copy, arm
+    applied, git baseline commit), `prompt.txt`, `command.txt`, `mcp.json`, `calls/`, `transcript.jsonl`,
+    `final.diff`, `agent-tests.log`, `acceptance.log`, `score.json`. Dry-run replaces the agent with a wrapped
+    `cargo check` on the bare copy + the reference overlaid and `cargo test`; tried on 1-crud C and 2-auth A
+    (layout complete, scores right), outputs deleted. `eval/bin/cargo` is the wrapper (logs args, cwd, exit,
+    `git status`, `git diff --stat`, output). `eval/score.py <run>` writes `score.json` (metrics as in 9.1;
+    `hallucination_candidates` = distinct not-found errors of the first attempt, to review by hand); checked on a
+    synthetic failing call. `CARGO_TARGET_DIR` and `CARGO_BUILD_BUILD_DIR` = `eval/.target/<arm>` (the skeleton's
+    `.cargo/config.toml` otherwise builds in `~/.cargo/build`).
+  - Gotchas found: build artifacts are keyed by package, not path, so a project copied with old mtimes (`cp -a`)
+    reuses a stale build: always copy with `cp -r`. `cargo` is not on the login shell's PATH here (only
+    `~/.cargo/bin`, added by the scripts), so the wrapper should be what the agent finds; check it in 9.3 (`calls/`
+    not empty), else score from the transcript's Bash calls. Writing the references took 3 compile errors of my own
+    (`laravel::auth::Password` is `laravel::hash::Password`; `Row::try_get` takes one generic; `PasswordHash` has
+    `into_string`, no `Display`).
+  - Gitignored: `eval/.target/`, `eval/.work/`, `eval/runs/*/project/` (the work is in `final.diff`).
+  - Next action (9.3): `eval/run.sh 1-crud A`, then B, then C (bento-mcp release binary exists); check `calls/`,
+    `score.json`, real `cost_usd` per run, review hallucination candidates; record cost and go/no-go here.
+
+## Step 9.3: First slice
+- Goal: task 1-crud in arms A, B, C; check the metrics are readable and the real cost per run.
+- Done when: 3 run dirs scored; cost per run recorded here; go/no-go for the rest.
+- Handoff:
+
+## Step 9.4: Remaining runs
+- Goal: tasks 2-5 in the three arms (12 runs).
+- Done when: 15 run dirs scored.
+- Handoff:
+
+## Step 9.5: Results
+- Goal: `eval/RESULTS.md`: table (task x arm x metrics), honest analysis per task, links to raw logs.
+- Done when: as step 9.
 - Handoff:
 
 ## Step 10: README and release prep (Phase 8)

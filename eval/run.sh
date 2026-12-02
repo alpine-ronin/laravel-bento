@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Run one eval cell: a fresh copy of eval/base prepared for the arm, the agent on the task, then scoring.
+# Usage: eval/run.sh <task> <A|B|C> [--dry-run] [--force]
+#   A: no kit (AGENTS.md, CLAUDE.md, .agents removed)
+#   B: official skills (.agents/skills copied to .claude/skills)
+#   C: B + skills/laravel-rust-traps in .claude/skills + the bento MCP server
+#   --dry-run: everything but the agent; instead, through the cargo wrapper, one `cargo check` on the bare copy and,
+#              when eval/reference/<task> exists, the reference overlaid and `cargo test`.
+#   --force:   replace an existing run directory.
+# Output: eval/runs/<task>-<arm>/ with project/, prompt.txt, command.txt, mcp.json, transcript.jsonl, calls/,
+# final.diff, agent-tests.log, acceptance.log, score.json.
+set -euo pipefail
+task=${1:?task} arm=${2:?arm}
+shift 2
+dry_run=false force=false
+for flag in "$@"; do
+    case $flag in
+        --dry-run) dry_run=true ;;
+        --force) force=true ;;
+        *) echo "unknown flag $flag" >&2; exit 2 ;;
+    esac
+done
+eval_dir=$(cd "$(dirname "$0")" && pwd)
+repo=$(dirname "$eval_dir")
+[[ -f $eval_dir/tasks/$task/TASK.md ]] || { echo "unknown task $task" >&2; exit 2; }
+[[ $arm =~ ^[ABC]$ ]] || { echo "arm must be A, B or C" >&2; exit 2; }
+
+run=$eval_dir/runs/$task-$arm
+if [[ -e $run ]]; then
+    $force || { echo "$run exists (use --force)" >&2; exit 1; }
+    rm -rf "$run"
+fi
+project=$run/project
+mkdir -p "$run/calls"
+
+# Project: fresh copy (new mtimes, so the shared target dir rebuilds the app crate), env, arm, git baseline.
+cp -r "$eval_dir/base" "$project"
+cp "$project/.env.example" "$project/.env"
+case $arm in
+    A) rm -rf "$project/AGENTS.md" "$project/CLAUDE.md" "$project/.agents" ;;
+    B | C)
+        mkdir -p "$project/.claude/skills"
+        cp -r "$project/.agents/skills/." "$project/.claude/skills/"
+        [[ $arm == C ]] && cp -r "$repo/skills/laravel-rust-traps" "$project/.claude/skills/"
+        ;;
+esac
+if [[ $arm == C ]]; then
+    mcp_bin=$repo/mcp/target/release/bento-mcp
+    [[ -x $mcp_bin ]] || { echo "build $mcp_bin first" >&2; exit 1; }
+    printf '{"mcpServers":{"bento":{"command":"%s","args":["--project","%s"]}}}\n' "$mcp_bin" "$project" >"$run/mcp.json"
+else
+    echo '{"mcpServers":{}}' >"$run/mcp.json"
+fi
+git -C "$project" init -q
+git -C "$project" -c user.name=eval -c user.email=eval@localhost add -A
+git -C "$project" -c user.name=eval -c user.email=eval@localhost commit -qm base
+
+{
+    cat "$eval_dir/tasks/$task/TASK.md"
+    echo
+    echo 'Implement it in this project. Use `cargo check` and `cargo test` until it compiles and your tests pass.'
+} >"$run/prompt.txt"
+
+# Shared incremental builds per arm; the wrapper logs every cargo call.
+export CARGO_TARGET_DIR=$eval_dir/.target/$arm CARGO_BUILD_BUILD_DIR=$eval_dir/.target/$arm/build
+export EVAL_CALLS_DIR=$run/calls EVAL_REAL_CARGO=$HOME/.cargo/bin/cargo
+export PATH=$eval_dir/bin:$HOME/.cargo/bin:$PATH
+
+command=(claude -p --model sonnet --max-turns 60 --output-format stream-json --verbose
+    --setting-sources project --strict-mcp-config --mcp-config "$run/mcp.json"
+    --disallowedTools WebFetch,WebSearch)
+printf '%q ' "${command[@]}" >"$run/command.txt"
+echo '< prompt.txt' >>"$run/command.txt"
+
+if $dry_run; then
+    (cd "$project" && cargo check --offline >/dev/null 2>&1) || true
+    if [[ -d $eval_dir/reference/$task ]]; then
+        cp -r "$eval_dir/reference/$task/." "$project/"
+        (cd "$project" && cargo test --offline >/dev/null 2>&1) || true
+    fi
+    echo '{"type":"result","dry_run":true}' >"$run/transcript.jsonl"
+else
+    (cd "$project" && "${command[@]}" <"$run/prompt.txt" >"$run/transcript.jsonl" 2>"$run/claude.stderr") || true
+fi
+
+# Scoring inputs, outside the wrapper's log: final diff, the agent's own tests, then the hidden acceptance tests.
+unset EVAL_CALLS_DIR
+git -C "$project" add -A
+git -C "$project" diff --cached >"$run/final.diff"
+(cd "$project" && cargo test --offline >"$run/agent-tests.log" 2>&1) || true
+"$eval_dir/acceptance.sh" "$task" "$project" "$run/acceptance.log" || true
+python3 "$eval_dir/score.py" "$run"

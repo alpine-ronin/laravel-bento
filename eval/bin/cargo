@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Eval cargo wrapper, first on the agent's PATH: logs every call to $EVAL_CALLS_DIR/NNN.log, then returns cargo's
+# exit status. Log: args, exit status, `git status --porcelain` and `git diff --stat` of the project, output.
+set -uo pipefail
+real=${EVAL_REAL_CARGO:-$HOME/.cargo/bin/cargo}
+[[ -n ${EVAL_CALLS_DIR:-} ]] || exec "$real" "$@"
+mkdir -p "$EVAL_CALLS_DIR"
+n=$(find "$EVAL_CALLS_DIR" -name '*.log' | wc -l)
+log=$(printf '%s/%03d.log' "$EVAL_CALLS_DIR" $((n + 1)))
+output=$(mktemp)
+"$real" "$@" >"$output" 2>&1
+status=$?
+{
+    printf 'args: %s\n' "$*"
+    printf 'cwd: %s\n' "$PWD"
+    printf 'time: %s\n' "$(date -Is)"
+    printf 'exit: %d\n' "$status"
+    echo '--- status'
+    git status --porcelain 2>/dev/null
+    echo '--- diff'
+    git diff --stat 2>/dev/null
+    echo '--- output'
+    cat "$output"
+} >"$log"
+cat "$output"
+rm -f "$output"
+exit "$status"
