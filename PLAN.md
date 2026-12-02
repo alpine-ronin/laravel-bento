@@ -1,6 +1,6 @@
 # Plan: bento, a Laravel Rust agent kit
 
-Decision (Phase 0, 2026-12-02): pivot. The official skeleton (`laravel/rust`) already ships `AGENTS.md` and 7 skills.
+Decision (Phase 0, 2026-12-02, confirmed by the user after step 1.1 despite docs now shipping in the crate): pivot. The official skeleton (`laravel/rust`) already ships `AGENTS.md` and 7 skills.
 The kit focuses on what is missing: an MCP server for version-accurate symbols and docs, one compile-tested traps
 skill that complements the official skills, condensed rules for non-skeleton projects, and a three-way eval
 (no kit / official skills / official + kit). The repo is `alpine-ronin/bento` (this directory).
@@ -28,7 +28,15 @@ Toolchain: `~/.cargo/bin` is not on the shell PATH; prefix commands with `export
 - Goal: `research/docs-map.md`, one section per docs page (source: `laravel-rust-0.1.4/docs/` in the registry,
   69 files), key APIs and links to `https://laravel.com/rust/docs/<page>`.
 - Done when: every page in the docs nav has a section.
-- Handoff:
+- Handoff (2026-12-02): done.
+  - `research/docs-map.md`: 67 sections (every nav page; `documentation.md` is the nav itself), 2,880 lines, written by
+    7 Sonnet subagents (~1M subagent tokens in total) under `research/docs-map/FORMAT.md`.
+  - `research/scripts/check_citations.py <docs-dir> research/docs-map.md` checks citations and verbatim code; current
+    result: 7,887 names, 50 misses all reviewed (PHP contrasts, placeholders), 0 non-verbatim code lines. Reuse it
+    for the domain notes, it accepts any notes file with `docs/<page>.md:<line>` citations.
+  - The docs map cites the docs only. Source-level signatures (`crate/path/file.rs:line`) are step 1.3's job.
+  - Next action: step 1.3. Use `docs-map.md` to pick the APIs per domain, then confirm each signature in the
+    registry sources with `grep -n` before writing it down.
 
 ## Step 1.3: Domain notes, part 1
 - Goal: `research/<domain>.md` for bootstrap/config, routing/handlers/middleware, requests/validation/responses,
