@@ -5,6 +5,9 @@ The kit focuses on what is missing: an MCP server for version-accurate symbols a
 skill that complements the official skills, condensed rules for non-skeleton projects, and a three-way eval
 (no kit / official skills / official + kit). The repo is `alpine-ronin/bento` (this directory).
 
+Spec: `MISSION.md` (the user's brief, verbatim: absolute rules, Phases 0-8, definition of done). Steps after Step 2
+get added here when Step 2 is approved. Stop points for review: end of Step 2 and end of Phase 4.
+
 Toolchain: `~/.cargo/bin` is not on the shell PATH; prefix commands with `export PATH=$HOME/.cargo/bin:$PATH`.
 
 ## Step 1.1: Sandbox and crate inventory
