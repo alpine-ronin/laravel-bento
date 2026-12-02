@@ -437,7 +437,23 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   `claude mcp add bento -- <path>/bento-mcp` and Cursor `.cursor/mcp.json`; tried in a real Claude Code session on
   the sandbox.
 - Done when: CI validated by `actionlint`, each tool called once from Claude Code on the sandbox.
-- Handoff:
+- Handoff (2026-12-02): done.
+  - `mcp/Cargo.toml`: `[profile.release] strip = true`: 9.8 MB -> 7.5 MB (7 509 592 bytes), dynamically linked to
+    glibc/libgcc only.
+  - `.github/workflows/ci.yml`: new job `mcp` (rustc 1.100.0 + clippy, rustfmt; cache keyed on `mcp/Cargo.lock` and
+    `research/sandbox/Cargo.lock`): `cargo fetch --locked` of the sandbox, then `fmt --check`, `clippy --all-targets
+    -D warnings`, `test --locked`. actionlint 1.7.7 (Docker) clean; every step run locally: pass (31 tests).
+  - README: section "MCP server" (tools, build, `claude mcp add bento -- <path>`, Cursor `.cursor/mcp.json` with
+    `--project ${workspaceFolder}`). Cursor config not tried (no Cursor here); `${workspaceFolder}` interpolation is
+    from Cursor's docs, unverified.
+  - Real session: `claude -p --model sonnet --strict-mcp-config --mcp-config <json>` (Claude Code 2.1.334) in
+    `research/sandbox`: server connected, each of the 5 tools called once, all ok with correct results (0.1.4,
+    `Model`, `laravel::model`, `route model binding` -> models.md, check_traps -> `Path` and `Result<T>`). Cost $0.14.
+    The client logs `unknown format "uint" ignored in schema` for `usize` fields of the output schemas (schemars):
+    harmless, left as is.
+  - Not committed (left for the user). Not verified on GitHub (nothing pushed).
+  - Next action: step 9: read `eval/tasks/` and `MISSION.md` Phase 7, write the run protocol and the token estimate
+    into this file, and stop for the user's go before running anything.
 
 ## Step 9: Three-way eval (Phase 7)
 - Goal: the five tasks without kit / official skills / official + kit, in fresh sessions; measure first-attempt

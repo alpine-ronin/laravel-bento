@@ -33,3 +33,28 @@ jobs:
         run: python3 tests/skills-compile/check.py rules
       - name: Rules are up to date
         run: python3 scripts/gen_rules.py --check
+
+  mcp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+          components: clippy, rustfmt
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            mcp/target
+          key: mcp-1.100.0-${{ hashFiles('mcp/Cargo.lock', 'research/sandbox/Cargo.lock') }}
+      # The tests read laravel-rust's sources and docs from the cargo registry.
+      - name: Fetch the sandbox's crates
+        run: cargo fetch --locked --manifest-path research/sandbox/Cargo.toml
+      - name: Format
+        run: cargo fmt --manifest-path mcp/Cargo.toml --check
+      - name: Clippy
+        run: cargo clippy --manifest-path mcp/Cargo.toml --locked --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --manifest-path mcp/Cargo.toml --locked
