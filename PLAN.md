@@ -189,7 +189,25 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   notes' Traps sections, as wrong → right pairs (wrong side `compile_fail`), canonical patterns, checklist, sources.
   Cover route model binding (gap from step 2).
 - Done when: the harness passes on them; both are sent to the user for review (Phase 4 stop point).
-- Handoff:
+- Handoff (2026-12-02): done; approved by the user (2026-12-02).
+  - `skills/laravel-rust-traps/SKILL.md`: frontmatter (name + one description covering all domains), top 10 table
+    (wrong → right, one line each, from `research/traps.md` #1-10), a line of other frequent traps, a domain index
+    (only `orm.md`, `migrations.md` so far: step 6 adds its files to the index), "On a compile error" steps.
+    The entry has no rust fences; the right sides of #5, #7, #9, #10 were probe-compiled in the scratchpad (pass).
+  - `orm.md`: 10 pairs (no Model derive / re-derive E0119, where-chains E0599, `Post::create(&[..])` E0061,
+    `update!` without `mut` E0596, relation methods E0599, lazy relations (run time, prose wrong side), route model
+    binding vs `Path` E0531 (gap from step 2 closed), `#[column = ..]`, reserved field name `delete`, `impl Hooks`
+    without `#[model(hooks)]` E0119), checklist, sources.
+  - `migrations.md`: 6 pairs (`impl Migration` up/down E0405, registration + `build.rs`, lazy `Change`, modifier
+    after `constrained()` E0599, `timestamps().nullable()` E0599 + `enumeration`, `queue::tables!()` file), other
+    run-time traps, checklist, sources.
+  - Harness: 14 good blocks, 12 compile_fail blocks, PASS; every compile_fail block was checked to fail for the
+    intended reason (codes pinned where rustc gives one; the two macro errors, `#[column = ..]` and the `delete`
+    field, have no code). Selftest still passes.
+  - Harness change: `prepare_scaffold` creates an empty `work/database/migrations/` so blocks may call
+    `laravel::db::migrations!("database/migrations")` (resolves step 4's open point); documented in the docstring.
+  - Next action: step 6 (routing first; add
+    each new domain file to the SKILL.md index).
 
 ## Step 6: Remaining trap domains and rules
 - Goal: routing, requests/validation, auth, queues, testing, errors, views, bootstrap/CLI parts; `rules/AGENTS.md`,
