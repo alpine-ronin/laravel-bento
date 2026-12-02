@@ -162,7 +162,27 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   `research/sandbox/target` for speed.
 - Done when: the harness passes on a test file with one good, one `compile_fail` and one `fragment` block, and fails
   when a `compile_fail` block compiles.
-- Handoff:
+- Handoff (2026-12-02): done.
+  - `tests/skills-compile/check.py [file|dir ...]` (Python 3, default `skills/`): extracts every ```` ```rust ````
+    fence from `*.md` (indented fences in list items too). Annotations: `fragment` (wrapped in
+    `async fn __fragment() -> laravel::Result<()>`, so fragments are statements, `use` lines allowed),
+    `compile_fail`, and error codes `compile_fail,E0107` (each listed code must appear). Unknown annotations
+    (`compile-fail`) and unclosed fences fail the run.
+  - Scaffold in `tests/skills-compile/work/` (gitignored): Cargo.toml generated with `laravel-rust = "=<KIT_VERSION>"`
+    (+ `database-sqlite`, serde, serde_json, dev tokio), lock `tests/skills-compile/Cargo.lock` copied and used with
+    `--locked` (same 0.1.4 resolution as the sandbox). `LARAVEL_RUST_VERSION=*` drops the lock (for step 7's weekly
+    job). Runs `cargo check --tests`.
+  - Good blocks are checked together, one module each (`src/b_<file>_l<line>.rs`); each `compile_fail` block alone.
+    Errors are rewritten as `<file.md>:<line>:<col>`. A `compile_fail` block only counts as failing if an error
+    points into the block itself (a lock or network error does not).
+  - Self-test: `tests/skills-compile/selftest.sh` runs `fixtures/pass.md` (module, fragment, `compile_fail,E0107`,
+    indented `fragment,compile_fail`: must pass) and four fixtures that must fail (compile_fail block compiles, good
+    block fails, wrong error code, misspelt annotation). All five behave as expected. With
+    `CARGO_TARGET_DIR=$PWD/research/sandbox/target` a run takes ~1.5 s; without it the first run builds the deps.
+  - Not done here: a block that needs other files (`migrations!("dir")` reads a directory at compile time, `build.rs`)
+    has no annotation yet; step 5 adds one if the migrations part needs it, or shows such code outside rust fences.
+  - Next action: step 5, the traps skill entry + ORM/migrations; run the harness with
+    `CARGO_TARGET_DIR=$PWD/research/sandbox/target python3 tests/skills-compile/check.py`.
 
 ## Step 5: Traps skill, entry point + ORM/migrations (STOP for review)
 - Goal: the skill's entry (top 10 traps, pointers) and the ORM + migrations parts, from `research/traps.md` and the

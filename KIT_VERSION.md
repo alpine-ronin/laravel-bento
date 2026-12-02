@@ -9,3 +9,4 @@ follows the framework version it was checked against.
 
 ### Unreleased (targets 0.1.4)
 - Repository layout, eval tasks, licence.
+- Compile-test harness for skill code blocks (`tests/skills-compile/`).

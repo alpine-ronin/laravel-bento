@@ -3,3 +3,4 @@ target/
 .env
 research/sandbox/storage/
 research/sandbox/run.log
+tests/skills-compile/work/
