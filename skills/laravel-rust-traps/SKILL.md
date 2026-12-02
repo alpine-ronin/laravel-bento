@@ -40,6 +40,12 @@ Read the file for the code you are about to write:
   route model binding, hooks.
 - [migrations.md](migrations.md): migration files and registration, `build.rs`, schema builder order, framework
   table macros.
+- [routing.md](routing.md): route files, `.api(..)` prefix, `Params<T>`, handler argument order, links without
+  route names, groups, middleware.
+- [requests.md](requests.md): `#[laravel::input]` and validation rules, `Valid<T>`, `Json<T>` input, responses and
+  status codes, session.
+- [errors.md](errors.md): `laravel::Result`, `abort!`, `Option` → 404, client-visible messages, `invalid!`,
+  `laravel::task::spawn`.
 
 ## On a compile error
 
