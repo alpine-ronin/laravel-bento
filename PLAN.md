@@ -124,7 +124,37 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   from `research/baseline/`), and a README stub with only the sections that are known; no empty placeholder files.
 - Done when: the tree exists, `KIT_VERSION.md` says 0.1.4, the skill layout decision and the official skills'
   coverage are recorded in this handoff.
-- Handoff:
+- Handoff (2026-12-02): done.
+  - Read `laravel/rust` at `af5a71e` (2026-12-01): `AGENTS.md` (47 lines) + 7 skills under `.agents/skills/`
+    (606 lines): writing-laravel-rust-apps (docs lookup, layout, lean handlers), database-and-models,
+    validation-and-input, auth-and-authorization, queues-and-workflows, testing-laravel-rust-apps, inertia-frontend.
+    They are conventions + one good example each; no wrong → right pairs. The skeleton also wires
+    `with_migrations(migrations!(..))`, `build.rs` `rerun-if-changed` and `.api(..)` for the user.
+  - Coverage of the top 20 (`research/traps.md`). Covered: #2 `#[model]` no re-derive, #3 `Valid<T>`/rules,
+    #9 `queue::tables!()`, #14 `let _ = fake()`, #16 no hand-rolled auth, #19 `#[laravel::test]`, #20 `Valid` last,
+    next-in-line `#[validate(anyone|authenticated)]`. Partial (right form shown, trap not named): #1 migration form
+    shown, registration only in the skeleton's `app.rs`; #4 typed columns/`create!` but no `query().filter(..)`;
+    #6 route model binding named in passing, no `Params<T>`; #10 `.dispatch().await?` in an example only; #11 "never
+    lazy" without the panic; #12 `build.rs` only in the skeleton; #15 `#[job]` shown, `tries` default 1 not;
+    401-vs-redirect via `#[auth::page]` hinted. Not covered: #5 `laravel::Result` not in prelude, #7 no
+    `Response::json`, #8 `/api/api` double prefix, #13 `abort` as a statement, #17 `session()` returns `Result`,
+    #18 `hash::check`/`Password`, `sqlx::FromRow`, `#[async_trait]`, `DB_CONNECTION`.
+    So the kit adds value on: wrong → right pairs for all 20, the 9 uncovered traps, and the skeleton-only wiring
+    (#1, #8, #12) for projects not started from the skeleton.
+  - Layout decision: **one skill**, `skills/laravel-rust-traps/SKILL.md` (entry: top 10 traps as one-line
+    wrong → right, a domain index) + per-domain reference files `skills/laravel-rust-traps/<domain>.md`
+    (orm, migrations, routing, requests, auth, queues, testing, errors, views, bootstrap). Reason: the official skills
+    are already per domain; ten more per-domain skills would fire on the same triggers and compete with them, and
+    cost ten descriptions in every session. One skill with one description ("before writing laravel-rust code /
+    on a compile error") loads only the domain file it needs. This replaces `MISSION.md` Phase 3's ten
+    `laravel-rust-*` skills, stated. The harness (step 4) still globs `skills/**/*.md`.
+  - Files created: `LICENSE` (MIT, 2026, the user), `KIT_VERSION.md` (0.1.4, update policy, changelog),
+    `README.md` stub (intro, targeted version, eval, licence; install/results/contributing left for step 10),
+    `eval/tasks/{1-crud,2-auth,3-relation,4-job,5-test}/TASK.md` (copies). No `skills/`, `rules/`, `mcp/`,
+    `tests/`, `scripts/` yet: they come with their steps (no placeholders).
+  - Skeleton clone used for this step was in the session scratchpad; re-clone with
+    `git clone --depth 1 https://github.com/laravel/rust` if needed.
+  - Next action: step 4, the compile-test harness in `tests/skills-compile/`.
 
 ## Step 4: Compile-test harness (Phase 5.1-5.3)
 - Goal: `tests/skills-compile/` extracts every ```` ```rust ```` block from `skills/**/*.md`, runs `cargo check` in a
