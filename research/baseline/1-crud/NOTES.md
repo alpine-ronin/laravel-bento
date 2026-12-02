@@ -1,0 +1,11 @@
+# Notes (written without reading docs or running anything)
+- Unsure: `Application::configure().with_migrations(Vec<Box<dyn Migration>>)` exists; migration registration may differ.
+- Unsure: `routing.web(..).api(..)` chaining and `route.prefix(path, closure)` for grouped routes (api may add an `/api` prefix; `/posts` may need `web`).
+- Unsure: `Migration` trait shape (`name`, `up`, `down`, `Schema`, `table.id()/string/text/timestamps`) and the `#[async_trait]` re-export in the prelude.
+- Unsure: `#[derive(Model)]` with `#[model(table = "posts")]`, and the methods `query().order_by().get()`, `find_or_fail`, `create(&[(k, v)])`, `save`, `delete`.
+- Unsure: `laravel::validation::Validator::make(&Value, &[(field, rules)])`, `fails()`, `errors().into_response_422()`.
+- Unsure: prelude re-exports `Json`, `Path`, `StatusCode`, `Response`, `IntoResponse`, `Result`; handler `Result` error type converting from model errors.
+- Unsure: whether missing model returns 404 automatically from `find_or_fail`.
+- Assumed: `sqlx::FromRow` needs sqlx as a direct dependency; timestamps mapped as `Option<String>`.
+- Assumed: invalid or missing JSON fields yield 422 by taking fields as `Option<Value>` so wrong types are validated, not rejected with 400/422 by serde.
+- Assumed: SQLite database URL/config comes from the framework's default config or env, and migrations run at boot or via the CLI.

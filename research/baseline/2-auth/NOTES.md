@@ -1,0 +1,11 @@
+- Migration trait: `Migration` with `up/down(&self, &mut Schema)`, `schema.create`, `table.id/string/unique/timestamps`, `drop_if_exists` are guessed.
+- Migration file location (database/migrations) and registration/discovery are guessed; the file is not a module of the lib and may need a registry.
+- `#[derive(Model)]` with `#[model(table = "users")]`, `User::query().where_eq().first()`, `User::find(id)` returning `Result<Option<_>>` are guessed.
+- `Router::post` accepting a plain `async fn(Request) -> Response` handler is assumed (existing code only shows a zero-arg closure).
+- `request.validate(&[(field, "rules")])` returning `Result<Validated, Errors>` and `.string()` accessor are guessed; rule syntax is Laravel's.
+- `Response::json(..).status(422)` builder is guessed.
+- `Hash::check(plain, hashed)` exists; seeding hashed passwords (Hash::make) is out of scope.
+- Session API (`request.session().get/put/forget/regenerate/invalidate/regenerate_token`) and the session middleware being active on the `web` group are assumed; `Auth` guard facade not used.
+- Dashboard auth done inline (401 JSON) instead of an `auth` route middleware, since its name/API is unknown.
+- Extra deps (serde, serde_json, sqlx 0.8) added for derives; versions assumed to match the crate's own.
+- No CSRF handling assumed for POST routes.

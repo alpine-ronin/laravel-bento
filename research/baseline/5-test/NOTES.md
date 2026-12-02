@@ -1,0 +1,9 @@
+- Unsure: `routing.web(..).api(..)` builder method exists and chains; `api` may prefix /api itself (then routes would be /api/api/...).
+- Unsure: `Json` extractor/response, `StatusCode`, `IntoResponse` are exported by `laravel::prelude::*`.
+- Unsure: async closure handlers accepting `Json<Value>` extractor, and `route.post` signature.
+- Unsure: `laravel::testing::TestClient` (new(ApplicationBuilder).await, get/post/json/send, status(), json::<T>()) is a guess.
+- Unsure: whether the framework has its own validator/FormRequest; I validated by hand in src/contact.rs instead.
+- Assumed: 422 body shape `{message, errors: {field: [msgs]}}` as in Laravel.
+- Assumed: serde/serde_json/tokio versions resolve alongside the locked deps; Cargo.lock not updated.
+- Assumed: email validity is a simple local@domain.tld check; values are trimmed.
+- Nothing was compiled or run.

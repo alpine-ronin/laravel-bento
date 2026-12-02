@@ -1,0 +1,9 @@
+- Unsure: whether `laravel::prelude` exports `Model`, `Job`, `Validate`, `FormRequest`, `Json`, `StatusCode`, `IntoResponse`, `async_trait`; I guessed they do.
+- Unsure: `#[derive(Model)]` with `#[model(table = ...)]`, and `Subscriber::create(&[(col, value)])`, `find_or_fail`, `query().where_eq().update()` signatures.
+- Unsure: `Job` trait shape (`NAME`, `tries()`, `backoff()`, `queue_connection()`, `handle()`) and `.dispatch().await` on the job.
+- Unsure: validation rule syntax `#[validate(required, email, max = 255)]` and `FormRequest<T>::validated()`.
+- Unsure: how migrations are discovered (guessed `migrations/*.sql` run by sqlx style) and the database queue table layout (guessed Laravel's `jobs`/`failed_jobs`).
+- Unsure: whether a `queue-database` feature exists; I only kept `database-sqlite`. Queue default connection config (QUEUE_CONNECTION=database, DB_CONNECTION=sqlite) is not set by me.
+- Assumed: log via the `log` crate; timestamps stored as RFC3339 strings; `welcomed_at` is the welcomed marker.
+- Assumed: the route handler registered as `route.post(path, fn)` and validation failure returns 422 automatically.
+- Assumed: extra crates (serde, serde_json, sqlx, async-trait, chrono, log) are needed directly; versions are guesses and Cargo.lock was not updated.

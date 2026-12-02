@@ -1,0 +1,82 @@
+    Updating crates.io index
+     Locking 51 packages to highest Rust 1.99 compatible versions
+      Adding base64ct v1.8.3
+      Adding block-buffer v0.10.4
+      Adding const-oid v0.9.6
+      Adding cpufeatures v0.2.17
+      Adding crypto-common v0.1.7
+      Adding der v0.7.10
+      Adding digest v0.10.7
+      Adding etcetera v0.8.0
+      Adding flume v0.11.1
+      Adding foldhash v0.1.5
+ Downgrading generic-array v0.14.9 -> v0.14.7 (available: v0.14.9)
+      Adding hashbrown v0.15.5
+      Adding hashlink v0.10.0
+      Adding hkdf v0.12.4
+      Adding hmac v0.12.1
+      Adding home v0.5.12
+ Downgrading libsqlite3-sys v0.40.0 -> v0.30.1
+      Adding md-5 v0.10.6
+      Adding num-bigint-dig v0.8.6
+      Adding num-iter v0.1.46
+      Adding pem-rfc7468 v0.7.0
+      Adding pkcs1 v0.7.5
+      Adding pkcs8 v0.10.2
+      Adding plain v0.2.3
+      Adding rand v0.8.8
+      Adding rand_chacha v0.3.1
+      Adding rand_core v0.6.4
+      Adding redox_syscall v0.9.5
+      Adding rsa v0.9.10
+      Adding sha1 v0.10.7
+      Adding sha2 v0.10.9
+      Adding signature v2.2.0
+      Adding spki v0.7.3
+      Adding sqlx v0.8.6 (available: v0.9.1)
+      Adding sqlx-core v0.8.6
+      Adding sqlx-macros v0.8.6
+      Adding sqlx-macros-core v0.8.6
+      Adding sqlx-mysql v0.8.6
+      Adding sqlx-postgres v0.8.6
+      Adding sqlx-sqlite v0.8.6
+      Adding wasite v0.1.0
+      Adding whoami v1.6.1
+      Adding windows-sys v0.48.0
+      Adding windows-targets v0.48.5
+      Adding windows_aarch64_gnullvm v0.48.5
+      Adding windows_aarch64_msvc v0.48.5
+      Adding windows_i686_gnu v0.48.5
+      Adding windows_i686_msvc v0.48.5
+      Adding windows_x86_64_gnu v0.48.5
+      Adding windows_x86_64_gnullvm v0.48.5
+      Adding windows_x86_64_msvc v0.48.5
+    Checking baseline-2-auth v0.1.0 (~/workspace/bento/research/baseline/2-auth)
+src/models/user.rs:3:24: error: cannot find derive macro `Model` in this scope
+src/models/user.rs:4:3: error: cannot find attribute `model` in this scope
+src/http/auth.rs:18:27: error[E0433]: cannot find type `Hash` in this scope: use of undeclared type `Hash`
+src/models/user.rs:1:5: warning: unused import: `laravel::prelude::*`
+src/http/auth.rs:8:10: error[E0061]: this method takes 0 arguments but 1 argument was supplied
+src/http/auth.rs:12:41: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/http/auth.rs:14:29: warning: method call on a diverging inference variable
+src/http/auth.rs:14:29: error[E0599]: no method named `string` found for type `!` in the current scope
+src/http/auth.rs:8:10: error[E0277]: `!` doesn't say who may submit it: `!` doesn't implement `ValidatesRequest`
+src/http/auth.rs:8:10: error[E0277]: the trait bound `!: serde::de::DeserializeOwned` is not satisfied: the trait `for<'de> Deserialize<'de>` is not implemented for `!`
+src/http/auth.rs:15:32: error[E0599]: no method named `string` found for type `!` in the current scope
+src/http/auth.rs:15:39: warning: unreachable expression: unreachable expression
+src/http/auth.rs:17:28: error[E0599]: the associated function or constant `query` exists for struct `user::User`, but its trait bounds were not satisfied: associated function or constant cannot be called on `user::User` due to unsatisfied trait bounds
+src/http/auth.rs:20:30: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/http/auth.rs:27:23: error[E0599]: no method named `regenerate` found for enum `Result<T, E>` in the current scope: method not found in `Result<&laravel::prelude::Session, laravel::Error>`
+src/http/auth.rs:28:23: error[E0599]: no method named `put` found for enum `Result<T, E>` in the current scope: method not found in `Result<&laravel::prelude::Session, laravel::Error>`
+src/http/auth.rs:29:15: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/http/auth.rs:33:23: error[E0599]: no method named `forget` found for enum `Result<T, E>` in the current scope: method not found in `Result<&laravel::prelude::Session, laravel::Error>`
+src/http/auth.rs:34:23: error[E0599]: no method named `invalidate` found for enum `Result<T, E>` in the current scope: method not found in `Result<&laravel::prelude::Session, laravel::Error>`
+src/http/auth.rs:35:23: error[E0599]: no method named `regenerate_token` found for enum `Result<T, E>` in the current scope: method not found in `Result<&laravel::prelude::Session, laravel::Error>`
+src/http/auth.rs:36:15: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/http/auth.rs:40:38: error[E0599]: no method named `get` found for enum `Result<T, E>` in the current scope: method not found in `Result<&laravel::prelude::Session, laravel::Error>`
+src/http/auth.rs:41:26: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/http/auth.rs:43:17: error[E0599]: `user::User` is not an iterator: `user::User` is not an iterator
+src/http/auth.rs:44:37: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/http/auth.rs:45:24: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+warning: `baseline-2-auth` (lib) generated 3 warnings
+error: could not compile `baseline-2-auth` (lib) due to 23 previous errors; 4 warnings emitted

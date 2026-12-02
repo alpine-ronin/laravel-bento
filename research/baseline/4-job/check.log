@@ -1,0 +1,156 @@
+    Updating crates.io index
+     Locking 61 packages to highest Rust 1.99 compatible versions
+      Adding android_system_properties v0.1.6
+      Adding async-trait v0.1.92
+      Adding base64ct v1.8.3
+      Adding block-buffer v0.10.4
+      Adding chrono v0.4.45
+      Adding const-oid v0.9.6
+      Adding cpufeatures v0.2.17
+      Adding crypto-common v0.1.7
+      Adding der v0.7.10
+      Adding digest v0.10.7
+      Adding etcetera v0.8.0
+      Adding flume v0.11.1
+      Adding foldhash v0.1.5
+ Downgrading generic-array v0.14.9 -> v0.14.7 (available: v0.14.9)
+      Adding hashbrown v0.15.5
+      Adding hashlink v0.10.0
+      Adding hkdf v0.12.4
+      Adding hmac v0.12.1
+      Adding home v0.5.12
+      Adding iana-time-zone v0.1.65
+      Adding iana-time-zone-haiku v0.1.2
+ Downgrading libsqlite3-sys v0.40.0 -> v0.30.1
+      Adding md-5 v0.10.6
+      Adding num-bigint-dig v0.8.6
+      Adding num-iter v0.1.46
+      Adding pem-rfc7468 v0.7.0
+      Adding pkcs1 v0.7.5
+      Adding pkcs8 v0.10.2
+      Adding plain v0.2.3
+      Adding rand v0.8.8
+      Adding rand_chacha v0.3.1
+      Adding rand_core v0.6.4
+      Adding redox_syscall v0.9.5
+      Adding rsa v0.9.10
+      Adding sha1 v0.10.7
+      Adding sha2 v0.10.9
+      Adding signature v2.2.0
+      Adding spki v0.7.3
+      Adding sqlx v0.8.6 (available: v0.9.1)
+      Adding sqlx-core v0.8.6
+      Adding sqlx-macros v0.8.6
+      Adding sqlx-macros-core v0.8.6
+      Adding sqlx-mysql v0.8.6
+      Adding sqlx-postgres v0.8.6
+      Adding sqlx-sqlite v0.8.6
+      Adding wasite v0.1.0
+      Adding whoami v1.6.1
+      Adding windows-core v0.62.2
+      Adding windows-implement v0.60.2
+      Adding windows-interface v0.59.3
+      Adding windows-result v0.4.1
+      Adding windows-strings v0.5.1
+      Adding windows-sys v0.48.0
+      Adding windows-targets v0.48.5
+      Adding windows_aarch64_gnullvm v0.48.5
+      Adding windows_aarch64_msvc v0.48.5
+      Adding windows_i686_gnu v0.48.5
+      Adding windows_i686_msvc v0.48.5
+      Adding windows_x86_64_gnu v0.48.5
+      Adding windows_x86_64_gnullvm v0.48.5
+      Adding windows_x86_64_msvc v0.48.5
+ Downloading crates ...
+  Downloaded async-trait v0.1.92
+   Compiling syn v3.0.10
+    Checking iana-time-zone v0.1.65
+    Checking chrono v0.4.45
+   Compiling synstructure v0.14.0
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.229
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling clap_derive v4.6.9
+   Compiling async-trait v0.1.92
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+    Checking tokio v1.54.1
+    Checking zerofrom v0.1.8
+   Compiling yoke v0.8.4
+    Checking thiserror v2.0.21
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+    Checking clap v4.6.10
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+    Checking serde v1.0.229
+    Checking either v1.19.0
+    Checking bigdecimal v0.4.11
+    Checking tracing-serde v0.2.0
+    Checking serde_urlencoded v0.7.1
+    Checking ulid v1.2.1
+    Checking laravel-vite-rust v0.1.1
+    Checking minijinja v2.24.0
+   Compiling icu_provider v2.4.0
+    Checking tracing-subscriber v0.3.23
+    Checking fake v5.1.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+    Checking icu_locale_fallback v2.4.0
+    Checking icu_segmenter v2.4.0
+    Checking tracing-appender v0.2.5
+    Checking textwrap v0.16.4
+    Checking cliclack v0.5.7
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+    Checking url v2.5.9
+    Checking tokio-stream v0.1.19
+    Checking hyper v1.13.0
+    Checking tower v0.5.3
+    Checking tokio-rustls v0.26.6
+    Checking tokio-util v0.7.20
+   Compiling sqlx-core v0.8.6
+    Checking tower-http v0.7.1
+    Checking sqlx-core v0.9.1
+    Checking tower-http v0.6.11
+    Checking hyper-util v0.1.21
+    Checking sqlx-sqlite v0.9.1
+    Checking hyper-rustls v0.27.10
+    Checking axum v0.8.9
+    Checking reqwest v0.13.5
+    Checking sqlx-sqlite v0.8.6
+    Checking sqlx v0.9.1
+    Checking laravel-rust-core v0.1.4
+   Compiling sqlx-macros-core v0.8.6
+    Checking inertia-laravel-rust v0.1.1
+   Compiling sqlx-macros v0.8.6
+    Checking laravel-rust-redis v0.1.4
+    Checking laravel-rust-client v0.1.4
+    Checking laravel-rust-database v0.1.4
+    Checking laravel-rust-console v0.1.4
+    Checking laravel-rust-cache v0.1.4
+    Checking sqlx v0.8.6
+    Checking laravel-rust-http v0.1.4
+    Checking laravel-rust-queue v0.1.4
+    Checking laravel-rust-feature v0.1.4
+    Checking laravel-rust-events v0.1.4
+    Checking laravel-rust-notifications v0.1.4
+    Checking laravel-rust-workflow v0.1.4
+    Checking laravel-rust-schedule v0.1.4
+    Checking laravel-rust v0.1.4
+    Checking baseline-4-job v0.1.0 (~/workspace/bento/research/baseline/4-job)
+src/http/newsletter.rs:7:30: error: cannot find derive macro `Validate` in this scope
+src/http/newsletter.rs:9:7: error: cannot find attribute `validate` in this scope
+src/jobs/send_welcome_email.rs:19:3: error: cannot find attribute `async_trait` in this scope
+src/models/subscriber.rs:4:63: error: cannot find derive macro `Model` in this scope
+src/models/subscriber.rs:5:3: error: cannot find attribute `model` in this scope
+src/http/newsletter.rs:13:33: error[E0425]: cannot find type `FormRequest` in this scope: not found in this scope
+src/jobs/send_welcome_email.rs:20:6: error[E0405]: cannot find trait `Job` in this scope: not found in this scope
+src/models/subscriber.rs:1:5: warning: unused import: `laravel::prelude::*`
+src/http/newsletter.rs:13:67: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+warning: `baseline-4-job` (lib) generated 1 warning
+error: could not compile `baseline-4-job` (lib) due to 8 previous errors; 1 warning emitted

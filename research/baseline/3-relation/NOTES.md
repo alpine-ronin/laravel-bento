@@ -1,0 +1,9 @@
+- Whole API is guessed from Laravel conventions; I did not know laravel-rust 0.1.4's real surface.
+- Unsure: `Migration` trait shape (`up`/`down` taking `&Schema`), `#[async_trait]` re-export in prelude, `Schema::create` closure builder.
+- Unsure: blueprint methods `id`, `string`, `timestamps`, `foreign_id().constrained().cascade_on_delete()`.
+- Unsure: `#[derive(Model)]` with `#[model(table = ...)]`, `Model::find(id)` returning `Result<Option<T>>`, `has_many`/`belongs_to` helper names.
+- Unsure: handler signature `async fn(Path<i64>) -> Result<Response>`, `Path` extractor, `Response::json(..).status(404)`, `route.get` accepting fn items.
+- Unsure: migrations as .rs files in migrations/ outside src/ and how they are registered (no registration written).
+- Assumed: prelude exports Result, Router, Response, Path, Model, Migration, Schema; serde/serde_json added as direct deps.
+- Assumed: timestamps columns exist but are not mapped in the structs; SQLite foreign keys enforced by the framework.
+- Assumed: route param `{author}` binds to an i64 id, no implicit route-model binding used.

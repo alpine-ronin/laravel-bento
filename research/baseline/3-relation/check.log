@@ -1,0 +1,25 @@
+    Checking baseline-3-relation v0.1.0 (~/workspace/bento/research/baseline/3-relation)
+src/models/author.rs:6:48: error: cannot find derive macro `Model` in this scope
+src/models/author.rs:7:3: error: cannot find attribute `model` in this scope
+src/models/book.rs:6:48: error: cannot find derive macro `Model` in this scope
+src/models/book.rs:7:3: error: cannot find attribute `model` in this scope
+src/lib.rs:21:23: error[E0531]: cannot find tuple struct or tuple variant `Path` in this scope: not found in this scope
+src/lib.rs:21:37: error[E0425]: cannot find type `Path` in this scope: not found in this scope
+src/lib.rs:29:20: error[E0531]: cannot find tuple struct or tuple variant `Path` in this scope: not found in this scope
+src/lib.rs:29:32: error[E0425]: cannot find type `Path` in this scope: not found in this scope
+src/models/author.rs:1:5: warning: unused import: `laravel::prelude::*`
+src/lib.rs:21:51: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+src/lib.rs:29:46: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+src/models/author.rs:14:34: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+src/models/book.rs:15:35: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+src/models/author.rs:15:14: error[E0599]: no method named `has_many` found for reference `&Author` in the current scope: method not found in `&Author`
+src/models/book.rs:16:14: error[E0599]: no method named `belongs_to` found for reference `&book::Book` in the current scope: method not found in `&book::Book`
+src/lib.rs:22:32: error[E0599]: `Author` is not an iterator: `Author` is not an iterator
+src/lib.rs:23:29: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/lib.rs:26:18: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/lib.rs:30:28: error[E0599]: `book::Book` is not an iterator: `book::Book` is not an iterator
+src/lib.rs:31:29: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/lib.rs:34:18: error[E0599]: no associated function or constant named `json` found for struct `laravel::http::Response` in the current scope: associated function or constant not found in `laravel::http::Response`
+src/models/book.rs:1:5: warning: unused import: `laravel::prelude`
+warning: `baseline-3-relation` (lib) generated 2 warnings
+error: could not compile `baseline-3-relation` (lib) due to 20 previous errors; 2 warnings emitted

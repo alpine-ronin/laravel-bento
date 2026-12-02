@@ -1,0 +1,6 @@
+    Checking baseline-5-test v0.1.0 (~/workspace/bento/research/baseline/5-test)
+src/contact.rs:14:9: warning: variable does not need to be mutable
+warning: `baseline-5-test` (lib) generated 1 warning (run `cargo fix --lib -p baseline-5-test` to apply 1 suggestion)
+warning: `baseline-5-test` (lib test) generated 1 warning (1 duplicate)
+tests/contact_api.rs:1:5: error[E0432]: unresolved import `laravel::testing::TestClient`
+error: could not compile `baseline-5-test` (test "contact_api") due to 1 previous error

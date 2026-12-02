@@ -1,0 +1,235 @@
+    Updating crates.io index
+     Locking 51 packages to highest Rust 1.99 compatible versions
+      Adding base64ct v1.8.3
+      Adding block-buffer v0.10.4
+      Adding const-oid v0.9.6
+      Adding cpufeatures v0.2.17
+      Adding crypto-common v0.1.7
+      Adding der v0.7.10
+      Adding digest v0.10.7
+      Adding etcetera v0.8.0
+      Adding flume v0.11.1
+      Adding foldhash v0.1.5
+ Downgrading generic-array v0.14.9 -> v0.14.7 (available: v0.14.9)
+      Adding hashbrown v0.15.5
+      Adding hashlink v0.10.0
+      Adding hkdf v0.12.4
+      Adding hmac v0.12.1
+      Adding home v0.5.12
+ Downgrading libsqlite3-sys v0.40.0 -> v0.30.1
+      Adding md-5 v0.10.6
+      Adding num-bigint-dig v0.8.6
+      Adding num-iter v0.1.46
+      Adding pem-rfc7468 v0.7.0
+      Adding pkcs1 v0.7.5
+      Adding pkcs8 v0.10.2
+      Adding plain v0.2.3
+      Adding rand v0.8.8
+      Adding rand_chacha v0.3.1
+      Adding rand_core v0.6.4
+      Adding redox_syscall v0.9.5
+      Adding rsa v0.9.10
+      Adding sha1 v0.10.7
+      Adding sha2 v0.10.9
+      Adding signature v2.2.0
+      Adding spki v0.7.3
+      Adding sqlx v0.8.6 (available: v0.9.1)
+      Adding sqlx-core v0.8.6
+      Adding sqlx-macros v0.8.6
+      Adding sqlx-macros-core v0.8.6
+      Adding sqlx-mysql v0.8.6
+      Adding sqlx-postgres v0.8.6
+      Adding sqlx-sqlite v0.8.6
+      Adding wasite v0.1.0
+      Adding whoami v1.6.1
+      Adding windows-sys v0.48.0
+      Adding windows-targets v0.48.5
+      Adding windows_aarch64_gnullvm v0.48.5
+      Adding windows_aarch64_msvc v0.48.5
+      Adding windows_i686_gnu v0.48.5
+      Adding windows_i686_msvc v0.48.5
+      Adding windows_x86_64_gnu v0.48.5
+      Adding windows_x86_64_gnullvm v0.48.5
+      Adding windows_x86_64_msvc v0.48.5
+ Downloading crates ...
+  Downloaded generic-array v0.14.7
+  Downloaded base64ct v1.8.3
+  Downloaded foldhash v0.1.5
+  Downloaded home v0.5.12
+  Downloaded cpufeatures v0.2.17
+  Downloaded block-buffer v0.10.4
+  Downloaded md-5 v0.10.6
+  Downloaded crypto-common v0.1.7
+  Downloaded num-iter v0.1.46
+  Downloaded sha1 v0.10.7
+  Downloaded digest v0.10.7
+  Downloaded hashlink v0.10.0
+  Downloaded pem-rfc7468 v0.7.0
+  Downloaded hmac v0.12.1
+  Downloaded sqlx-macros v0.8.6
+  Downloaded sha2 v0.10.9
+  Downloaded const-oid v0.9.6
+  Downloaded pkcs1 v0.7.5
+  Downloaded pkcs8 v0.10.2
+  Downloaded spki v0.7.3
+  Downloaded signature v2.2.0
+  Downloaded sqlx-macros-core v0.8.6
+  Downloaded der v0.7.10
+  Downloaded flume v0.11.1
+  Downloaded rsa v0.9.10
+  Downloaded whoami v1.6.1
+  Downloaded hashbrown v0.15.5
+  Downloaded sqlx-mysql v0.8.6
+  Downloaded sqlx-sqlite v0.8.6
+  Downloaded num-bigint-dig v0.8.6
+  Downloaded sqlx-core v0.8.6
+  Downloaded hkdf v0.12.4
+  Downloaded sqlx-postgres v0.8.6
+  Downloaded sqlx v0.8.6
+  Downloaded libsqlite3-sys v0.30.1
+   Compiling serde v1.0.229
+   Compiling libsqlite3-sys v0.30.1
+    Checking base64 v0.22.1
+   Compiling zerofrom v0.1.8
+   Compiling generic-array v0.14.7
+   Compiling stable_deref_trait v1.2.1
+   Compiling memchr v2.8.3
+   Compiling libc v0.2.191
+   Compiling utf_types v1.0.0
+   Compiling smallvec v1.16.6
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling serde_core v1.0.229
+   Compiling yoke v0.8.4
+   Compiling pin-project-lite v0.2.18
+   Compiling futures-core v0.3.34
+   Compiling utf8_iter v1.1.0
+   Compiling scopeguard v1.2.0
+   Compiling typenum v1.20.1
+   Compiling icu_normalizer_data v2.4.0
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling lock_api v0.4.14
+   Compiling icu_properties_data v2.4.0
+   Compiling futures-sink v0.3.34
+   Compiling cfg-if v1.0.5
+   Compiling equivalent v1.0.3
+   Compiling percent-encoding v2.3.2
+   Compiling form_urlencoded v1.2.3
+   Compiling num-traits v0.2.19
+   Compiling allocator-api2 v0.2.21
+   Compiling futures-io v0.3.34
+    Checking either v1.19.0
+    Checking bigdecimal v0.4.11
+    Checking tracing-serde v0.2.0
+    Checking ulid v1.2.1
+    Checking serde_urlencoded v0.7.1
+    Checking tracing-subscriber v0.3.23
+    Checking reqwest v0.13.5
+    Checking fake v5.1.0
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+    Checking axum v0.8.9
+    Checking laravel-vite-rust v0.1.1
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+    Checking sqlx-core v0.9.1
+   Compiling parking_lot_core v0.9.12
+    Checking minijinja v2.24.0
+   Compiling foldhash v0.1.5
+   Compiling slab v0.4.12
+   Compiling bytes v1.12.2
+   Compiling itoa v1.0.19
+   Compiling futures-task v0.3.34
+   Compiling serde_json v1.0.154
+   Compiling parking_lot v0.12.5
+   Compiling hashbrown v0.15.5
+   Compiling futures-util v0.3.34
+   Compiling digest v0.10.7
+   Compiling aho-corasick v1.1.5
+   Compiling tracing-core v0.1.36
+   Compiling tokio v1.54.1
+   Compiling icu_provider v2.4.0
+   Compiling crossbeam-utils v0.8.23
+   Compiling zmij v1.0.23
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling hashbrown v0.17.2
+   Compiling cpufeatures v0.2.17
+   Compiling log v0.4.35
+   Compiling parking v2.2.1
+   Compiling crc-catalog v2.5.0
+   Compiling crc v3.4.0
+   Compiling regex-automata v0.4.19
+   Compiling event-listener v5.4.2
+   Compiling indexmap v2.14.2
+   Compiling tracing v0.1.44
+   Compiling sha2 v0.10.9
+   Compiling crossbeam-queue v0.3.14
+   Compiling hashlink v0.10.0
+   Compiling idna_adapter v1.2.2
+   Compiling futures-intrusive v0.5.0
+   Compiling idna v1.1.0
+   Compiling spin v0.9.9
+   Compiling thiserror v2.0.21
+   Compiling ryu v1.0.23
+    Checking inertia-laravel-rust v0.1.1
+   Compiling flume v0.11.1
+   Compiling url v2.5.9
+   Compiling futures-executor v0.3.34
+   Compiling atoi v2.0.0
+   Compiling futures-channel v0.3.34
+   Compiling hex v0.4.3
+   Compiling dotenvy v0.15.7
+    Checking tracing-appender v0.2.5
+    Checking sqlx-core v0.8.6
+   Compiling regex v1.13.2
+   Compiling pluralizer v0.6.0
+   Compiling laravel-rust-validation-macros v0.1.4
+   Compiling laravel-rust-model-macros v0.1.4
+   Compiling tokio-stream v0.1.19
+    Checking sqlx-sqlite v0.9.1
+    Checking sqlx-sqlite v0.8.6
+    Checking sqlx v0.9.1
+    Checking laravel-rust-core v0.1.4
+   Compiling sqlx-macros-core v0.8.6
+    Checking laravel-rust-redis v0.1.4
+    Checking laravel-rust-client v0.1.4
+    Checking laravel-rust-database v0.1.4
+    Checking laravel-rust-console v0.1.4
+    Checking laravel-rust-cache v0.1.4
+   Compiling sqlx-macros v0.8.6
+    Checking sqlx v0.8.6
+    Checking laravel-rust-http v0.1.4
+    Checking laravel-rust-queue v0.1.4
+    Checking laravel-rust-feature v0.1.4
+    Checking laravel-rust-events v0.1.4
+    Checking laravel-rust-notifications v0.1.4
+    Checking laravel-rust-workflow v0.1.4
+    Checking laravel-rust-schedule v0.1.4
+    Checking laravel-rust v0.1.4
+    Checking baseline-1-crud v0.1.0 (~/workspace/bento/research/baseline/1-crud)
+src/database/migrations/mod.rs:1:14: error[E0433]: cannot find `database` in `laravel`: could not find `database` in `laravel`
+src/database/migrations/m2026_01_01_000000_create_posts_table.rs:1:14: error[E0433]: cannot find `database` in `laravel`: could not find `database` in `laravel`
+src/http/posts.rs:2:5: error[E0432]: unresolved import `laravel::validation::Validator`
+src/database/migrations/m2026_01_01_000000_create_posts_table.rs:6:3: error: cannot find attribute `async_trait` in this scope
+src/models/post.rs:4:63: error: cannot find derive macro `Model` in this scope
+src/models/post.rs:5:3: error: cannot find attribute `model` in this scope
+src/http/posts.rs:44:15: error[E0531]: cannot find tuple struct or tuple variant `Path` in this scope: not found in this scope
+src/http/posts.rs:44:25: error[E0425]: cannot find type `Path` in this scope: not found in this scope
+src/http/posts.rs:57:17: error[E0531]: cannot find tuple struct or tuple variant `Path` in this scope: not found in this scope
+src/http/posts.rs:57:27: error[E0425]: cannot find type `Path` in this scope: not found in this scope
+src/http/posts.rs:69:18: error[E0531]: cannot find tuple struct or tuple variant `Path` in this scope: not found in this scope
+src/http/posts.rs:69:28: error[E0425]: cannot find type `Path` in this scope: not found in this scope
+src/database/migrations/m2026_01_01_000000_create_posts_table.rs:2:5: warning: unused import: `laravel::prelude::*`
+src/http/posts.rs:40:21: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+src/http/posts.rs:44:39: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+src/http/posts.rs:48:49: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+src/http/posts.rs:57:71: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+src/http/posts.rs:69:42: error[E0107]: enum takes 2 generic arguments but 1 generic argument was supplied: expected 2 generic arguments
+warning: `baseline-1-crud` (lib) generated 1 warning
+error: could not compile `baseline-1-crud` (lib) due to 17 previous errors; 1 warning emitted
