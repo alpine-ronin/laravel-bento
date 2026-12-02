@@ -45,7 +45,24 @@ Toolchain: `~/.cargo/bin` is not on the shell PATH; prefix commands with `export
 - Goal: `research/<domain>.md` for bootstrap/config, routing/handlers/middleware, requests/validation/responses,
   ORM/queries/relationships, migrations/seeding.
 - Done when: the five files exist with exact signatures and `crate/path/file.rs:line` citations.
-- Handoff:
+- Handoff (2026-12-02): done.
+  - Files are in `research/domains/` (not `research/` root): `bootstrap.md` 188 lines, `routing.md` 191,
+    `requests.md` 194, `orm.md` 226, `migrations.md` 170, written by 5 Sonnet subagents (~760k subagent tokens)
+    under `research/domains/FORMAT.md`.
+  - New `research/scripts/check_source_citations.py <registry-src> <notes>`: 1,142 source citations, 4,522 names,
+    0 absent (425 imprecise: right file, outside the 15-line window). Docs checker: 113 names, 0 absent, 0
+    non-verbatim code lines. `check_citations.py` now skips names on lines that also cite source (they made it fail;
+    subagents had dropped docs citations to work around it, so the notes carry fewer docs citations than they could).
+  - Spot-checked by hand: forward-only migrations (`laravel-rust-database-macros-0.1.4/src/migrations.rs:114`), no
+    named routes (only `ResourceRoutes::name`), `Many::insert -> Result<u64>` (docs say `()`).
+  - Trap candidates for Step 2 (each note's "Traps" section has the full list): `#[model]` derives
+    Clone/Debug/Serialize itself; `#[derive(Section)]` derives `Default`; `Valid<T>` needs `#[validate(..)]`
+    authorization; body extractor must be the last handler argument; `RouteGroup` is `#[must_use]`; `.api` routes have
+    no session/CSRF; no `up`/`down`, no rollback; new migration files need `build.rs` rerun-if-changed; relation
+    fields panic if not loaded; app lib must be named `app`.
+  - The user's rule from this session: run subagents one at a time, never in parallel.
+  - Next action: step 1.4, same FORMAT.md and checkers, one subagent per domain, sequentially; then finish
+    `research/gaps.md` (its 0.1.2 citation fails the source checker because 0.1.2 is no longer in the registry).
 
 ## Step 1.4: Domain notes, part 2
 - Goal: auth, views/Inertia, queues/jobs/scheduling/workflows, testing, errors/logging, CLI; finish `research/gaps.md`.

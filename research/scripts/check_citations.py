@@ -13,6 +13,7 @@ import sys
 
 WINDOW = 25
 CITATION = re.compile(r"docs/([\w-]+)\.md:(\d+)(?:-(\d+))?")
+SOURCE_CITATION = re.compile(r"(?:laravel|inertia)[\w-]*-\d+\.\d+\.\d+/[\w./-]+:\d+")
 CODE = re.compile(r"`([^`]+)`")
 # Tokens worth checking: paths, calls, macros, attributes, types. Plain words and file names are skipped.
 IDENT = re.compile(r"[A-Za-z_][\w:]*(?:!|\(|::|<)?")
@@ -55,7 +56,8 @@ def main() -> int:
                 if hi > len(text):
                     print(f"{note}:{n}: docs/{page}.md:{hi} is past the end ({len(text)} lines)")
                     failures += 1
-            if not names:
+            # Names on a line that also cites source files are checked by check_source_citations.py.
+            if not names or SOURCE_CITATION.search(line):
                 continue
             haystack = ""
             for page, start, end in cites:
