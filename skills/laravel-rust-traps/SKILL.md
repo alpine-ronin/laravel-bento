@@ -1,6 +1,6 @@
 ---
 name: laravel-rust-traps
-description: Mistakes agents make in Laravel for Rust (the `laravel-rust` crate, 0.1.4), each with the verified fix. Use before writing or changing laravel-rust code (models, queries, migrations, handlers, validation, auth, jobs, tests), and on any compile error or run-time surprise in a laravel-rust project. Complements the official laravel/rust skills; PHP Laravel habits do not carry over.
+description: Mistakes agents make in Laravel for Rust (the `laravel-rust` crate, 0.1.4), each with the verified fix. Use before writing or changing laravel-rust code (models, queries, migrations, handlers, validation, auth, jobs, tests, views, services, commands), and on any compile error or run-time surprise in a laravel-rust project. Complements the official laravel/rust skills; PHP Laravel habits do not carry over.
 ---
 
 # Laravel Rust traps (laravel-rust 0.1.4)
@@ -52,6 +52,12 @@ Read the file for the code you are about to write:
   `handle`, durable vs background work, `#[schedule::tasks]`.
 - [testing.md](testing.md): `#[laravel::test]` and the test factory, request builders and assertions, `acting_as`,
   fake guards, awaited database assertions.
+- [views.md](views.md): `view(..)` + `data!`, imports outside the prelude, helper-name keys, Inertia props and
+  callbacks, `web`-only Inertia, MiniJinja template traps.
+- [bootstrap.md](bootstrap.md): package vs crate name, features, `#[async_trait]`, service factories and
+  `#[singleton]`, config sections, `#[laravel::once]`, module discovery.
+- [cli.md](cli.md): `#[command]` functions and clap, registering command structs, console output and `table`,
+  processes and `ensure_successful`, synchronous `main`.
 
 ## On a compile error
 

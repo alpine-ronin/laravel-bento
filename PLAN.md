@@ -254,7 +254,30 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
     (`bootstrap.md`, `cli.md`; `#[async_trait]` in the prelude, next-in-line list in `research/traps.md`), then the
     rules generator (`rules/AGENTS.md`, `rules/CLAUDE.md`, `rules/cursor/laravel-rust.mdc` from the skill;
     idempotent). Same run command as step 5.
-- Handoff 6c:
+- Handoff 6c (2026-12-02): done; step 6 complete.
+  - `views.md`: 7 traps (`.with(..)` on `View` E0599 → `data!`, `View`/`Page`/`props!` not in the prelude E0425,
+    data keys shadowing template helpers (run time), prop callbacks borrowing locals E0373 → `async move ||`,
+    `props!` key casing (run time), Inertia/session only in `web` (run time), MiniJinja template table + `html`
+    block), checklist, sources.
+  - `bootstrap.md`: 5 pairs (`laravel_rust` E0433, `#[async_trait]` not in the prelude (no code), factory returning
+    `Arc<T>` E0277 → `#[singleton]` + `Section<T>`, `derive(Default, Section)` E0119, `#[laravel::once]` with `&str`
+    (macro error)), other run-time traps, checklist, sources.
+  - `cli.md`: 5 traps (separate `clap` import E0432 (harness has no clap; prose explains), command structs not
+    discovered → `commands.add::<T>()`, `table` with `Vec` rows E0271, `process::run` non-zero `Ok` →
+    `ensure_successful()?`, async `main` (plain fence, not compiled)), checklist, sources.
+  - Findings: a missing type is now E0425 (not E0412) with this rustc; `View` has a trait `with` whose bounds fail
+    (E0599 still).
+  - SKILL.md: index lists the 3 new files; description mentions views, services, commands.
+  - `scripts/gen_rules.py [--check]`: writes `rules/AGENTS.md`, `rules/CLAUDE.md` (same body),
+    `rules/cursor/laravel-rust.mdc` (frontmatter, globs `**/*.rs,**/Cargo.toml`) from SKILL.md (title version,
+    Top 10 table, "Also frequent") + an "Always" section in the script + 8 canonical snippets (first compiling block of
+    orm 1, orm 2, migrations 1, routing 1, requests 1, auth 5, queues 1, testing 1, copied with their fences).
+    Second run: "up to date"; `--check` exits 0 (for step 7's CI). Fails loudly if a source section is missing.
+  - Harness: whole `skills/` 12 files, 61 good, 45 compile_fail, PASS; `rules/` 16 good blocks PASS (`.mdc` is not
+    scanned, same body); selftest passes. Every new compile_fail block was compiled as a good block to read its error.
+  - Not committed (left for the user).
+  - Next action: step 7 (CI): run `check.py`, `selftest.sh`, `gen_rules.py --check` and `check.py rules`; weekly
+    job with `LARAVEL_RUST_VERSION=*`.
 
 ## Step 7: CI (Phase 5.4)
 - Goal: GitHub Actions running the harness on push, plus a weekly job against the latest `laravel-rust` that opens
