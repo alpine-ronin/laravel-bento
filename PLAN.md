@@ -96,4 +96,20 @@ Toolchain: `~/.cargo/bin` is not on the shell PATH; prefix commands with `export
 ## Step 2: Trap inventory (STOP for review)
 - Goal: `research/traps.md` table + `research/baseline/` (5 tasks, fresh agent without kit, `cargo check` errors).
 - Done when: top 20 traps ranked by frequency x severity are presented to the user.
-- Handoff:
+- Handoff: (2026-12-02): done, waiting for the user's review (stop point).
+  - `research/baseline/`: five task dirs (copies of the sandbox + `TASK.md`), each with the code a fresh Sonnet
+    subagent wrote from its own knowledge (no `~/.cargo`, no web, no cargo), its `NOTES.md` and `check.log`.
+    `research/scripts/baseline_check.sh <dir>` reruns the check (task 5 needs `cargo check --tests`). ~190k subagent
+    tokens in all (5 runs × ~38k).
+  - Errors (first pass, rustc stops at name resolution): crud 17, auth 23, relation 20, job 8, test 1 (the lib
+    compiles, but there are two silent bugs). Summary and reflex frequencies in `research/baseline/RESULTS.md`.
+  - `research/traps.md`: top 20 ranked by F (tasks hit, or `est.`) × S (3 run-time, 2 compile error needing the real
+    API, 1 self-explaining), then the next five, a PHP reflex → equivalent table, and a pointer to the ~170 traps in
+    the notes. Top 4: migration form/location (12), `#[derive(Model)]` (8), PHP-style validation (8), PHP-style model
+    queries (8).
+  - The repo checkers find no citations in `traps.md` (they parse the domain-note format); citations were checked by
+    hand with `grep -n`.
+  - Gap: route model binding (`laravel-rust-0.1.4/src/model/route.rs`, `docs/models.md:761`) is missing from the
+    domain notes; no agent used it.
+  - Pending: the user's review of the top 20. Then add the Phase 3+ steps to this plan.
+  - Next action: apply the review feedback to `research/traps.md`, then write Step 3 (repository structure) here.
