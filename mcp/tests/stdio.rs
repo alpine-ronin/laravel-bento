@@ -45,7 +45,10 @@ fn initialize_list_and_call_over_stdio() {
         .iter()
         .map(|t| t["name"].as_str().unwrap())
         .collect();
-    assert_eq!(names, ["laravel_rust_version"]);
+    assert_eq!(
+        names,
+        ["laravel_rust_version", "list_module", "lookup_symbol"]
+    );
 
     send(
         json!({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {

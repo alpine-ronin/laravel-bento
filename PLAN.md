@@ -344,7 +344,34 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   (in memory, built once per process; on-disk cache only if the cold build is over a few seconds).
 - Done when: tests on 0.1.4 (e.g. `Model`, `create!`, `Valid`, a method like `query`, `list_module("laravel::model")`
   and an unknown name with suggestions); cold index build and lookup times measured, lookups under 50 ms.
-- Handoff:
+- Handoff (2026-12-02): done.
+  - `mcp/src/index.rs` (syn 2 `full`, proc-macro2 `span-locations` for file:line and source-text signatures):
+    loads each locked crate's module tree from `src/lib.rs` (`mod` files, inline mods, `#[path]`, skips
+    `#[cfg(test)]`), indexes `pub` items, trait items, methods of inherent impls (pub) and trait impls, `#[macro_export]`
+    macros and proc-macro entry points (`#[name]`, `#[derive(Name)]`, `name!`). `pub use` (named, renamed, globs,
+    `self`) resolve to a fixpoint with Rust visibility (private / crate / public); extern names are the key of a renamed
+    dependency or else the dependency's `[lib] name` (every sub-crate's lib is named `laravel`, inertia's is `inertia`).
+    Public paths: BFS from the `laravel` root, skipping `#[doc(hidden)]` and `__` names; doc of a `pub use` used when the
+    item has none (proc macros). Items declared by local `macro_rules!` are found heuristically: fixed names in the body
+    (`pub struct Config` in `sections!`) and `pub struct/fn $name` bodies whose arguments read `/// doc [fn] Name ..`
+    (`single!`/`list!` relation types, storage's `put`/`get`...). Not indexed: what attribute/derive macros generate
+    (the `query`, `create`, column methods of `#[model]`; the tool description says so and the macro doc lists them),
+    enum variants, struct fields.
+  - Self-check: `Index::problems` lists unreadable files and every public re-export into an indexed crate that resolves
+    to nothing (re-exports of axum, jiff, futures... are followed and excluded). Empty on 0.1.4; a test asserts it.
+  - Tools in `lib.rs`: `lookup_symbol { name }` (name, path, `Type::member`, `create!`, `#[model]`; exact case first,
+    then re-exported, then items before members; 10 matches, full doc for the first 3, first paragraph after;
+    Levenshtein suggestions or, for a wrong qualifier, the real paths) and `list_module { path }` (`laravel::model` or
+    `model`; close module paths on a miss). Index cached in memory per process, keyed by the lock's package versions.
+  - Numbers (sandbox, 25 crates, 8.3k items): cold build 0.72-0.93 s release (3.2-3.9 s debug), so no on-disk cache;
+    warm calls over stdio 2-3 ms; `lookup_symbol Model` response 19 KB (rmcp sends `content` text and
+    `structuredContent`, and `#[model]`'s doc alone is 6000 chars), `list_module laravel::model` 89 entries, 33 KB.
+    Release binary 7.6 MB.
+  - Tests: `tests/index.rs` (9, on the real registry: `cargo fetch` in `research/sandbox` first, so step 8.5's CI job
+    must fetch before `cargo test`), `tests/stdio.rs` lists the 3 tools. 13 pass; clippy and fmt clean.
+  - Not committed (left for the user).
+  - Next action: step 8.3: read `docs/` of `laravel-rust-0.1.4` (file list, heading style) and check whether
+    laravel.com serves these pages before writing the section splitter.
 
 ## Step 8.3: `search_docs`
 - Goal: split `docs/*.md` of the resolved `laravel-rust` into heading sections, rank by term match (simple BM25),
