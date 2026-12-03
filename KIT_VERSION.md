@@ -16,3 +16,5 @@ follows the framework version it was checked against.
 - Three-way eval (`eval/RESULTS.md`), README.
 - `bento-mcp init` (skill and rules built into the binary), `install.sh` / `install.ps1` installers, release
   binaries for Linux, macOS and Windows on version tags, `edge` pre-release from main.
+- Brand (`docs/brand/`), README for publication, `docs/INSTALL.md`, `docs/MCP-TOOLS.md`, CONTRIBUTING, SECURITY,
+  issue and pull request templates.

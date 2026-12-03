@@ -641,3 +641,15 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
     `git filter-branch` (0 commits hold the user name); old history kept in branch `backup/pre-scrub`.
   - Next action: push main; tag `v0.1.4` to get the first release; check the Release run; then delete
     `backup/pre-scrub`.
+
+## Step 12: Branding and README for publication (asked by the user, like phpgraph, Airlock, Kekkai)
+- Goal: brand in the family's language, README and repo files of a published tool.
+- Done when: brand files in `docs/brand/`, README checks pass (`check.py README.md`, links), user approves the look.
+- Handoff (2026-12-03): mark = bento box (tile, dividers meeting the walls) + ume dot in accent; ume `#AD2E54` on
+  paper (5.8:1), `#F17EA1` on ink (7.1:1). Generator: `~/workspace/alpine-ronin/brand-tools/bento.py` (copied from
+  phpgraph.py; brand-tools is not a git repo), fonts from google/fonts (OFL), fontTools 4.55 (host Python 3.10),
+  PNGs rendered with headless Chrome (Docker containers have no network here). README rewritten in Kekkai's shape
+  (logo, badges, nav, problem, quick start, how it works, tools, honest results, limits, versions, docs, dev);
+  new `docs/INSTALL.md`, `docs/MCP-TOOLS.md`, `CONTRIBUTING.md`, `SECURITY.md` (claims checked: the server has no
+  write, command or network call), issue templates (bug, trap, idea), PR template. Not committed.
+  - Next action: user review; after the push, set the social preview (Settings, General) and the repo description.

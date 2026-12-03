@@ -1,0 +1,34 @@
+name: Trap
+description: An agent got Laravel for Rust wrong in a way bento does not cover, or a fix in the skill is wrong.
+labels: [trap]
+body:
+  - type: input
+    id: laravel-rust
+    attributes:
+      label: laravel-rust version
+      placeholder: 0.1.4
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What the agent wrote
+      render: rust
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened
+      description: The compiler's error, or what went wrong at run time.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: The right code, if you know it
+      description: With the file and line of the crate source that shows it.
+      render: rust
+    validations:
+      required: false

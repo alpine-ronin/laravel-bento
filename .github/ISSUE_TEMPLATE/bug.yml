@@ -1,0 +1,55 @@
+name: Bug
+description: bento did something it should not, or did not do what the README says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 'A way to make the server write, run or connect, or the installer accept another binary, is a vulnerability: report it privately, as [SECURITY.md](https://github.com/alpine-ronin/bento/blob/main/SECURITY.md) says, not here.'
+  - type: input
+    id: version
+    attributes:
+      label: bento version
+      description: What `bento-mcp --version` prints.
+    validations:
+      required: true
+  - type: input
+    id: laravel-rust
+    attributes:
+      label: laravel-rust version
+      description: What the project's Cargo.lock resolves.
+      placeholder: 0.1.4
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Ubuntu 24.04, x86_64
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and its version
+      placeholder: Claude Code 2.1.326, Cursor 3.29.15
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The shortest steps that show it. For a wrong answer of a tool, the tool, its arguments and its answer.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true
