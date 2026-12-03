@@ -39,14 +39,31 @@ can read the crate and run `cargo`, it recovers on its own; see [Results](#resul
 
 ## 30-second install
 
+The whole kit is one binary, `bento-mcp`: the MCP server, with the skill and rules built in. Install it (Linux and
+macOS, x86_64 and aarch64; checked against its SHA-256, in `~/.local/bin`, no `sudo`):
+
 ```sh
-git clone https://github.com/alpine-ronin/bento
-bento/scripts/install.sh /path/to/your/project
+curl -fsSL https://raw.githubusercontent.com/alpine-ronin/bento/main/install.sh | sh
 ```
 
-It copies the traps skill to `.claude/skills/laravel-rust-traps/`, the rules to `AGENTS.md` and `CLAUDE.md` (only when
-absent or written by bento before; your own files are never overwritten) and `.cursor/rules/laravel-rust.mdc`, then
-prints the MCP setup command. Rerun it to update; no `sudo`, nothing written outside the project.
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/alpine-ronin/bento/main/install.ps1 | iex
+```
+
+Then, in your project:
+
+```sh
+bento-mcp init
+```
+
+`init` writes the traps skill to `.claude/skills/laravel-rust-traps/`, the rules to `AGENTS.md` and `CLAUDE.md` (only
+when absent or written by bento before; your own files are never overwritten) and `.cursor/rules/laravel-rust.mdc`,
+then prints the MCP setup commands for Claude Code and Cursor. Rerunning it gives the same files.
+
+A given release: `sh -s -- 0.1.4` (or `$env:BENTO_VERSION = "0.1.4"` on Windows); the main branch: `sh -s -- dev-main`.
+`BENTO_INSTALL_DIR` installs elsewhere. Rerun the installer to update, then `bento-mcp init` in each project.
 
 ## What is in the kit
 
@@ -55,7 +72,8 @@ prints the MCP setup command. Rerun it to update; no `sudo`, nothing written out
   `laravel-rust` 0.1.4; the wrong side is `compile_fail` and must really fail.
 - `rules/`: the top 10 traps and canonical patterns in one file, generated from the skill
   (`scripts/gen_rules.py`), for `AGENTS.md`, `CLAUDE.md` and Cursor. Meant for projects without the official skills.
-- `mcp/`: `bento-mcp`, a read-only stdio MCP server answering from the version locked in your `Cargo.lock` (below).
+- `mcp/`: `bento-mcp`, a read-only stdio MCP server answering from the version locked in your `Cargo.lock` (below),
+  and `bento-mcp init`, which writes the skill and rules above (compiled into the binary) into a project.
 - `tests/skills-compile/`: the compile harness. `eval/`: the three-way eval, tasks, harness and raw logs.
 
 ## MCP server
@@ -70,7 +88,7 @@ no network. Tools:
 - `search_docs`: the crate's `docs/`, with links to laravel.com.
 - `check_traps`: warns about known traps in a snippet.
 
-Build it (Rust 1.88 or newer), which gives a single 7.5 MB binary:
+Install it as above, or build it (Rust 1.88 or newer), which gives a single 7.5 MB binary:
 
 ```sh
 cargo build --release --manifest-path mcp/Cargo.toml
@@ -85,7 +103,7 @@ the project once so the locked sources are in the registry.
 From your project directory:
 
 ```sh
-claude mcp add bento -- /path/to/bento/mcp/target/release/bento-mcp
+claude mcp add bento -- bento-mcp
 ```
 
 ### Cursor
@@ -96,7 +114,7 @@ In `.cursor/mcp.json` at the project root:
 {
   "mcpServers": {
     "bento": {
-      "command": "/path/to/bento/mcp/target/release/bento-mcp",
+      "command": "bento-mcp",
       "args": ["--project", "${workspaceFolder}"]
     }
   }

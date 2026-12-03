@@ -7,4 +7,4 @@ tests/skills-compile/work/
 eval/.target/
 eval/.work/
 eval/runs/*/project/
-eval/__pycache__/
+__pycache__/

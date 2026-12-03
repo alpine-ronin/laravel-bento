@@ -1,0 +1,72 @@
+name: Binaries
+
+# Builds bento-mcp for each platform, runs it (--version, init on the sandbox's manifest), and leaves each binary as an
+# artifact with its checksum. Called by release.yml (version tags) and edge.yml (every push to main).
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version printed by --version (v0.1.4 is printed 0.1.4)
+        required: true
+        type: string
+      ref:
+        description: Git ref to build (default the one that triggered the workflow)
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  binary:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, name: bento-mcp-linux-x86_64 }
+          - { runner: ubuntu-24.04-arm, name: bento-mcp-linux-aarch64 }
+          - { runner: macos-15, name: bento-mcp-macos-aarch64 }
+          - { runner: macos-15-intel, name: bento-mcp-macos-x86_64 }
+          - { runner: windows-latest, name: bento-mcp-windows-x86_64.exe }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            mcp/target
+          key: release-${{ matrix.name }}-${{ hashFiles('mcp/Cargo.lock') }}
+      - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          export BENTO_BUILD_VERSION="${VERSION#v}"
+          cargo build --release --locked --manifest-path mcp/Cargo.toml
+          mkdir -p dist
+          cp "mcp/target/release/bento-mcp$([ "$RUNNER_OS" = Windows ] && echo .exe)" "dist/${{ matrix.name }}"
+      - name: Check the binary
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          dist/${{ matrix.name }} --version | grep -F "bento-mcp ${VERSION#v} "
+          mkdir -p check
+          cp research/sandbox/Cargo.toml research/sandbox/Cargo.lock check/
+          dist/${{ matrix.name }} init check
+          test -f check/.claude/skills/laravel-rust-traps/SKILL.md
+          test -f check/AGENTS.md
+      - run: cd dist && sha256sum ${{ matrix.name }} > ${{ matrix.name }}.sha256 2>/dev/null || shasum -a 256 ${{ matrix.name }} > ${{ matrix.name }}.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/${{ matrix.name }}
+            dist/${{ matrix.name }}.sha256

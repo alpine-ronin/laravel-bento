@@ -25,6 +25,8 @@ jobs:
             ~/.cargo/git
             target
           key: skills-compile-1.100.0-${{ hashFiles('tests/skills-compile/Cargo.lock') }}
+      - name: No local paths in published files
+        run: python3 scripts/scrub_paths.py --check
       - name: Harness self-test
         run: tests/skills-compile/selftest.sh
       - name: Skill code blocks

@@ -101,10 +101,14 @@ pub fn version_report(project: &Path, cargo_home: &Path) -> Result<VersionReport
     })
 }
 
-/// `$CARGO_HOME`, or `~/.cargo`.
+/// `$CARGO_HOME`, or `.cargo` in the home directory (`%USERPROFILE%` on Windows).
 pub fn default_cargo_home() -> PathBuf {
     std::env::var_os("CARGO_HOME")
         .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".cargo")))
+        .or_else(|| {
+            std::env::var_os("HOME")
+                .or_else(|| std::env::var_os("USERPROFILE"))
+                .map(|home| PathBuf::from(home).join(".cargo"))
+        })
         .unwrap_or_else(|| PathBuf::from(".cargo"))
 }

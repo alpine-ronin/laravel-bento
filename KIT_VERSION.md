@@ -13,4 +13,6 @@ follows the framework version it was checked against.
 - `laravel-rust-traps` skill: 70 traps in 11 domains, every code block compile-checked.
 - Condensed rules for `AGENTS.md`, `CLAUDE.md` and Cursor, generated from the skill.
 - `bento-mcp` server: `laravel_rust_version`, `lookup_symbol`, `list_module`, `search_docs`, `check_traps`.
-- Three-way eval (`eval/RESULTS.md`), README, `scripts/install.sh`.
+- Three-way eval (`eval/RESULTS.md`), README.
+- `bento-mcp init` (skill and rules built into the binary), `install.sh` / `install.ps1` installers, release
+  binaries for Linux, macOS and Windows on version tags, `edge` pre-release from main.

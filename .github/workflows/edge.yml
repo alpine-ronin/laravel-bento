@@ -1,0 +1,67 @@
+name: Edge
+
+# Every push to main publishes its binaries as the pre-release "edge": what install.sh installs for dev-main. "edge"
+# is not a version, and releases/latest never points to a pre-release. The tag moves with main, unlike version tags.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: edge
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/binaries.yml
+    with:
+      version: dev-main
+
+  publish:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bento-mcp*
+          path: dist
+          merge-multiple: true
+      - run: test -f dist/bento-mcp-linux-x86_64 && ls dist
+      - name: Replace the edge pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # GitHub's API fails now and then (503): each step is tried again.
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if gh release view edge >/dev/null 2>&1; then
+              gh release delete edge --cleanup-tag --yes || { sleep 20; continue; }
+            fi
+            if gh release create edge dist/* --prerelease --target "$GITHUB_SHA" --title "dev-main" \
+              --notes "Built from main at $GITHUB_SHA. Not a release: install a version for regular use."; then
+              published=1
+              break
+            fi
+            sleep 20
+          done
+          test -n "${published:-}"
+      # gh reuses an existing tag and ignores --target: when the old tag could not be deleted, the release would sit
+      # on the old commit without any other failure.
+      - name: Check that the edge tag moved to this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for _ in 1 2 3; do
+            tagged=$(gh api "repos/$GH_REPO/commits/edge" --jq .sha) && break
+            sleep 20
+          done
+          if [ "${tagged:-}" != "$GITHUB_SHA" ]; then
+            echo "::error::The edge tag points to ${tagged:-an unreadable commit}, not $GITHUB_SHA."
+            exit 1
+          fi

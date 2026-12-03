@@ -1,0 +1,47 @@
+name: Release
+
+# Publishes a release when a version tag is pushed (git tag v0.1.4 && git push origin v0.1.4): bento-mcp for Linux and
+# macOS (x86_64, aarch64) and Windows (x86_64), each with its checksum, built by binaries.yml. install.sh and
+# install.ps1 download from these releases. A tag with a hyphen (v0.2.0-rc.1) is a pre-release, never the latest.
+#
+# A release whose publication failed is published again from the Actions tab (Run workflow, with its tag). Version
+# tags never move.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish again (v0.1.4)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/binaries.yml
+    with:
+      version: ${{ inputs.tag || github.ref_name }}
+      ref: ${{ inputs.tag || github.ref }}
+
+  release:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bento-mcp*
+          path: dist
+          merge-multiple: true
+      # A platform whose build failed is left out; nothing is published without the Linux x86_64 binary.
+      - run: test -f dist/bento-mcp-linux-x86_64 && ls dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          files: dist/*
+          generate_release_notes: true
+          prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}

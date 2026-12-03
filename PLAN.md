@@ -621,3 +621,23 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
     local home path `~` (no email): user to decide before the first push to the public, empty
     `alpine-ronin/bento`; skeleton users get the skill only (rules skipped by design).
   - Next action: user review, commit, then push/publish (commands in the step 10 summary). Plan complete.
+
+## Step 11: Binary installer (asked by the user after step 10, like phpgraph/airlock)
+- Goal: `curl | sh` / `irm | iex` install of prebuilt binaries; the skill and rules built into the binary.
+- Done when: `cargo test --manifest-path mcp/Cargo.toml` green, installer tested against simulated releases, first
+  real release published by the user.
+- Handoff (2026-12-03): user chose "embed in binary" and phpgraph's platforms. `bento-mcp init [dir]`
+  (`mcp/src/init.rs`, tests `mcp/tests/init.rs`, 7) replaces `scripts/install.sh` (deleted: MISSION Phase 8 named
+  it, `init` + root `install.sh` now cover it). `--version` prints `BENTO_BUILD_VERSION` (set by CI from the tag) or
+  the crate version, bumped to 0.1.4 (kit version follows laravel-rust). `default_cargo_home` falls back to
+  `USERPROFILE` (Windows). `install.sh` / `install.ps1` at the root (phpgraph's model: SHA-256, `~/.local/bin`,
+  `BENTO_VERSION`, `BENTO_INSTALL_DIR`, `dev-main` = `edge`). Workflows: `binaries.yml` (5 platforms, runs
+  `--version` + `init`), `release.yml` (tags `v*`), `edge.yml` (push to main).
+  - Tested: 38 mcp tests, fmt, clippy; install.sh (dash) against `file://` releases: latest, `0.1.4`, `v0.1.4`,
+    `dev-main`, missing version (clear error), bad checksum (exit 1, nothing installed); `init` twice on a sandbox copy.
+  - Not tested: install.ps1, the workflows (first run on GitHub), macOS/Windows/aarch64 builds.
+  - Local paths: `scripts/scrub_paths.py` (home dir -> `~`, user name -> `user`, from the running machine; `--check`
+    in CI, run by `eval/run.sh` after scoring); 210 files scrubbed, scores unchanged. History rewritten with
+    `git filter-branch` (0 commits hold the user name); old history kept in branch `backup/pre-scrub`.
+  - Next action: push main; tag `v0.1.4` to get the first release; check the Release run; then delete
+    `backup/pre-scrub`.

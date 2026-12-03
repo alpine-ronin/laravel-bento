@@ -94,3 +94,5 @@ git -C "$project" diff --cached >"$run/final.diff"
 (cd "$project" && cargo test --offline >"$run/agent-tests.log" 2>&1) || true
 "$eval_dir/acceptance.sh" "$task" "$project" "$run/acceptance.log" || true
 python3 "$eval_dir/score.py" "$run"
+# The logs are published: no home directory or user name in them.
+python3 "$eval_dir/../scripts/scrub_paths.py" "$run" >/dev/null
