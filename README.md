@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/alpine-ronin/bento/main/docs/brand/logo-dark.svg">
-    <img src="https://raw.githubusercontent.com/alpine-ronin/bento/main/docs/brand/logo.svg" alt="bento" width="380">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/docs/brand/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/docs/brand/logo.svg" alt="bento" width="380">
   </picture>
 </h1>
 
@@ -9,8 +9,8 @@
 A compile-tested traps skill, condensed rules, and an MCP server that answers from the version your Cargo.lock pins.</p>
 
 <p align="center">
-  <a href="https://github.com/alpine-ronin/bento/actions/workflows/ci.yml"><img src="https://github.com/alpine-ronin/bento/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/alpine-ronin/bento/releases/latest"><img src="https://img.shields.io/github/v/release/alpine-ronin/bento?color=12161C&label=release" alt="Latest release"></a>
+  <a href="https://github.com/alpine-ronin/laravel-bento/actions/workflows/ci.yml"><img src="https://github.com/alpine-ronin/laravel-bento/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/alpine-ronin/laravel-bento/releases/latest"><img src="https://img.shields.io/github/v/release/alpine-ronin/laravel-bento?color=12161C&label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/laravel--rust-0.1.4-12161C" alt="Checked against laravel-rust 0.1.4">
   <img src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20any%20MCP%20client-AD2E54" alt="Agents: Claude Code, Cursor, any MCP client">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12161C" alt="MIT license"></a>
@@ -59,13 +59,13 @@ the release, and a server that looks names up in the exact crate version your pr
 **1. Install `bento-mcp`**, one binary with everything in it, checked against its SHA-256, in `~/.local/bin`:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/alpine-ronin/bento/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/alpine-ronin/bento/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex
 ```
 
 Linux and macOS on x86_64 and aarch64, Windows on x86_64. Other systems, a given version, updating:
@@ -169,7 +169,7 @@ weekly job compiles every block of the skill against the latest release and open
 ## Development
 
 ```sh
-git clone https://github.com/alpine-ronin/bento && cd bento
+git clone https://github.com/alpine-ronin/laravel-bento && cd laravel-bento
 python3 tests/skills-compile/check.py               # every Rust block of the skill against laravel-rust 0.1.4
 python3 scripts/gen_rules.py --check                # rules/ is up to date with the skill
 cargo test --manifest-path mcp/Cargo.toml           # the server (run `cargo fetch` in research/sandbox first)

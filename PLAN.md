@@ -3,7 +3,7 @@
 Decision (Phase 0, 2026-12-02, confirmed by the user after step 1.1 despite docs now shipping in the crate): pivot. The official skeleton (`laravel/rust`) already ships `AGENTS.md` and 7 skills.
 The kit focuses on what is missing: an MCP server for version-accurate symbols and docs, one compile-tested traps
 skill that complements the official skills, condensed rules for non-skeleton projects, and a three-way eval
-(no kit / official skills / official + kit). The repo is `alpine-ronin/bento` (this directory).
+(no kit / official skills / official + kit). The repo is `alpine-ronin/laravel-bento` (this directory).
 
 Spec: `MISSION.md` (the user's brief, verbatim: absolute rules, Phases 0-8, definition of done). Steps 3-10 were added after
 Step 2's approval. Stop points for review: end of Step 2 and end of Phase 4.
@@ -619,7 +619,7 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   - Open issues: eval ceiling (no trap-targeted task, MCP never called, one run per cell); no prebuilt binary
     (users build `bento-mcp`); tracked logs (`eval/runs/`, `research/baseline/*/check.log`, ~13k hits) contain the
     local home path `~` (no email): user to decide before the first push to the public, empty
-    `alpine-ronin/bento`; skeleton users get the skill only (rules skipped by design).
+    `alpine-ronin/laravel-bento`; skeleton users get the skill only (rules skipped by design).
   - Next action: user review, commit, then push/publish (commands in the step 10 summary). Plan complete.
 
 ## Step 11: Binary installer (asked by the user after step 10, like phpgraph/airlock)

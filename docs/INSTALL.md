@@ -8,21 +8,21 @@ runtime; the server reads the crate sources that `cargo fetch` puts in your carg
 Linux and macOS (x86_64, aarch64), in `~/.local/bin`:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/alpine-ronin/bento/main/install.sh | sh                  # latest release
-curl -fsSL https://raw.githubusercontent.com/alpine-ronin/bento/main/install.sh | sh -s -- 0.1.4     # a given release
-curl -fsSL https://raw.githubusercontent.com/alpine-ronin/bento/main/install.sh | sh -s -- dev-main  # the main branch
+curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh                  # latest release
+curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- 0.1.4     # a given release
+curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- dev-main  # the main branch
 ```
 
 `BENTO_VERSION` can give the version instead, and `BENTO_INSTALL_DIR=/usr/local/bin` installs elsewhere. The script
-downloads the binary for your system from the [releases](https://github.com/alpine-ronin/bento/releases), checks it
+downloads the binary for your system from the [releases](https://github.com/alpine-ronin/laravel-bento/releases), checks it
 against its SHA-256 and stops on a mismatch. It never uses `sudo`; if the directory is not on your `PATH`, it says
 so.
 
 Windows (x86_64), in PowerShell, in `%LOCALAPPDATA%\Programs\bento`, added to your user `PATH`:
 
 ```powershell
-irm https://raw.githubusercontent.com/alpine-ronin/bento/main/install.ps1 | iex
-$env:BENTO_VERSION = "0.1.4"; irm https://raw.githubusercontent.com/alpine-ronin/bento/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex
+$env:BENTO_VERSION = "0.1.4"; irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex
 ```
 
 `dev-main` installs the `edge` pre-release, rebuilt on every push to main: not for regular use.
@@ -37,7 +37,7 @@ Download `bento-mcp-<os>-<arch>` and its `.sha256` from a release, check it (`sh
 Rust 1.88 or newer:
 
 ```sh
-git clone https://github.com/alpine-ronin/bento && cd bento
+git clone https://github.com/alpine-ronin/laravel-bento && cd laravel-bento
 cargo build --release --locked --manifest-path mcp/Cargo.toml
 # mcp/target/release/bento-mcp, about 7.5 MB
 ```

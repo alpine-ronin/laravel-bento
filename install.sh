@@ -3,16 +3,16 @@
 # Installs bento-mcp, the kit in one binary (MCP server + `bento-mcp init`, which writes the traps skill and rules
 # into a project): the binary for this system, checked against its SHA-256, in ~/.local/bin.
 #
-#   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/bento/main/install.sh | sh                  latest release
-#   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/bento/main/install.sh | sh -s -- 0.1.4     a given release
-#   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/bento/main/install.sh | sh -s -- dev-main  the main branch
+#   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh                  latest release
+#   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- 0.1.4     a given release
+#   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- dev-main  the main branch
 #
 # The version can also come from BENTO_VERSION; BENTO_INSTALL_DIR=/usr/local/bin installs elsewhere. Running the
 # script again updates bento-mcp.
 
 set -eu
 
-repository=alpine-ronin/bento
+repository=alpine-ronin/laravel-bento
 directory=${BENTO_INSTALL_DIR:-"$HOME/.local/bin"}
 version=${1:-${BENTO_VERSION:-latest}}
 

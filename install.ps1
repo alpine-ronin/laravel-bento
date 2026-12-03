@@ -1,15 +1,15 @@
 # Installs bento-mcp on Windows, the kit in one binary (MCP server + `bento-mcp init`): the binary checked against its
 # SHA-256, in %LOCALAPPDATA%\Programs\bento, added to the user's PATH.
 #
-#   irm https://raw.githubusercontent.com/alpine-ronin/bento/main/install.ps1 | iex                    latest release
-#   $env:BENTO_VERSION = "0.1.4"; irm https://raw.githubusercontent.com/alpine-ronin/bento/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex                    latest release
+#   $env:BENTO_VERSION = "0.1.4"; irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex
 #   $env:BENTO_VERSION = "dev-main"; irm ... | iex                                                       the main branch
 #
 # BENTO_INSTALL_DIR installs elsewhere. Running the script again updates bento-mcp.
 
 $ErrorActionPreference = 'Stop'
 
-$repository = 'alpine-ronin/bento'
+$repository = 'alpine-ronin/laravel-bento'
 $asset = 'bento-mcp-windows-x86_64.exe'
 $version = if ($env:BENTO_VERSION) { $env:BENTO_VERSION } else { 'latest' }
 $directory = if ($env:BENTO_INSTALL_DIR) { $env:BENTO_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs\bento' }

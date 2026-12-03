@@ -1,7 +1,7 @@
 # Contributing
 
 ```sh
-git clone https://github.com/alpine-ronin/bento && cd bento
+git clone https://github.com/alpine-ronin/laravel-bento && cd laravel-bento
 python3 tests/skills-compile/check.py                      # the skill's Rust blocks against laravel-rust 0.1.4
 python3 tests/skills-compile/check.py rules README.md      # the rules' and the README's
 python3 scripts/gen_rules.py --check                       # rules/ matches the skill

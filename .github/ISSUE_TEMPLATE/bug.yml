@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: 'A way to make the server write, run or connect, or the installer accept another binary, is a vulnerability: report it privately, as [SECURITY.md](https://github.com/alpine-ronin/bento/blob/main/SECURITY.md) says, not here.'
+      value: 'A way to make the server write, run or connect, or the installer accept another binary, is a vulnerability: report it privately, as [SECURITY.md](https://github.com/alpine-ronin/laravel-bento/blob/main/SECURITY.md) says, not here.'
   - type: input
     id: version
     attributes:
