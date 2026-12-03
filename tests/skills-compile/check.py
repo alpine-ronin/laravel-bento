@@ -147,7 +147,8 @@ def cargo_check(blocks, locked):
         (src / f"{b.module}.rs").write_text(b.source())
         lib.append(f"#[allow(unused)]\nmod {b.module};\n")
     (src / "lib.rs").write_text("".join(lib))
-    cmd = ["cargo", "check", "--tests", "--quiet", "--message-format", "short"]
+    # The output is parsed: no colour codes, even when CARGO_TERM_COLOR=always (set by rust-toolchain in CI).
+    cmd = ["cargo", "check", "--tests", "--quiet", "--color", "never", "--message-format", "short"]
     if locked:
         cmd.append("--locked")
     run = subprocess.run(cmd, cwd=WORK, capture_output=True, text=True)
