@@ -590,7 +590,20 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
 ## Step 9.5: Results
 - Goal: `eval/RESULTS.md`: table (task x arm x metrics), honest analysis per task, links to raw logs.
 - Done when: as step 9.
-- Handoff:
+- Handoff (2026-12-02): `eval/RESULTS.md` written (table, per-arm totals, analysis per task, limits, raw log
+  layout). Not committed yet (waiting for the user's review). No run, no cost this step.
+  - Hand review of the 15 `final.diff`: **0 silent bugs**. Migrations are picked up by `migrations!("database/migrations")`
+    (no never-run migration). Task 2: all arms use `Auth`/`Authenticate`, all throttle logins with `rate_limit`.
+    Task 3: all `cascade_on_delete()`, and every agent's own test proves the cascade on SQLite. Task 4: identical in
+    the 3 arms (stored before dispatch, `.on_connection("database")`, `find_or_fail`, `tracing::info!`,
+    `welcomed_at`); all chose `tries = 4`, which is the literal reading of "retries 3 times" since 0.1.4's `tries`
+    counts attempts (docs/queues.md:609); reference uses 3. Not a bug.
+  - Conclusion recorded: ceiling effect (every run perfect on correctness, 0 hallucinations); C used ~1/3 fewer turns
+    and the least cost on tasks 2-5 (117 turns/$1.49 vs 175-187/$1.78-1.95), one run per cell so only a tendency;
+    MCP never called, untested by this eval. Total of the 15 kept runs: $6.39.
+  - Step 9 is complete. Pending for the README (step 10): state the eval honestly (no measured correctness gain,
+    MCP unexercised); optional future step: trap-targeted tasks + one task needing lookups.
+  - Next action (step 10): README sections from `MISSION.md` Phase 8, then `scripts/install.sh`.
 
 ## Step 10: README and release prep (Phase 8)
 - Goal: README sections from the brief, `scripts/install.sh` (idempotent, no sudo), final summary, open issues,
