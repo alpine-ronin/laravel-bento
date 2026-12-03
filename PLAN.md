@@ -609,4 +609,15 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
 - Goal: README sections from the brief, `scripts/install.sh` (idempotent, no sudo), final summary, open issues,
   push and publish commands. Never push.
 - Done when: install script tested on a fresh copy of the sandbox; summary given to the user.
-- Handoff:
+- Handoff (2026-12-03): README rewritten (problem with the baseline's invented `Migration` trait, 30-second install,
+  contents, MCP, results table stated honestly, targeted version, contributing: how to add a trap, license); its two
+  Rust blocks pass `check.py README.md` (new CI step). `scripts/install.sh` written; KIT_VERSION changelog filled.
+  Not committed (waiting for the user's review). No run, no cost.
+  - install.sh tested on fresh copies of `research/sandbox` and `eval/base`: idempotent (same tree hash on rerun),
+    stale skill files removed, the skeleton's own `AGENTS.md`/`CLAUDE.md` left untouched and reported, version
+    mismatch warning, cwd default, `-h`, missing dir / no `Cargo.toml` / 2 args errors. `shellcheck` not installed.
+  - Open issues: eval ceiling (no trap-targeted task, MCP never called, one run per cell); no prebuilt binary
+    (users build `bento-mcp`); tracked logs (`eval/runs/`, `research/baseline/*/check.log`, ~13k hits) contain the
+    local home path `~` (no email): user to decide before the first push to the public, empty
+    `alpine-ronin/bento`; skeleton users get the skill only (rules skipped by design).
+  - Next action: user review, commit, then push/publish (commands in the step 10 summary). Plan complete.

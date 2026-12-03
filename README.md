@@ -7,9 +7,56 @@ server for version-accurate symbol lookups.
 The official skeleton (`laravel/rust`) already ships `AGENTS.md` and seven skills under `.agents/skills/`. This kit
 complements them; it does not replace them.
 
-## Targeted version
+## The problem
 
-`laravel-rust` 0.1.4. See [KIT_VERSION.md](KIT_VERSION.md) for the update policy and changelog.
+Laravel for Rust looks like PHP Laravel and is not. Asked to write a CRUD API from memory alone (no crate source, no
+`cargo`), Sonnet wrote a migration the PHP way:
+
+```rust,compile_fail
+use laravel::database::migrations::{Migration, Schema};
+
+#[async_trait]
+impl Migration for CreatePostsTable {
+    async fn up(&self, schema: &Schema) -> Result<()> { /* .. */ }
+}
+```
+
+None of it exists: no `Migration` trait, no `up`/`down`, no `Schema` facade, and `Result` is not in the prelude. That
+task alone gave 17 compile errors (`#[derive(Model)]`, axum's `Path`, `Validator::make`, ...), and in two other tasks
+migrations landed in a directory the framework never reads, which compiles and silently never runs. The real code is
+one function in `database/migrations/`:
+
+```rust
+use laravel::db::AnyTransaction;
+
+pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    tx.schema().create("posts", |table| { table.id(); table.string("title"); table.timestamps(); }).await
+}
+```
+
+Sources: `research/baseline/` (five no-kit runs) and the ranked inventory in `research/traps.md`. When the same model
+can read the crate and run `cargo`, it recovers on its own; see [Results](#results).
+
+## 30-second install
+
+```sh
+git clone https://github.com/alpine-ronin/bento
+bento/scripts/install.sh /path/to/your/project
+```
+
+It copies the traps skill to `.claude/skills/laravel-rust-traps/`, the rules to `AGENTS.md` and `CLAUDE.md` (only when
+absent or written by bento before; your own files are never overwritten) and `.cursor/rules/laravel-rust.mdc`, then
+prints the MCP setup command. Rerun it to update; no `sudo`, nothing written outside the project.
+
+## What is in the kit
+
+- `skills/laravel-rust-traps/`: 70 traps in 11 domains (migrations, ORM, requests, routing, auth, queues, testing,
+  views, errors, CLI, bootstrap), each as wrong code and the verified fix. All 106 Rust blocks are compiled against
+  `laravel-rust` 0.1.4; the wrong side is `compile_fail` and must really fail.
+- `rules/`: the top 10 traps and canonical patterns in one file, generated from the skill
+  (`scripts/gen_rules.py`), for `AGENTS.md`, `CLAUDE.md` and Cursor. Meant for projects without the official skills.
+- `mcp/`: `bento-mcp`, a read-only stdio MCP server answering from the version locked in your `Cargo.lock` (below).
+- `tests/skills-compile/`: the compile harness. `eval/`: the three-way eval, tasks, harness and raw logs.
 
 ## MCP server
 
@@ -56,10 +103,48 @@ In `.cursor/mcp.json` at the project root:
 }
 ```
 
-## Eval
+## Results
 
-`eval/tasks/` holds five tasks (JSON CRUD, session auth, relations, queued job, feature tests). Each is run with no
-kit, with the official skills, and with the official skills plus this kit.
+Five tasks (JSON CRUD, session auth, relations, queued job, feature tests), three arms, one run per cell, Sonnet in
+Claude Code with `cargo` and the crate registry readable: **A** no kit, **B** official skills, **C** official skills +
+this kit. Full table and analysis: [eval/RESULTS.md](eval/RESULTS.md).
+
+| Arm | Acceptance tests | Invented APIs | Silent bugs | Turns, tasks 2-5 | Cost, tasks 2-5 |
+|---|---|---|---|---|---|
+| A | 20/20 | 0 | 0 | 187 | $1.95 |
+| B | 20/20 | 0 | 0 | 175 | $1.78 |
+| C | 20/20 | 0 | 0 | 117 | $1.49 |
+
+What this shows, and what it does not:
+
+- **No measured correctness gain.** Every run in every arm passed every test: the tasks hit a ceiling. Given the
+  source and a compiler, the model fixes its PHP reflexes by itself.
+- **C needed about a third fewer turns** on tasks 2-5. One run per cell, so a tendency, not a measured effect; on
+  task 1, C was the most expensive run.
+- **The MCP server was never called**, so its value is untested by this eval.
+- Not yet measured: tasks aimed at the silent traps (unregistered migrations, futures never awaited, lazy relations),
+  where the compiler does not help.
+
+## Targeted version
+
+`laravel-rust` 0.1.4. When a new release ships, the compile harness runs against it (weekly CI job, with
+`LARAVEL_RUST_VERSION='*'`); the kit version follows the framework version it was checked against. See
+[KIT_VERSION.md](KIT_VERSION.md).
+
+## Contributing: adding a trap
+
+1. Find the trap in a real run (a compile error the message does not fix, or code that compiles and misbehaves), and
+   confirm the right API in the crate source under `~/.cargo/registry/src/*/laravel-rust-0.1.4/`.
+2. Add it to the domain file in `skills/laravel-rust-traps/`: a `### N. ` heading, the wrong code in a
+   `` ```rust,compile_fail,E0xxx `` block (or a plain block plus an explanation when it compiles but is wrong), the
+   fix in a `` ```rust `` block (`` ```rust,fragment `` for statements).
+3. `python3 tests/skills-compile/check.py skills/laravel-rust-traps/<domain>.md` must pass.
+4. If it belongs in the top 10, edit the table in `SKILL.md`, then `python3 scripts/gen_rules.py` and
+   `python3 tests/skills-compile/check.py rules`.
+5. If it can be spotted in a snippet, add a check to `mcp/src/traps.rs` and its expected block to
+   `mcp/tests/traps.rs` (a test fails for any untested check), then `cargo test --manifest-path mcp/Cargo.toml`.
+
+CI runs all of the above on each push.
 
 ## License
 

@@ -10,3 +10,7 @@ follows the framework version it was checked against.
 ### Unreleased (targets 0.1.4)
 - Repository layout, eval tasks, licence.
 - Compile-test harness for skill code blocks (`tests/skills-compile/`).
+- `laravel-rust-traps` skill: 70 traps in 11 domains, every code block compile-checked.
+- Condensed rules for `AGENTS.md`, `CLAUDE.md` and Cursor, generated from the skill.
+- `bento-mcp` server: `laravel_rust_version`, `lookup_symbol`, `list_module`, `search_docs`, `check_traps`.
+- Three-way eval (`eval/RESULTS.md`), README, `scripts/install.sh`.

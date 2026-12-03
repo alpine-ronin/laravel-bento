@@ -31,6 +31,8 @@ jobs:
         run: python3 tests/skills-compile/check.py
       - name: Rules code blocks
         run: python3 tests/skills-compile/check.py rules
+      - name: README code blocks
+        run: python3 tests/skills-compile/check.py README.md
       - name: Rules are up to date
         run: python3 scripts/gen_rules.py --check
 
