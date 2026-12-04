@@ -1,23 +1,23 @@
 ---
 name: laravel-rust-traps
-description: Mistakes agents make in Laravel for Rust (the `laravel-rust` crate, 0.1.4), each with the verified fix. Use before writing or changing laravel-rust code (models, queries, migrations, handlers, validation, auth, jobs, tests, views, services, commands), and on any compile error or run-time surprise in a laravel-rust project. Complements the official laravel/rust skills; PHP Laravel habits do not carry over.
+description: Mistakes agents make in Laravel for Rust (the `laravel-rust` crate, 0.2.0), each with the verified fix. Use before writing or changing laravel-rust code (models, queries, migrations, handlers, validation, auth, jobs, tests, views, services, commands), and on any compile error or run-time surprise in a laravel-rust project. Complements the official laravel/rust skills; PHP Laravel habits do not carry over.
 ---
 
-# Laravel Rust traps (laravel-rust 0.1.4)
+# Laravel Rust traps (laravel-rust 0.2.0)
 
 Laravel for Rust looks like PHP Laravel and is not: no facades, no global helpers, no string column names, no
 `up`/`down`, no lazy relations. The official skills (`writing-laravel-rust-apps`, `database-and-models`, ...) show the
 conventions; this skill lists what goes wrong and the code that is right. Every fix here is compile-checked against
-`laravel-rust` 0.1.4.
+`laravel-rust` 0.2.0.
 
 When unsure of a name, check the source before inventing one: the crate ships its docs at
-`~/.cargo/registry/src/*/laravel-rust-0.1.4/docs/`, and the code is next to it.
+`~/.cargo/registry/src/*/laravel-rust-0.2.0/docs/`, and the code is next to it.
 
 ## Top 10
 
 | # | Wrong (PHP or other-framework reflex) | Right |
 |---|---|---|
-| 1 | `impl Migration { up / down }`, `Schema::create`, files in `migrations/` or `src/` | `database/migrations/<ts>_<name>.rs` with `pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()>`, registered with `.with_migrations(laravel::db::migrations!("database/migrations"))`. Other files never run, silently. |
+| 1 | `impl Migration { up / down }`, `Schema::create`, files in `migrations/` or `src/` | `database/migrations/<ts>_<name>.rs` with `pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()>`, registered with `laravel::db::migrations!(fn migrations = "database/migrations");` at module level + `.with_migrations(migrations())`. Other files never run, silently. |
 | 2 | `#[derive(Model)]`, `#[derive(Clone, Debug, Serialize, sqlx::FromRow)]` on a model | `#[laravel::model::model]` alone; it derives `Clone`, `Debug`, `Serialize`. |
 | 3 | `Validator::make`, `"required\|max:255"`, `FormRequest`, validating by hand | `#[laravel::input(fills = Post)] #[validate(anyone)] struct StorePost { #[validate(required, max_length(255))] title: String }`, taken as `Valid(form): Valid<StorePost>` (last argument). |
 | 4 | `Post::where("col", v)`, `Post::create(&[("title", v)])`, `self.has_many::<Book>(..)` | `Post::query().filter(Post::col.eq(v))`, `create!(Post { title }).await?`, relation fields `#[has_many] books: HasMany<Book>`. |

@@ -653,3 +653,108 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   new `docs/INSTALL.md`, `docs/MCP-TOOLS.md`, `CONTRIBUTING.md`, `SECURITY.md` (claims checked: the server has no
   write, command or network call), issue templates (bug, trap, idea), PR template. Not committed.
   - Next action: user review; after the push, set the social preview (Settings, General) and the repo description.
+
+## Step 13: Retarget to laravel-rust 0.2.0 (asked by the user, 2026-12-04)
+- Goal: every trap, rule, example, pin and MCP default checked against `laravel-rust` 0.2.0 (published 2026-12-04;
+  0.1.5 and 0.1.6 came out 2026-12-03 in between); kit version follows: 0.2.0.
+- Done when: `python3 tests/skills-compile/check.py` and `check.py README.md` green against `=0.2.0`;
+  `cargo test --manifest-path mcp/Cargo.toml` green; `grep -rI --exclude-dir={target,.git,runs,research} '0\.1\.4' .`
+  only hits KIT_VERSION/changelog history; each trap's source citations re-verified in the 0.2.0 sources.
+- Context (2026-12-04): sources already in `~/.cargo/registry/src/*/laravel-rust-0.2.0/` (sub-crates to fetch with
+  `cargo fetch` on a 0.2.0 pin). Upgrade guide: `laravel-rust-0.2.0/docs/upgrade.md`, one section (v0.2.0), none
+  for 0.1.5/0.1.6: read their sources/diffs anyway.
+  - Breaking: `laravel::db::migrations!` is now a module-level declaration,
+    `laravel::db::migrations!(fn migrations = "database/migrations");` then `.with_migrations(migrations())`
+    (same in service providers: `app.migrations().add(migrations())`). Teaches the old form today:
+    `skills/laravel-rust-traps/migrations.md`, `SKILL.md`, `rules/CLAUDE.md`, `rules/AGENTS.md`,
+    `rules/cursor/laravel-rust.mdc`. Candidate new trap: agents writing the 0.1 expression form.
+  - Behaviour: sticky DB connections default `true` (`DB_STICKY=false`); zero `Decimal` keeps scale (`"0.00"`);
+    JSON key byte budget = 10 x `LimitBody` (413); `queue::tables!()` index now `(queue, id)`. Check whether any
+    trap or example states the old behaviour.
+  - Scale: 272 `0.1.4` hits outside `target/.git/runs/research`; most are `file:line` citations in the 11 trap
+    files (re-check each, lines will have moved). Also: pins + lock files `eval/base`, `tests/skills-compile`;
+    `mcp/` (Cargo.toml version, `src/main.rs`, `src/docs.rs`, `src/init.rs`, tests `index.rs`, `common.rs`,
+    `init.rs`), `.github/workflows/release.yml`, `.github/ISSUE_TEMPLATE/trap.yml`, README badge and text,
+    CONTRIBUTING, KIT_VERSION. Leave `research/` and `eval/runs/` as historical records (they ran on 0.1.4).
+  - Repo state at planning: main pushed to `origin`, tag `v0.1.4` exists, `backup/pre-scrub` branch still there.
+  - Decision pending for the user: rerun the eval on 0.2.0 or not (paid; state size first), and tag `v0.2.0`.
+- First run (2026-12-04, `LARAVEL_RUST_VERSION="=0.2.0" check.py`): only `migrations.md:66` breaks (the macro's
+  own `compile_error!`: "declare migrations at module level, ..."); the 45 `compile_fail` blocks still fail. Split
+  into sub-steps (too large for one session).
+
+## Step 13.1: Pin 0.2.0 and the `migrations!` breaking change
+- Goal: harness pinned to `=0.2.0` (KIT_VERSION target, lock), every place teaching `migrations!` uses the
+  module-level form, new trap for the 0.1 expression form, rules regenerated, `check_traps` entry updated.
+- Done when: `check.py` (no override) and `check.py rules/` green; `gen_rules.py --check` clean;
+  `grep -rn 'migrations!("' skills rules mcp/src tests/skills-compile/check.py` empty;
+  `cargo test --manifest-path mcp/Cargo.toml` green.
+- Handoff (2026-12-04): done, not committed.
+  - `KIT_VERSION.md` targets **0.2.0** (new "Unreleased (targets 0.2.0)" section; the old one renamed `0.1.4`, it is
+    tagged). `tests/skills-compile/Cargo.lock` regenerated on 0.2.0. Note: `cargo` is not on the non-interactive
+    PATH: `export PATH="$HOME/.cargo/bin:$PATH"` first.
+  - `migrations.md`: trap 2 right block in the module-level form; new trap 7 (0.1 expression form, `compile_fail`
+    without a code: the error is the macro's `compile_error!`); checklist and sources updated (only those two
+    citations, the rest is 13.2). `SKILL.md` Top 10 row 1, rules regenerated, `check.py` docstring/comment.
+  - `mcp/`: `check_traps` rule `migrations-expression` (text regex `\bmigrations!\s*\(\s*"`), fix text of
+    `migration-trait`; `TARGET_LARAVEL_RUST = "0.2.0"` (pulled from 13.3: a test ties it to KIT_VERSION);
+    `tests/init.rs` fixture lock rewritten to the target version (the sandbox stays 0.1.4); `tests/traps.rs` expects
+    trap 7. README counts 71 traps / 107 blocks.
+  - Checks: `check.py` 61 compile + 46 fail PASS, `check.py rules/` PASS, `check.py README.md` PASS,
+    `gen_rules.py --check` clean, mcp tests all green, clippy `-D warnings` clean. The only `migrations!("` left is
+    trap 7's wrong block (intended).
+  - Next action (13.2): `grep -n '0\.1\.4' skills/laravel-rust-traps/*.md | wc -l`, then walk the files one by one
+    against `~/.cargo/registry/src/*/laravel-rust*-0.2.0/`.
+
+## Step 13.2: Re-verify trap citations and behaviour changes
+- Goal: each `file:line` citation in the 11 trap files and SKILL.md points into the 0.2.0 sources (re-check the
+  claim there, not only the line); titles "(laravel-rust 0.1.4)" -> 0.2.0; the four behaviour changes checked against
+  the traps (sticky, zero `Decimal`, JSON key budget, `queue::tables!` index); 0.1.5/0.1.6 diffs read for silent
+  changes.
+- Done when: `grep -rn '0\.1\.4' skills rules` empty; `check.py` green.
+- Handoff (2026-12-04): done, not committed (13.1 still uncommitted too).
+  - Method: a script mapped each `crate-0.1.4/path:N` / docs `x.md:N` / `:N` citation by matching the cited line and
+    the next two in the 0.2.0 file. 36 moved cleanly, 4 by single-line match, the rest unchanged. 15 unmapped doc
+    lines were only reworded at the same line ("such as" -> "like"), kept. Manual: `migrations.rs:140` -> `:216`
+    (`step` gained an `index` param), docs `migrations.md:251` -> `:253`. `inertia-laravel-rust-0.1.1` citations
+    untouched (0.2.0 still locks it). All 0.2.0 citations exist and are in range.
+  - Then `0.1.4` -> `0.2.0` in all skill files, rules regenerated (`gen_rules.py`).
+  - Behaviour changes: no trap or rule states the old sticky, zero-`Decimal`, JSON key budget or `queue::tables!`
+    index behaviour; nothing to change. The index change is optional (upgrade.md).
+  - 0.1.5/0.1.6: not in the registry; read the cumulative 0.1.4 -> 0.2.0 diff instead. Docs: besides the
+    four, `truncate` on a filtered query now errors, trusted proxies `"*"` now means "the calling proxy", job names
+    recorded in the payload, `#[laravel::input]` JSON columns, SQLite URL pragmas, `foundation::host()`. No trap covers
+    those, none contradicted. Source: cited files re-checked; `pipeline.rs` (+368 lines) is an internal sync fast
+    path, `validation/mod.rs` cited claims (`ValidatesRequest` note, `FromInput`) unchanged. Candidate new traps,
+    not written (user decision): `truncate` with a filter, `"*"` behind a CDN.
+  - Checks: `check.py` PASS, `check.py rules/` PASS, `check.py README.md` PASS, `gen_rules.py --check` clean,
+    mcp tests green, `grep -rn '0\.1\.4' skills rules` empty.
+  - Next action (13.3): `grep -rIn --exclude-dir={target,.git,runs,research} '0\.1\.4' . | grep -v '^./skills\|^./rules'`
+    and walk the list in the Step 13.3 goal.
+
+## Step 13.3: MCP, eval base, docs, release prep
+- Goal: `mcp/` (`TARGET_LARAVEL_RUST`, Cargo version, `docs.rs` message, tests), `eval/base` pin, lock and
+  `src/app.rs`, `.github/workflows/release.yml`, `.github/ISSUE_TEMPLATE/trap.yml`, README, CONTRIBUTING,
+  KIT_VERSION changelog -> 0.2.0.
+- Done when: the Step 13 "Done when" holds.
+- Decision for the user: rerun the eval on 0.2.0 or not (paid; state size first), and tag `v0.2.0`.
+- Handoff (2026-12-04): done, not committed (13.1-13.3 all uncommitted).
+  - `eval/base`: `=0.2.0`, lock updated, `src/app.rs` declares `migrations!(fn migrations = ...)` at module level.
+    Builds; its own test passes (with `.env` from `.env.example`, as `run.sh` does). The 5 references overlaid on a
+    scratch copy pass their acceptance tests on 0.2.0 (5/5/3/2/5). `eval/runs/` and `RESULTS.md` untouched (0.1.4).
+  - MCP tests now read `eval/base` instead of `research/sandbox` (`common::project()`); CI and `binaries.yml` fetch /
+    init from it; CONTRIBUTING and README say so. `init.rs` test no longer rewrites the lock. Docs test: route model
+    binding heading moved to `models.md:773`.
+  - Bug found and fixed: `version_report` listed the project's own crate when named `laravel-rust-*`
+    (`laravel-rust-skeleton`), so the index reported "sources not in the cargo registry". Packages without a lock
+    `source` are now left out (`src/lock.rs`), asserted in `tests/version.rs`. Side effect: a `laravel-rust` used as a
+    path dependency is no longer reported (it could not be indexed before either).
+  - `bento-mcp` 0.2.0 (Cargo.toml, lock), version examples in `main.rs`, workflows, issue templates, installers,
+    `docs/INSTALL.md`; README badge/text; KIT_VERSION changelog ("Unreleased (targets 0.2.0)", rename at tag time).
+    Kept on purpose: `docs.rs` "docs in the crate since 0.1.4" (a fact), `research/`, `eval/runs`, `RESULTS.md`.
+  - Checks: mcp tests all green, fmt, clippy `-D warnings`; release binary `--version` prints 0.2.0 / 0.2.0, `init`
+    on a copy of `eval/base` gives no version warning.
+    `check.py`, `check.py README.md`, `check.py rules/` PASS, `gen_rules.py --check` up to date. `0.1.4` grep outside
+    `target/.git/runs/research`: only PLAN history, KIT_VERSION history, `eval/RESULTS.md` (the 0.1.4 runs) and
+    `docs.rs` (kept, see above).
+  - Next action: user decisions: commit (one or several commits), eval rerun on 0.2.0 or not, tag `v0.2.0` (then
+    rename the changelog section).

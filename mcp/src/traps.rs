@@ -64,7 +64,7 @@ const TRAPS: &[Trap] = &[
     trap(
         "migration-trait",
         "There is no `Migration` trait and no `up`/`down`.",
-        "One file `database/migrations/<ts>_<name>.rs` with `pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> { tx.schema().create(\"posts\", |table| { table.id(); }).await }`, registered with `.with_migrations(laravel::db::migrations!(\"database/migrations\"))`.",
+        "One file `database/migrations/<ts>_<name>.rs` with `pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> { tx.schema().create(\"posts\", |table| { table.id(); }).await }`, registered with `laravel::db::migrations!(fn migrations = \"database/migrations\");` at module level and `.with_migrations(migrations())`.",
         "laravel-rust-traps/migrations.md, trap 1",
     ),
     trap(
@@ -96,6 +96,12 @@ const TRAPS: &[Trap] = &[
         "Framework tables (jobs, failed_jobs, sessions, cache) have the framework's own schema, not Laravel PHP's.",
         "A migration file holding only `laravel::queue::tables!();` (also `laravel::cache::tables!();`, `laravel::session::table!();`).",
         "laravel-rust-traps/migrations.md, trap 6",
+    ),
+    trap(
+        "migrations-expression",
+        "Since laravel-rust 0.2.0, `migrations!` is a module-level declaration, not an expression.",
+        "`laravel::db::migrations!(fn migrations = \"database/migrations\");` at module level, then `.with_migrations(migrations())` (or `app.migrations().add(migrations())` in a service provider).",
+        "laravel-rust-traps/migrations.md, trap 7",
     ),
     // orm
     trap(
@@ -457,6 +463,7 @@ static SIMPLE: LazyLock<Vec<(&'static str, Regex, bool)>> = LazyLock::new(|| {
             "migration-trait",
             r"\bimpl\s+(?:[\w:]+::)?Migration\s+for\b|\bfn\s+(?:up|down)\s*\(\s*&\s*self\s*,\s*\w+\s*:\s*&\s*(?:mut\s+)?(?:[\w:]+::)?Schema\b",
         ),
+        text("migrations-expression", r#"\bmigrations!\s*\(\s*""#),
         code(
             "modifier-after-constrained",
             r"\.(?:constrained|references)\s*\([^)]*\)\s*\.\s*(?:nullable|default|unique|index|comment|unsigned|use_current)\s*\(",

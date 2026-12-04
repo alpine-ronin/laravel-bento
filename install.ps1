@@ -2,7 +2,7 @@
 # SHA-256, in %LOCALAPPDATA%\Programs\bento, added to the user's PATH.
 #
 #   irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex                    latest release
-#   $env:BENTO_VERSION = "0.1.4"; irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex
+#   $env:BENTO_VERSION = "0.2.0"; irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex
 #   $env:BENTO_VERSION = "dev-main"; irm ... | iex                                                       the main branch
 #
 # BENTO_INSTALL_DIR installs elsewhere. Running the script again updates bento-mcp.

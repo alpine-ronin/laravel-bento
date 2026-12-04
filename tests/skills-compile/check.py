@@ -8,7 +8,8 @@ Fence annotations (comma separated after `rust`):
   ```rust,fragment           statements: wrapped in `async fn() -> laravel::Result<()>`, must compile.
   ```rust,compile_fail       must fail to compile on its own (the wrong side of a trap pair).
   ```rust,compile_fail,E0599 ... and the output must contain each listed error code.
-Blocks may call `laravel::db::migrations!("database/migrations")`: the scaffold has that directory, empty.
+Blocks may declare `laravel::db::migrations!(fn migrations = "database/migrations");`: the scaffold has that
+directory, empty.
 `compile_fail` and `fragment` combine. Any other annotation is an error, so typos never skip a block.
 
 The scaffold depends on the `laravel-rust` version in KIT_VERSION.md, with Cargo.lock pinned by the lock file next
@@ -126,7 +127,7 @@ def prepare_scaffold():
     override = os.environ.get("LARAVEL_RUST_VERSION")
     version = override or f"={kit_version()}"
     (WORK / "src").mkdir(parents=True, exist_ok=True)
-    # `migrations!("database/migrations")` reads this directory at compile time; empty is enough.
+    # `migrations!(fn migrations = "database/migrations")` reads this directory at compile time; empty is enough.
     (WORK / "database" / "migrations").mkdir(parents=True, exist_ok=True)
     (WORK / "Cargo.toml").write_text(CARGO_TOML.format(version=version))
     lock = WORK / "Cargo.lock"

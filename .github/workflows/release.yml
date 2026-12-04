@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes a release when a version tag is pushed (git tag v0.1.4 && git push origin v0.1.4): bento-mcp for Linux and
+# Publishes a release when a version tag is pushed (git tag v0.2.0 && git push origin v0.2.0): bento-mcp for Linux and
 # macOS (x86_64, aarch64) and Windows (x86_64), each with its checksum, built by binaries.yml. install.sh and
 # install.ps1 download from these releases. A tag with a hyphen (v0.2.0-rc.1) is a pre-release, never the latest.
 #
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag to publish again (v0.1.4)
+        description: Existing version tag to publish again (v0.2.0)
         required: true
         type: string
 

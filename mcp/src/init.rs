@@ -6,7 +6,7 @@ use std::path::Path;
 use crate::lock;
 
 /// The `laravel-rust` version every embedded code block was compile-checked against.
-pub const TARGET_LARAVEL_RUST: &str = "0.1.4";
+pub const TARGET_LARAVEL_RUST: &str = "0.2.0";
 
 /// Present in every rules file the kit generates: a file without it belongs to the user.
 const MARKER: &str = "Generated from skills/laravel-rust-traps by scripts/gen_rules.py";

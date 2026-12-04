@@ -2,10 +2,10 @@
 
 ```sh
 git clone https://github.com/alpine-ronin/laravel-bento && cd laravel-bento
-python3 tests/skills-compile/check.py                      # the skill's Rust blocks against laravel-rust 0.1.4
+python3 tests/skills-compile/check.py                      # the skill's Rust blocks against laravel-rust 0.2.0
 python3 tests/skills-compile/check.py rules README.md      # the rules' and the README's
 python3 scripts/gen_rules.py --check                       # rules/ matches the skill
-cargo fetch --manifest-path research/sandbox/Cargo.toml    # the crate sources the server's tests read
+cargo fetch --manifest-path eval/base/Cargo.toml           # the crate sources the server's tests read
 cargo test --manifest-path mcp/Cargo.toml
 python3 scripts/scrub_paths.py --check                     # no local path in the files you publish
 ```
@@ -18,7 +18,7 @@ python3 scripts/scrub_paths.py --check                     # no local path in th
 ## Adding a trap
 
 1. Find it in a real run: a compile error the compiler's message does not fix, or code that compiles and misbehaves.
-   Confirm the right API in the sources, under `~/.cargo/registry/src/*/laravel-rust-0.1.4/`.
+   Confirm the right API in the sources, under `~/.cargo/registry/src/*/laravel-rust-0.2.0/`.
 2. Add it to its domain file in `skills/laravel-rust-traps/`: a `### N. ` heading, the wrong code in a
    `` ```rust,compile_fail,E0xxx `` block (or a plain block and an explanation when it compiles but is wrong), the fix
    in a `` ```rust `` block (`` ```rust,fragment `` for statements).

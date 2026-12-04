@@ -25,6 +25,7 @@ const EXPECTED: &[(&str, u32, &str)] = &[
     ("migrations.md", 1, "migration-trait"),
     ("migrations.md", 4, "modifier-after-constrained"),
     ("migrations.md", 5, "timestamps-modifier"),
+    ("migrations.md", 7, "migrations-expression"),
     ("orm.md", 1, "model-std-derives"),
     ("orm.md", 2, "where-chain"),
     ("orm.md", 3, "create-slice"),

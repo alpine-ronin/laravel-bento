@@ -1,6 +1,6 @@
-# Migrations and schema (laravel-rust 0.1.4)
+# Migrations and schema (laravel-rust 0.2.0)
 
-Read before creating or changing a table. Every `rust` block below is compile-checked against 0.1.4; the wrong side
+Read before creating or changing a table. Every `rust` block below is compile-checked against 0.2.0; the wrong side
 of each pair is checked to fail.
 
 ## Traps: wrong → right
@@ -55,15 +55,18 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 Wrong: `migrations/*.sql`, `src/database/*.rs`, or a `database/migrations/` directory never registered. Nothing
 fails; the tables are just missing at run time.
 
-Right: register the directory once on the application builder (the official skeleton already does), and add a
-`build.rs` so that adding or removing a file triggers a rebuild (`migrations!` reads the directory at compile time).
+Right: declare the directory once at module level and register it on the application builder (the official
+skeleton already does), and add a `build.rs` so that adding or removing a file triggers a rebuild (`migrations!`
+reads the directory at compile time).
 
 ```rust
 use laravel::foundation::ApplicationBuilder;
 use laravel::prelude::*;
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 pub fn configure() -> ApplicationBuilder {
-    Application::configure().with_migrations(laravel::db::migrations!("database/migrations"))
+    Application::configure().with_migrations(migrations())
 }
 ```
 
@@ -168,13 +171,32 @@ nothing else.
 - `migrate:fresh` drops every table on the connection, not only the framework's.
 - On a server, run `./<binary> migrate --force` (the `laravel` CLI is not there; production prompts without `--force`).
 
+### 7. `migrations!` is a module-level declaration, not an expression (changed in 0.2.0)
+
+Wrong: the 0.1 form, still in older examples and in models' memory. It stops with "declare migrations at module
+level".
+
+```rust,compile_fail
+use laravel::foundation::ApplicationBuilder;
+use laravel::prelude::*;
+
+pub fn configure() -> ApplicationBuilder {
+    Application::configure().with_migrations(laravel::db::migrations!("database/migrations"))
+}
+```
+
+Right: `laravel::db::migrations!(fn migrations = "database/migrations");` at module level, then
+`.with_migrations(migrations())` (trap 2). In a service provider: `app.migrations().add(migrations())`. Add `pub` or
+`pub(crate)` before `fn` to call it from another module.
+
 ## Checklist
 
 - [ ] File in `database/migrations/`, named `<timestamp>_<name>.rs`, created with `make:migration` when possible.
 - [ ] One `pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()>`; no `up`/`down`, no trait.
 - [ ] Every `tx.schema()...` is awaited; `?` on all but the last.
 - [ ] `.nullable()` / `.default(..)` before `.constrained()`; `.references("table")` for irregular plurals.
-- [ ] `.with_migrations(laravel::db::migrations!("database/migrations"))` registered once.
+- [ ] `laravel::db::migrations!(fn migrations = "database/migrations");` at module level, `.with_migrations(migrations())`
+  registered once.
 - [ ] `build.rs` has `cargo::rerun-if-changed=database/migrations`.
 - [ ] Framework tables (`jobs`, `cache`, `sessions`, ...) through their `tables!`/`table!` macro.
 - [ ] Model fields match the columns: `nullable()` ↔ `Option<_>`, a database default ↔ `#[default]`.
@@ -183,11 +205,13 @@ nothing else.
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `migrate` signature, no `up`/`down`: `laravel-rust-database-macros-0.1.4/src/migrations.rs:106`, `:114`, `:140`.
-- Registration: `laravel-rust-0.1.4/src/foundation/mod.rs:749`; docs `migrations.md:253`.
-- `build.rs`: `laravel-rust-0.1.4/src/db/mod.rs:100`; docs `migrations.md:263`.
-- Lazy `Change`: `laravel-rust-database-0.1.4/src/db/schema.rs:309`.
-- Foreign keys: `laravel-rust-database-0.1.4/src/db/schema/blueprint.rs:1043`, `:1058`.
-- `timestamps`, `enumeration`: `laravel-rust-database-0.1.4/src/db/schema/blueprint.rs:318`, `:227`.
-- Table macros: `laravel-rust-database-macros-0.1.4/src/lib.rs:63`; `laravel-rust-0.1.4/src/queue.rs:117`.
+- `migrate` signature, no `up`/`down`: `laravel-rust-database-macros-0.2.0/src/migrations.rs:182`, `:190`, `:216`.
+- Registration: `laravel-rust-0.2.0/src/foundation/mod.rs:751`; docs `migrations.md:253`.
+- Module-level form and its error: `laravel-rust-database-macros-0.2.0/src/migrations.rs:25`; docs `upgrade.md`
+  (v0.2.0).
+- `build.rs`: `laravel-rust-0.2.0/src/db/mod.rs:108`; docs `migrations.md:265`.
+- Lazy `Change`: `laravel-rust-database-0.2.0/src/db/schema.rs:309`.
+- Foreign keys: `laravel-rust-database-0.2.0/src/db/schema/blueprint.rs:1043`, `:1058`.
+- `timestamps`, `enumeration`: `laravel-rust-database-0.2.0/src/db/schema/blueprint.rs:318`, `:227`.
+- Table macros: `laravel-rust-database-macros-0.2.0/src/lib.rs:63`; `laravel-rust-0.2.0/src/queue.rs:117`.
 - Canonical migration: docs `schema.md:34`.

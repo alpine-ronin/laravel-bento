@@ -4,7 +4,7 @@
 # into a project): the binary for this system, checked against its SHA-256, in ~/.local/bin.
 #
 #   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh                  latest release
-#   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- 0.1.4     a given release
+#   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- 0.2.0     a given release
 #   curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- dev-main  the main branch
 #
 # The version can also come from BENTO_VERSION; BENTO_INSTALL_DIR=/usr/local/bin installs elsewhere. Running the

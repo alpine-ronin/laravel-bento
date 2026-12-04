@@ -3,16 +3,16 @@ mod common;
 use bento_mcp::lock::version_report;
 
 #[test]
-fn reads_the_sandbox_lock() {
+fn reads_the_project_lock() {
     let home = common::fake_cargo_home();
-    let report = version_report(&common::sandbox().join("src"), home.path()).unwrap();
+    let report = version_report(&common::project().join("src"), home.path()).unwrap();
 
     assert!(
-        report.lock_file.ends_with("sandbox/Cargo.lock"),
+        report.lock_file.ends_with("base/Cargo.lock"),
         "{}",
         report.lock_file
     );
-    assert_eq!(report.laravel_rust, "0.1.4");
+    assert_eq!(report.laravel_rust, "0.2.0");
     let names: Vec<&str> = report.packages.iter().map(|p| p.name.as_str()).collect();
     for expected in [
         "laravel-rust",
@@ -27,6 +27,10 @@ fn reads_the_sandbox_lock() {
         );
     }
     assert!(!names.contains(&"tokio"));
+    assert!(
+        !names.contains(&"laravel-rust-skeleton"),
+        "the project itself"
+    );
 
     let umbrella = report
         .packages
@@ -38,14 +42,14 @@ fn reads_the_sandbox_lock() {
             .source_dir
             .as_deref()
             .unwrap()
-            .ends_with("index.test/laravel-rust-0.1.4")
+            .ends_with("index.test/laravel-rust-0.2.0")
     );
     let database = report
         .packages
         .iter()
         .find(|p| p.name == "laravel-rust-database")
         .unwrap();
-    assert_eq!(database.version, "0.1.4");
+    assert_eq!(database.version, "0.2.0");
     assert_eq!(database.source_dir, None);
 }
 

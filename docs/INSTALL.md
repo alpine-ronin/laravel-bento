@@ -9,7 +9,7 @@ Linux and macOS (x86_64, aarch64), in `~/.local/bin`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh                  # latest release
-curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- 0.1.4     # a given release
+curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- 0.2.0     # a given release
 curl -fsSL https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.sh | sh -s -- dev-main  # the main branch
 ```
 
@@ -22,7 +22,7 @@ Windows (x86_64), in PowerShell, in `%LOCALAPPDATA%\Programs\bento`, added to yo
 
 ```powershell
 irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex
-$env:BENTO_VERSION = "0.1.4"; irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex
+$env:BENTO_VERSION = "0.2.0"; irm https://raw.githubusercontent.com/alpine-ronin/laravel-bento/main/install.ps1 | iex
 ```
 
 `dev-main` installs the `edge` pre-release, rebuilt on every push to main: not for regular use.

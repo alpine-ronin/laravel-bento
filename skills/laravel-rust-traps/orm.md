@@ -1,7 +1,7 @@
-# ORM: models, queries, relations (laravel-rust 0.1.4)
+# ORM: models, queries, relations (laravel-rust 0.2.0)
 
 Read before writing a model, a query, a relation or a create/update. The official `database-and-models` skill shows
-the conventions; this file lists what agents get wrong. Every `rust` block below is compile-checked against 0.1.4;
+the conventions; this file lists what agents get wrong. Every `rust` block below is compile-checked against 0.2.0;
 the wrong side of each pair is checked to fail.
 
 ## Traps: wrong → right
@@ -358,13 +358,13 @@ impl Hooks for Post {
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `#[model]` derives and arguments: `laravel-rust-model-macros-0.1.4/src/model.rs:1419`, `:55`; docs `models.md:91`.
-- Reserved field names: `laravel-rust-model-macros-0.1.4/src/model.rs:66`, `:1342`.
-- Hooks: `laravel-rust-model-macros-0.1.4/src/model.rs:217`; `laravel-rust-database-0.1.4/src/model/lifecycle.rs:59`.
-- `filter`, columns: `laravel-rust-database-0.1.4/src/db/builder.rs:306`, `src/model/column.rs:101`; docs `models.md:480`.
-- `create!`, `update!`: `laravel-rust-0.1.4/src/model/mod.rs:168`, `:634`; docs `models.md:888`, `models.md:1224`.
-- Relations and loading: `laravel-rust-model-macros-0.1.4/src/relation.rs:101`;
-  `laravel-rust-database-0.1.4/src/model/loaded.rs:438`; docs `model-relationships.md:851`.
-- Route model binding: `laravel-rust-0.1.4/src/model/route.rs:1`; `laravel-rust-http-0.1.4/src/routing/request.rs:137`;
-  docs `models.md:761`.
-- `DB_CONNECTION`: `laravel-rust-core-0.1.4/src/config/database.rs:105`.
+- `#[model]` derives and arguments: `laravel-rust-model-macros-0.2.0/src/model.rs:1419`, `:55`; docs `models.md:91`.
+- Reserved field names: `laravel-rust-model-macros-0.2.0/src/model.rs:66`, `:1342`.
+- Hooks: `laravel-rust-model-macros-0.2.0/src/model.rs:217`; `laravel-rust-database-0.2.0/src/model/lifecycle.rs:59`.
+- `filter`, columns: `laravel-rust-database-0.2.0/src/db/builder.rs:306`, `src/model/column.rs:101`; docs `models.md:492`.
+- `create!`, `update!`: `laravel-rust-0.2.0/src/model/mod.rs:168`, `:634`; docs `models.md:900`, `models.md:1236`.
+- Relations and loading: `laravel-rust-model-macros-0.2.0/src/relation.rs:101`;
+  `laravel-rust-database-0.2.0/src/model/loaded.rs:449`; docs `model-relationships.md:851`.
+- Route model binding: `laravel-rust-0.2.0/src/model/route.rs:1`; `laravel-rust-http-0.2.0/src/routing/request.rs:164`;
+  docs `models.md:773`.
+- `DB_CONNECTION`: `laravel-rust-core-0.2.0/src/config/database.rs:105`.

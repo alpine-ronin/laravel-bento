@@ -1,6 +1,6 @@
-# Testing: `#[laravel::test]`, requests, fakes (laravel-rust 0.1.4)
+# Testing: `#[laravel::test]`, requests, fakes (laravel-rust 0.2.0)
 
-Read before writing a test. Every `rust` block below is compile-checked against 0.1.4; the wrong side of each pair is
+Read before writing a test. Every `rust` block below is compile-checked against 0.2.0; the wrong side of each pair is
 checked to fail. The blocks name their factory (`app = test_app`); in a project from the skeleton, plain
 `#[laravel::test]` calls `app::testing::create`, which needs the library target named `app` and a `src/testing.rs`
 (see 1).
@@ -227,16 +227,16 @@ async fn storing_a_post_saves_it(app: Application) {
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `#[laravel::test]`, default factory `::app::testing::create`: `laravel-rust-macros-0.1.4/src/testing.rs:11`, `:34`,
+- `#[laravel::test]`, default factory `::app::testing::create`: `laravel-rust-macros-0.2.0/src/testing.rs:11`, `:34`,
   `:64`; docs `testing.md:46`, `:113`, `:153`.
-- `MakesHttpRequests`, `TestRequest`: `laravel-rust-0.1.4/src/testing/request.rs:50`, `:293`, `:313`; docs
+- `MakesHttpRequests`, `TestRequest`: `laravel-rust-0.2.0/src/testing/request.rs:50`, `:293`, `:313`; docs
   `testing.md:184`.
-- `acting_as`, `with_cookies_from`, `assert_authenticated_as`: `laravel-rust-0.1.4/src/testing/request.rs:384`,
-  `:263`, `laravel-rust-0.1.4/src/testing/response.rs:1776`; docs `testing.md:290`, `:349`, `:368`.
-- `assert_invalid`, `assert_redirect_back_with_errors`: `laravel-rust-0.1.4/src/testing/response.rs:1455`; docs
+- `acting_as`, `with_cookies_from`, `assert_authenticated_as`: `laravel-rust-0.2.0/src/testing/request.rs:384`,
+  `:263`, `laravel-rust-0.2.0/src/testing/response.rs:1776`; docs `testing.md:290`, `:349`, `:368`.
+- `assert_invalid`, `assert_redirect_back_with_errors`: `laravel-rust-0.2.0/src/testing/response.rs:1455`; docs
   `testing.md:553`.
-- `queue::fake` guard: `laravel-rust-queue-0.1.4/src/queue/fake.rs:72`, `:83`; `app.job`
-  `laravel-rust-0.1.4/src/testing/queue.rs:56`; sync in tests `laravel-rust-0.1.4/src/foundation/mod.rs:417`; docs
-  `testing.md:883`, `queues.md:1650`.
-- Database assertions: `laravel-rust-0.1.4/src/testing/database.rs:71`, `:352`; `refresh_database`
-  `laravel-rust-0.1.4/src/foundation/mod.rs:827`; docs `testing.md:748`, `:858`.
+- `queue::fake` guard: `laravel-rust-queue-0.2.0/src/queue/fake.rs:72`, `:83`; `app.job`
+  `laravel-rust-0.2.0/src/testing/queue.rs:56`; sync in tests `laravel-rust-0.2.0/src/foundation/mod.rs:417`; docs
+  `testing.md:883`, `queues.md:1652`.
+- Database assertions: `laravel-rust-0.2.0/src/testing/database.rs:71`, `:352`; `refresh_database`
+  `laravel-rust-0.2.0/src/foundation/mod.rs:831`; docs `testing.md:748`, `:858`.

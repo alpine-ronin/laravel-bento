@@ -52,10 +52,10 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             mcp/target
-          key: mcp-1.100.0-${{ hashFiles('mcp/Cargo.lock', 'research/sandbox/Cargo.lock') }}
+          key: mcp-1.100.0-${{ hashFiles('mcp/Cargo.lock', 'eval/base/Cargo.lock') }}
       # The tests read laravel-rust's sources and docs from the cargo registry.
-      - name: Fetch the sandbox's crates
-        run: cargo fetch --locked --manifest-path research/sandbox/Cargo.toml
+      - name: Fetch the base project's crates
+        run: cargo fetch --locked --manifest-path eval/base/Cargo.toml
       - name: Format
         run: cargo fmt --manifest-path mcp/Cargo.toml --check
       - name: Clippy

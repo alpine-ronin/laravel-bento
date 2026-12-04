@@ -11,7 +11,7 @@ A compile-tested traps skill, condensed rules, and an MCP server that answers fr
 <p align="center">
   <a href="https://github.com/alpine-ronin/laravel-bento/actions/workflows/ci.yml"><img src="https://github.com/alpine-ronin/laravel-bento/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/alpine-ronin/laravel-bento/releases/latest"><img src="https://img.shields.io/github/v/release/alpine-ronin/laravel-bento?color=12161C&label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/laravel--rust-0.1.4-12161C" alt="Checked against laravel-rust 0.1.4">
+  <img src="https://img.shields.io/badge/laravel--rust-0.2.0-12161C" alt="Checked against laravel-rust 0.2.0">
   <img src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20any%20MCP%20client-AD2E54" alt="Agents: Claude Code, Cursor, any MCP client">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12161C" alt="MIT license"></a>
 </p>
@@ -51,7 +51,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 }
 ```
 
-bento gives the agent the real API before it guesses: 70 traps, each with the wrong code and the fix compiled against
+bento gives the agent the real API before it guesses: 71 traps, each with the wrong code and the fix compiled against
 the release, and a server that looks names up in the exact crate version your project resolves.
 
 ## Quick start
@@ -98,7 +98,7 @@ Any other MCP client: run `bento-mcp` over stdio, in the project or with `--proj
 
 | File | What it is |
 |---|---|
-| `.claude/skills/laravel-rust-traps/` | The traps skill: 70 traps in 11 domains (migrations, ORM, requests, routing, auth, queues, testing, views, errors, CLI, bootstrap), each with the wrong code and the fix. All 106 Rust blocks compile against the release, and every wrong one really fails |
+| `.claude/skills/laravel-rust-traps/` | The traps skill: 71 traps in 11 domains (migrations, ORM, requests, routing, auth, queues, testing, views, errors, CLI, bootstrap), each with the wrong code and the fix. All 107 Rust blocks compile against the release, and every wrong one really fails |
 | `AGENTS.md`, `CLAUDE.md` | The top 10 traps and the canonical patterns, for projects without the official skills. Written only when absent or written by bento before: yours are never touched |
 | `.cursor/rules/laravel-rust.mdc` | The same rules for Cursor, for `*.rs` and `Cargo.toml` |
 
@@ -150,7 +150,7 @@ Full table, analysis per task and raw logs: [eval/RESULTS.md](eval/RESULTS.md).
 
 ## Versions
 
-bento is checked against `laravel-rust` **0.1.4**, and its version follows the release it was checked against. A
+bento is checked against `laravel-rust` **0.2.0**, and its version follows the release it was checked against. A
 weekly job compiles every block of the skill against the latest release and opens an issue when one breaks. Changes:
 [KIT_VERSION.md](KIT_VERSION.md).
 
@@ -170,9 +170,9 @@ weekly job compiles every block of the skill against the latest release and open
 
 ```sh
 git clone https://github.com/alpine-ronin/laravel-bento && cd laravel-bento
-python3 tests/skills-compile/check.py               # every Rust block of the skill against laravel-rust 0.1.4
+python3 tests/skills-compile/check.py               # every Rust block of the skill against laravel-rust 0.2.0
 python3 scripts/gen_rules.py --check                # rules/ is up to date with the skill
-cargo test --manifest-path mcp/Cargo.toml           # the server (run `cargo fetch` in research/sandbox first)
+cargo test --manifest-path mcp/Cargo.toml           # the server (run `cargo fetch` in eval/base first)
 cargo build --release --manifest-path mcp/Cargo.toml
 ```
 

@@ -13,12 +13,19 @@ fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-/// A copy of the sandbox's manifest and lock: enough for `init`.
+/// A copy of the base project's manifest and lock, which lock the kit's target version: enough for `init`.
 fn project() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
-    for name in ["Cargo.toml", "Cargo.lock"] {
-        fs::copy(common::sandbox().join(name), dir.path().join(name)).unwrap();
-    }
+    fs::copy(
+        common::project().join("Cargo.toml"),
+        dir.path().join("Cargo.toml"),
+    )
+    .unwrap();
+    let lock = fs::read_to_string(common::project().join("Cargo.lock")).unwrap();
+    assert!(lock.contains(&format!(
+        "name = \"laravel-rust\"\nversion = \"{TARGET_LARAVEL_RUST}\""
+    )));
+    fs::write(dir.path().join("Cargo.lock"), lock).unwrap();
     dir
 }
 
@@ -120,14 +127,16 @@ fn warns_on_another_laravel_rust_version() {
     let dir = project();
     let lock = dir.path().join("Cargo.lock");
     let text = fs::read_to_string(&lock).unwrap().replace(
-        "name = \"laravel-rust\"\nversion = \"0.1.4\"",
+        &format!("name = \"laravel-rust\"\nversion = \"{TARGET_LARAVEL_RUST}\""),
         "name = \"laravel-rust\"\nversion = \"0.1.9\"",
     );
     fs::write(&lock, text).unwrap();
     let report = init::init(dir.path()).unwrap();
     assert_eq!(
         report.warnings,
-        ["the project locks laravel-rust 0.1.9, the kit is checked against 0.1.4"]
+        [format!(
+            "the project locks laravel-rust 0.1.9, the kit is checked against {TARGET_LARAVEL_RUST}"
+        )]
     );
 }
 

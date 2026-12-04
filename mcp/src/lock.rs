@@ -71,7 +71,8 @@ pub fn version_report(project: &Path, cargo_home: &Path) -> Result<VersionReport
     let mut packages: Vec<PackageVersion> = lock
         .package
         .into_iter()
-        .filter(|p| is_laravel_package(&p.name))
+        // No source: the project's own crates, even when named like the framework's.
+        .filter(|p| p.source.is_some() && is_laravel_package(&p.name))
         .map(|p| {
             let source_dir = p
                 .source

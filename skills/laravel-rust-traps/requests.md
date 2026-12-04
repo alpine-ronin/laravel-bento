@@ -1,8 +1,8 @@
-# Requests: input, validation, responses (laravel-rust 0.1.4)
+# Requests: input, validation, responses (laravel-rust 0.2.0)
 
 Read before reading request input, validating a form or JSON body, or building a response. The official
 `validation-and-input` skill shows the conventions; this file lists what agents get wrong. Every `rust` block below
-is compile-checked against 0.1.4; the wrong side of each pair is checked to fail.
+is compile-checked against 0.2.0; the wrong side of each pair is checked to fail.
 
 ## Traps: wrong → right
 
@@ -255,15 +255,15 @@ the rules (a business check), see [errors.md](errors.md).
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `#[laravel::input]`: `laravel-rust-http-macros-0.1.4/src/input.rs:28`; docs `validation.md:67`.
-- Rule parser and names: `laravel-rust-validation-macros-0.1.4/src/validation/entries.rs:98`, `:356`.
-- Authorization rule required by `Valid<T>`: `laravel-rust-http-0.1.4/src/validation/mod.rs:624`; docs
+- `#[laravel::input]`: `laravel-rust-http-macros-0.2.0/src/input.rs:28`; docs `validation.md:67`.
+- Rule parser and names: `laravel-rust-validation-macros-0.2.0/src/validation/entries.rs:98`, `:356`.
+- Authorization rule required by `Valid<T>`: `laravel-rust-http-0.2.0/src/validation/mod.rs:618`; docs
   `validation.md:86`.
-- `FromInput` (bound of `Json<T>` and `request.parse()`): `laravel-rust-http-0.1.4/src/validation/mod.rs:560`;
-  `Json` as extractor: `laravel-rust-http-0.1.4/src/validation/request.rs:364`.
-- Responses: `laravel-rust-http-0.1.4/src/http/into_response.rs:255`, `src/http/json.rs:34`,
+- `FromInput` (bound of `Json<T>` and `request.parse()`): `laravel-rust-http-0.2.0/src/validation/mod.rs:554`;
+  `Json` as extractor: `laravel-rust-http-0.2.0/src/validation/request.rs:366`.
+- Responses: `laravel-rust-http-0.2.0/src/http/into_response.rs:255`, `src/http/json.rs:34`,
   `src/http/success.rs:23`; docs `responses.md:234`.
-- `Request::session`: `laravel-rust-http-0.1.4/src/session/request.rs:25`; `Session::put`/`flash`:
-  `laravel-rust-http-0.1.4/src/session/mod.rs:190`, `:227`.
-- Validation failure rendering: `laravel-rust-http-0.1.4/src/validation/invalid_input.rs:159`; docs
+- `Request::session`: `laravel-rust-http-0.2.0/src/session/request.rs:25`; `Session::put`/`flash`:
+  `laravel-rust-http-0.2.0/src/session/mod.rs:190`, `:227`.
+- Validation failure rendering: `laravel-rust-http-0.2.0/src/validation/invalid_input.rs:192`; docs
   `validation.md:261`.

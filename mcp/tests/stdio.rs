@@ -11,7 +11,7 @@ fn initialize_list_and_call_over_stdio() {
     let home = common::fake_cargo_home();
     let mut child = Command::new(env!("CARGO_BIN_EXE_bento-mcp"))
         .arg("--project")
-        .arg(common::sandbox())
+        .arg(common::project())
         .env("CARGO_HOME", home.path())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -64,7 +64,7 @@ fn initialize_list_and_call_over_stdio() {
     let call = receive();
     assert_eq!(call["result"]["isError"], false, "{call}");
     assert_eq!(
-        call["result"]["structuredContent"]["laravel_rust"], "0.1.4",
+        call["result"]["structuredContent"]["laravel_rust"], "0.2.0",
         "{call}"
     );
 

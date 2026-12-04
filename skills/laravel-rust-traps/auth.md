@@ -1,7 +1,7 @@
-# Auth: users, login, guards, hashing, policies (laravel-rust 0.1.4)
+# Auth: users, login, guards, hashing, policies (laravel-rust 0.2.0)
 
 Read before writing a user model, a login or logout handler, a protected route, a password hash or check, or a
-policy. Every `rust` block below is compile-checked against 0.1.4; the wrong side of each pair is checked to fail.
+policy. Every `rust` block below is compile-checked against 0.2.0; the wrong side of each pair is checked to fail.
 
 ## Traps: wrong → right
 
@@ -301,20 +301,20 @@ A form can authorize itself: `#[validate(authorize(PostPolicy::update, route("po
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- Prelude (`Authenticated`, `Authorizable` only): `laravel-rust-0.1.4/src/prelude.rs:32`; `laravel::auth`
-  re-exports `laravel-rust-0.1.4/src/auth/mod.rs:61`.
+- Prelude (`Authenticated`, `Authorizable` only): `laravel-rust-0.2.0/src/prelude.rs:32`; `laravel::auth`
+  re-exports `laravel-rust-0.2.0/src/auth/mod.rs:61`.
 - `Auth::attempt`, `login`, `logout`, lazy `PendingLogin`/`PendingAttempt`:
-  `laravel-rust-http-0.1.4/src/auth/guard.rs:510`, `:484`, `:528`, `:763`, `:799`; docs `authentication.md:156`.
-- `Authenticatable` derive and fields: `laravel-rust-http-macros-0.1.4/src/authenticatable.rs:85`; `PasswordHash`,
-  `RememberToken` without `Serialize`: `laravel-rust-http-0.1.4/src/auth/mod.rs:839`; docs `authentication.md:42`.
-- `with_auth`, one session guard: `laravel-rust-0.1.4/src/foundation/mod.rs:567`,
-  `laravel-rust-http-0.1.4/src/auth/mod.rs:525`; docs `authentication.md:96`.
-- `Authenticated`, `Authenticate`, `401` without a login page: `laravel-rust-http-0.1.4/src/auth/guard.rs:283`,
-  `laravel-rust-http-0.1.4/src/auth/middleware.rs:29`, `laravel-rust-http-0.1.4/src/auth/pages.rs:37`; docs
+  `laravel-rust-http-0.2.0/src/auth/guard.rs:512`, `:486`, `:530`, `:765`, `:801`; docs `authentication.md:156`.
+- `Authenticatable` derive and fields: `laravel-rust-http-macros-0.2.0/src/authenticatable.rs:85`; `PasswordHash`,
+  `RememberToken` without `Serialize`: `laravel-rust-http-0.2.0/src/auth/mod.rs:843`; docs `authentication.md:42`.
+- `with_auth`, one session guard: `laravel-rust-0.2.0/src/foundation/mod.rs:567`,
+  `laravel-rust-http-0.2.0/src/auth/mod.rs:525`; docs `authentication.md:96`.
+- `Authenticated`, `Authenticate`, `401` without a login page: `laravel-rust-http-0.2.0/src/auth/guard.rs:283`,
+  `laravel-rust-http-0.2.0/src/auth/middleware.rs:29`, `laravel-rust-http-0.2.0/src/auth/pages.rs:37`; docs
   `authentication.md:123`, `:289`, `:367`.
-- `hash::make`, `check`, `needs_rehash`, `Password`: `laravel-rust-core-0.1.4/src/hash/mod.rs:58`, `:90`, `:122`,
+- `hash::make`, `check`, `needs_rehash`, `Password`: `laravel-rust-core-0.2.0/src/hash/mod.rs:58`, `:90`, `:122`,
   `:266`; docs `hashing.md:54`.
-- `#[policy]`, `Authorizable`: `laravel-rust-http-macros-0.1.4/src/policy.rs:10`, `:140`,
-  `laravel-rust-http-0.1.4/src/auth/policy.rs:309`; docs `authorization.md:34`, `:180`, `:282`, `:359`.
-- Request guards: `laravel-rust-http-0.1.4/src/auth/mod.rs:490`, `laravel-rust-http-0.1.4/src/auth/middleware.rs:127`;
+- `#[policy]`, `Authorizable`: `laravel-rust-http-macros-0.2.0/src/policy.rs:10`, `:140`,
+  `laravel-rust-http-0.2.0/src/auth/policy.rs:309`; docs `authorization.md:34`, `:180`, `:282`, `:359`.
+- Request guards: `laravel-rust-http-0.2.0/src/auth/mod.rs:490`, `laravel-rust-http-0.2.0/src/auth/middleware.rs:127`;
   docs `authentication.md:492`, `:527`.

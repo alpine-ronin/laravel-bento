@@ -1,7 +1,7 @@
-# Errors: `laravel::Result`, abort, status codes (laravel-rust 0.1.4)
+# Errors: `laravel::Result`, abort, status codes (laravel-rust 0.2.0)
 
 Read before writing a handler that can fail, an early exit (`abort`), or error mapping in `with_errors`. Every
-`rust` block below is compile-checked against 0.1.4; the wrong side of each pair is checked to fail.
+`rust` block below is compile-checked against 0.2.0; the wrong side of each pair is checked to fail.
 
 ## Traps: wrong → right
 
@@ -176,13 +176,13 @@ let _ = answer;
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `laravel::Result`, `Error`: `laravel-rust-core-0.1.4/src/error.rs:17`, `:59`; prelude contents
-  `laravel-rust-0.1.4/src/prelude.rs:47`.
-- `abort`, `abort!`, `abort_with`, `abort_if`: `laravel-rust-core-0.1.4/src/error.rs:694`, `:655`, `:716`, `:738`;
+- `laravel::Result`, `Error`: `laravel-rust-core-0.2.0/src/error.rs:17`, `:59`; prelude contents
+  `laravel-rust-0.2.0/src/prelude.rs:47`.
+- `abort`, `abort!`, `abort_with`, `abort_if`: `laravel-rust-core-0.2.0/src/error.rs:694`, `:655`, `:716`, `:738`;
   docs `errors.md:189`, `:222`.
-- `OrAbort`, `ErrorContext`: `laravel-rust-core-0.1.4/src/error.rs:875`; docs `errors.md:195`.
-- `Error::msg` hidden outside debug: `laravel-rust-core-0.1.4/src/error.rs:114`; docs `errors.md:39`, `:71`.
-- `IntoStatusCode`: `laravel-rust-core-0.1.4/src/http/status.rs:5`.
-- `invalid!`: `laravel-rust-http-0.1.4/src/validation/invalid_input.rs:254`; docs `errors.md:258`.
-- `Errors::status`/`render`: `laravel-rust-http-0.1.4/src/errors/mod.rs:171`, `:215`; docs `errors.md:148`, `:420`.
-- `laravel::task::spawn`: `laravel-rust-core-0.1.4/src/task.rs:204`; docs `tracing.md:156`.
+- `OrAbort`, `ErrorContext`: `laravel-rust-core-0.2.0/src/error.rs:875`; docs `errors.md:195`.
+- `Error::msg` hidden outside debug: `laravel-rust-core-0.2.0/src/error.rs:114`; docs `errors.md:39`, `:71`.
+- `IntoStatusCode`: `laravel-rust-core-0.2.0/src/http/status.rs:5`.
+- `invalid!`: `laravel-rust-http-0.2.0/src/validation/invalid_input.rs:287`; docs `errors.md:258`.
+- `Errors::status`/`render`: `laravel-rust-http-0.2.0/src/errors/mod.rs:171`, `:215`; docs `errors.md:148`, `:420`.
+- `laravel::task::spawn`: `laravel-rust-core-0.2.0/src/task.rs:204`; docs `tracing.md:156`.

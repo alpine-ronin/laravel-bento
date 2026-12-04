@@ -1,13 +1,13 @@
 name: Binaries
 
-# Builds bento-mcp for each platform, runs it (--version, init on the sandbox's manifest), and leaves each binary as an
+# Builds bento-mcp for each platform, runs it (--version, init on the eval base project), and leaves each binary as an
 # artifact with its checksum. Called by release.yml (version tags) and edge.yml (every push to main).
 
 on:
   workflow_call:
     inputs:
       version:
-        description: Version printed by --version (v0.1.4 is printed 0.1.4)
+        description: Version printed by --version (v0.2.0 is printed 0.2.0)
         required: true
         type: string
       ref:
@@ -59,7 +59,7 @@ jobs:
         run: |
           dist/${{ matrix.name }} --version | grep -F "bento-mcp ${VERSION#v} "
           mkdir -p check
-          cp research/sandbox/Cargo.toml research/sandbox/Cargo.lock check/
+          cp eval/base/Cargo.toml eval/base/Cargo.lock check/
           dist/${{ matrix.name }} init check
           test -f check/.claude/skills/laravel-rust-traps/SKILL.md
           test -f check/AGENTS.md

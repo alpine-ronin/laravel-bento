@@ -1,13 +1,21 @@
 # Kit version
 
-Targets `laravel-rust` **0.1.4** (crates.io). Every code example in `skills/` is checked against this version.
+Targets `laravel-rust` **0.2.0** (crates.io). Every code example in `skills/` is checked against this version.
 
 Update policy: when a new `laravel-rust` release ships, the compile-test harness runs against it; the kit version
 follows the framework version it was checked against.
 
 ## Changelog
 
-### Unreleased (targets 0.1.4)
+### 0.2.0
+- Retargeted to `laravel-rust` 0.2.0: `migrations!` taught in its module-level form, new migrations trap 7 (the 0.1
+  expression form) and `check_traps` rule `migrations-expression`.
+- Every trap citation re-checked in the 0.2.0 sources (lines moved, no claim changed); none of the 0.2.0 behaviour
+  changes contradicts a trap.
+- `bento-mcp` 0.2.0; `eval/base` pinned to 0.2.0 and used as the server's test project (`research/sandbox` stays
+  the 0.1.4 record). `eval/RESULTS.md` still reports the 0.1.4 runs.
+
+### 0.1.4
 - Repository layout, eval tasks, licence.
 - Compile-test harness for skill code blocks (`tests/skills-compile/`).
 - `laravel-rust-traps` skill: 70 traps in 11 domains, every code block compile-checked.

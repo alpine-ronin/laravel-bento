@@ -1,7 +1,7 @@
-# Console commands and processes (laravel-rust 0.1.4)
+# Console commands and processes (laravel-rust 0.2.0)
 
 Read before writing a console command, its output or prompts, `main`, or code that runs an external process. Every
-`rust` block below is compile-checked against 0.1.4; the wrong side of each pair is checked to fail.
+`rust` block below is compile-checked against 0.2.0; the wrong side of each pair is checked to fail.
 
 ## Traps: wrong → right
 
@@ -177,13 +177,13 @@ fn main() -> ExitCode {
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `clap` re-export, discovery: `laravel-rust-console-0.1.4/src/console/mod.rs:49`, `:380`; docs `console.md:49`,
+- `clap` re-export, discovery: `laravel-rust-console-0.2.0/src/console/mod.rs:49`, `:380`; docs `console.md:49`,
   `:140`, `:172`, `:210`.
-- Reserved options: `laravel-rust-console-0.1.4/src/console/arguments.rs:114`.
-- Output: `laravel-rust-console-0.1.4/src/console/output.rs:431`, `:626`; docs `console.md:228`, `:248`.
-- Prompts, progress, signals: `laravel-rust-console-0.1.4/src/console/prompt.rs:24`, `:174`,
-  `laravel-rust-console-0.1.4/src/console/progress.rs:60`, `laravel-rust-console-0.1.4/src/console/signals.rs:481`;
+- Reserved options: `laravel-rust-console-0.2.0/src/console/arguments.rs:114`.
+- Output: `laravel-rust-console-0.2.0/src/console/output.rs:431`, `:626`; docs `console.md:228`, `:248`.
+- Prompts, progress, signals: `laravel-rust-console-0.2.0/src/console/prompt.rs:24`, `:174`,
+  `laravel-rust-console-0.2.0/src/console/progress.rs:60`, `laravel-rust-console-0.2.0/src/console/signals.rs:481`;
   docs `console.md:484`, `:533`, `:610`, `:760`.
-- `main`: `laravel-rust-0.1.4/src/foundation/console.rs:55`; docs `lifecycle.md:28`.
-- Processes: `laravel-rust-schedule-0.1.4/src/process/result.rs:98`, `laravel-rust-schedule-0.1.4/src/process/mod.rs:141`,
-  `laravel-rust-0.1.4/src/process.rs:36`, `:44`; docs `processes.md:62`, `:119`, `:131`, `:335`.
+- `main`: `laravel-rust-0.2.0/src/foundation/console.rs:55`; docs `lifecycle.md:28`.
+- Processes: `laravel-rust-schedule-0.2.0/src/process/result.rs:98`, `laravel-rust-schedule-0.2.0/src/process/mod.rs:141`,
+  `laravel-rust-0.2.0/src/process.rs:36`, `:44`; docs `processes.md:62`, `:119`, `:131`, `:335`.

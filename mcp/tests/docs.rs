@@ -6,21 +6,21 @@ use bento_mcp::Bento;
 use bento_mcp::docs::{DocHit, Docs};
 use bento_mcp::lock::default_cargo_home;
 
-/// The docs of the sandbox's laravel-rust 0.1.4, read from the machine's cargo registry
-/// (`cargo fetch` in `research/sandbox` downloads it).
+/// The docs of the base project's laravel-rust 0.2.0, read from the machine's cargo registry
+/// (`cargo fetch` in `eval/base` downloads it).
 fn docs() -> Arc<Docs> {
     static DOCS: OnceLock<Arc<Docs>> = OnceLock::new();
     DOCS.get_or_init(|| {
-        Bento::new(common::sandbox(), default_cargo_home())
+        Bento::new(common::project(), default_cargo_home())
             .docs()
-            .expect("run `cargo fetch` in research/sandbox")
+            .expect("run `cargo fetch` in eval/base")
     })
     .clone()
 }
 
 fn first(query: &str) -> DocHit {
     let mut search = docs().search(query, 5).unwrap();
-    assert_eq!(search.laravel_rust, "0.1.4");
+    assert_eq!(search.laravel_rust, "0.2.0");
     assert!(!search.results.is_empty(), "nothing for {query}");
     search.results.remove(0)
 }
@@ -30,7 +30,7 @@ fn route_model_binding() {
     let hit = first("route model binding");
     assert_eq!(hit.file, "docs/models.md");
     assert_eq!(hit.heading, "Database: Models > Route model binding");
-    assert_eq!(hit.line, 761);
+    assert_eq!(hit.line, 773);
     assert_eq!(
         hit.url,
         "https://laravel.com/rust/docs/models#route-model-binding"
@@ -106,7 +106,7 @@ fn rejects_a_query_without_words() {
 #[test]
 fn missing_docs_is_an_error() {
     let home = common::fake_cargo_home();
-    let err = Bento::new(common::sandbox(), home.path().to_owned())
+    let err = Bento::new(common::project(), home.path().to_owned())
         .docs()
         .unwrap_err();
     assert!(err.contains("docs"), "{err}");

@@ -1,7 +1,7 @@
-# Bootstrap, services and configuration (laravel-rust 0.1.4)
+# Bootstrap, services and configuration (laravel-rust 0.2.0)
 
 Read before touching `Cargo.toml`, `src/lib.rs`/`src/app.rs`, a service provider, a container service, a config
-section or a memoized function. Every `rust` block below is compile-checked against 0.1.4; the wrong side of each pair
+section or a memoized function. Every `rust` block below is compile-checked against 0.2.0; the wrong side of each pair
 is checked to fail.
 
 ## Traps: wrong → right
@@ -23,7 +23,7 @@ only `inertia` and `minijinja`. Rust 1.99+, edition 2024.
 name = "app"
 
 [dependencies]
-laravel-rust = { version = "0.1.4", features = ["database-postgres"] }
+laravel-rust = { version = "0.2.0", features = ["database-postgres"] }
 serde = { version = "1", features = ["derive"] }
 ```
 
@@ -199,13 +199,13 @@ pub async fn team_size(team: String) -> laravel::Result<usize> {
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- Crate name and features: `laravel-rust-0.1.4/Cargo.toml:63`, `:113`; docs `installation.md:27`, `:85`.
-- Prelude (no `Result`, no `async_trait`): `laravel-rust-0.1.4/src/prelude.rs:18`, `:28`.
-- Services: `laravel-rust-0.1.4/src/container/registrar.rs:580`; `laravel-rust-macros-0.1.4/src/service.rs:50`,
-  `:65`; resolve `laravel-rust-core-0.1.4/src/container/services.rs:491`,
-  `laravel-rust-0.1.4/src/foundation/mod.rs:204`; docs `container.md:79`, `:102`, `:275`.
-- Sections: `laravel-rust-macros-0.1.4/src/section.rs:36`, `:72`, `:152`; docs `configuration.md:96`, `:176`.
-- `config()` context: `laravel-rust-core-0.1.4/src/config/mod.rs:167`; docs `configuration.md:145`, `:257`,
+- Crate name and features: `laravel-rust-0.2.0/Cargo.toml:63`, `:113`; docs `installation.md:27`, `:85`.
+- Prelude (no `Result`, no `async_trait`): `laravel-rust-0.2.0/src/prelude.rs:18`, `:28`.
+- Services: `laravel-rust-0.2.0/src/container/registrar.rs:584`; `laravel-rust-macros-0.2.0/src/service.rs:50`,
+  `:65`; resolve `laravel-rust-core-0.2.0/src/container/services.rs:491`,
+  `laravel-rust-0.2.0/src/foundation/mod.rs:204`; docs `container.md:79`, `:102`, `:275`.
+- Sections: `laravel-rust-macros-0.2.0/src/section.rs:36`, `:72`, `:152`; docs `configuration.md:96`, `:176`.
+- `config()` context: `laravel-rust-core-0.2.0/src/config/mod.rs:167`; docs `configuration.md:145`, `:257`,
   `context.md:139`.
-- `once`: `laravel-rust-macros-0.1.4/src/once.rs:72`; docs `context.md:79`, `:134`.
+- `once`: `laravel-rust-macros-0.2.0/src/once.rs:72`; docs `context.md:79`, `:134`.
 - Module discovery: docs `structure.md:149`.

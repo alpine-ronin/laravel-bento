@@ -6,7 +6,7 @@ body:
     id: laravel-rust
     attributes:
       label: laravel-rust version
-      placeholder: 0.1.4
+      placeholder: 0.2.0
     validations:
       required: true
   - type: textarea
