@@ -18,8 +18,6 @@ pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
     route.get("/status", async || Json(json!({ "status": "ok" })));
     route.post("/contact", contact);
-
-    route.fallback(async || laravel::abort(404));
 }
 
 async fn contact(Valid(form): Valid<Contact>) -> (StatusCode, Json<Contact>) {

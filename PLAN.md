@@ -826,7 +826,20 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   0.3.0; KIT_VERSION changelog; `eval/base` compared with the 0.3.0 skeleton (fallback workarounds).
 - Done when: the Step 14 "Done when" holds, except what needs a push.
 - Decision for the user: commit, push, tag `v0.3.0`.
-- Handoff:
+- Handoff (2026-12-15): done, not committed.
+  - `bento-mcp` 0.3.0 (Cargo.toml, lock); README, CONTRIBUTING, `docs/INSTALL.md`, installers, workflows, issue
+    templates and `main.rs` say 0.3.0; KIT_VERSION changelog completed (rename "Unreleased" to `0.3.0` at tag time).
+  - `eval/base` and the 5 references: fallback workarounds removed, as in the skeleton's `v0.3.0` tag (`fbfe533`).
+  - Skeleton comparison: `eval/base` is `af5a71e` (2026-12-01) plus our adaptations. Not synced with `v0.3.0`: the
+    official `.agents/skills` (7 changed, new `upgrading-laravel-rust`, `docs-path.mjs` replaces `docs-path.sh`),
+    `AGENTS.md`, `User.id` `u64` instead of `i64`, `.gitignore`, `.cargo/config.toml`, welcome page and front-end files.
+  - Checks: `check.py` (skill, rules, README.md), `gen_rules.py --check`, `scrub_paths.py --check`, mcp tests, fmt,
+    clippy; `eval/validate.sh` ok for the 5 tasks; the base's 2 tests pass; release binary prints 0.3.0 / 0.3.0, `init`
+    on a copy of `eval/base` gives no version warning. `0.2.0` only left in history and unrelated lock entries.
+  - Weekly workflow green on `main` (run 49508063161) and issue #1 closed.
+  - Decision pending before step 15: sync the official skills and `AGENTS.md` of `eval/base` with the skeleton's
+    `v0.3.0` (recommended: arm B is "the skeleton as shipped", and today it would run with the 0.1-era skills).
+  - Next action: user decisions (commit, push, tag `v0.3.0`, skeleton sync), then step 15.
 
 ## Step 15: Rerun the eval on laravel-rust 0.3.0 (approved by the user, 2026-12-04, for 0.2.0; was step 14)
 - Goal: the 15 cells (5 tasks x arms A/B/C) rerun on `eval/base` at 0.3.0, scored, `eval/RESULTS.md` updated with

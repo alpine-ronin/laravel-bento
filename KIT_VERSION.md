@@ -12,6 +12,9 @@ follows the framework version it was checked against.
   new migrations trap 8 (the 0.2 names) and `check_traps` rule `any-database-types`.
 - New traps for 0.3.0 behaviour: errors 8 (`TokenMismatch`, no longer `419`) and routing 8 (`fallback` only answers
   `GET` and `HEAD`).
+- Every trap citation re-checked in the 0.3.0 sources (lines moved, no claim changed).
+- `bento-mcp` 0.3.0; `eval/base` pinned to 0.3.0, without the fallback workarounds 0.3.0 made useless.
+  `eval/RESULTS.md` still reports the 0.1.4 runs.
 
 ### 0.2.0
 - Retargeted to `laravel-rust` 0.2.0: `migrations!` taught in its module-level form, new migrations trap 7 (the 0.1
