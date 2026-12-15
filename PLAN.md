@@ -858,4 +858,4 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
     nothing rerun. Turns on tasks 2-5: 95/115/84. 0 MCP calls. Analysis in `eval/RESULTS.md`.
   - Harness bug fixed: `eval/bin/cargo` read `git status` in the agent's directory, not the project. It had hidden a
     first attempt in 0.1.4's 4-job A (1 error, 3 iterations, 1 invented API): RESULTS.md corrected.
-  - Next action: the release (user decision): rename the changelog section to `0.3.0`, push, tag `v0.3.0`.
+  - Release (user decision, 2026-12-15): changelog section renamed `0.3.0`, pushed, tagged `v0.3.0`. No step left.
