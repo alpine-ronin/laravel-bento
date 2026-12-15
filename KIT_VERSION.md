@@ -10,6 +10,8 @@ follows the framework version it was checked against.
 ### Unreleased (targets 0.3.0)
 - Retargeted to `laravel-rust` 0.3.0: `Transaction` and `Connection` instead of `AnyTransaction` and `AnyConnection`,
   new migrations trap 8 (the 0.2 names) and `check_traps` rule `any-database-types`.
+- New traps for 0.3.0 behaviour: errors 8 (`TokenMismatch`, no longer `419`) and routing 8 (`fallback` only answers
+  `GET` and `HEAD`).
 
 ### 0.2.0
 - Retargeted to `laravel-rust` 0.2.0: `migrations!` taught in its module-level form, new migrations trap 7 (the 0.1

@@ -156,6 +156,35 @@ let answer = handle.await?;
 let _ = answer;
 ```
 
+### 8. An expired CSRF token is a `403` `TokenMismatch`, not a `419` (changed in 0.3.0)
+
+Wrong (compiles, never matches): `response.status() == 419` in `errors.respond`, or `status === 419` in the front end.
+Matching every `403` instead also catches policy denials.
+
+Right: match the error type, `laravel::http::middleware::TokenMismatch`. In the front end, check the response header
+`x-csrf-error: token-mismatch`.
+
+```rust
+use laravel::foundation::ApplicationBuilder;
+use laravel::http::middleware::TokenMismatch;
+use laravel::prelude::*;
+
+pub fn configure() -> ApplicationBuilder {
+    Application::configure().with_errors(|errors, _| {
+        errors.render(|_: &TokenMismatch, request, _| {
+            if request.header("X-Inertia").is_some() {
+                return Some(
+                    Redirect::back()
+                        .status(303)
+                        .with("status", "The page expired. Please try again."),
+                );
+            }
+            None
+        });
+    })
+}
+```
+
 ## Checklist
 
 - [ ] Fallible handlers return `laravel::Result<T>`; `laravel::Error` is written with its path.
@@ -169,6 +198,7 @@ let _ = answer;
       `#[derive(laravel::errors::Status)] #[status(409)]` next to `thiserror::Error`. `laravel::Error` itself does not
       implement `std::error::Error`, so it cannot be the `E` there.
 - [ ] A custom renderer (`errors.render`) sets the status itself (else `200`) and handles JSON requests.
+- [ ] Expired CSRF tokens: match `TokenMismatch` (or the `x-csrf-error` header), never status `419`.
 - [ ] Background work: `laravel::task::spawn`, not `tokio::spawn`.
 - [ ] Logs: `tracing::info!(..)` (no `Log` facade); the `log` crate also works.
 
@@ -185,4 +215,6 @@ Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 - `IntoStatusCode`: `laravel-rust-core-0.3.0/src/http/status.rs:5`.
 - `invalid!`: `laravel-rust-http-0.3.0/src/validation/invalid_input.rs:287`; docs `errors.md:258`.
 - `Errors::status`/`render`: `laravel-rust-http-0.3.0/src/errors/mod.rs:176`, `:220`; docs `errors.md:148`, `:420`.
+- `TokenMismatch`: `laravel-rust-http-0.3.0/src/session/forgery.rs:26`, `:165`,
+  `laravel-rust-http-0.3.0/src/errors/mod.rs:137`; docs `inertia.md:865`, `upgrade.md` (v0.3.0).
 - `laravel::task::spawn`: `laravel-rust-core-0.3.0/src/task.rs:204`; docs `tracing.md:156`.

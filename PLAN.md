@@ -814,6 +814,9 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
     mcp tests, fmt, clippy green. `eval/` not touched, so its tests were not rerun. `cargo` may be missing from the
     agent's PATH: `export PATH="$HOME/.cargo/bin:$PATH"`.
   - Remaining `0.2.0` in `skills`: only `migrations.md:174` and `:228` (history).
+  - After the step (user decision): 14.2 committed (5dba26e); the first two candidate traps written, errors 8
+    (`TokenMismatch`) and routing 8 (`fallback`), 74 traps in README; claims also checked at run time in a copy of
+    `eval/base`. No `check_traps` rule for them. The other two candidates stay unwritten.
   - Next action (14.3): `grep -rIn --exclude-dir={target,.git,runs,research,work} '0\.2\.0' .` and walk the hits
     (CONTRIBUTING, README, `docs/INSTALL.md`, installers, `mcp/Cargo.toml`, `mcp/src/main.rs`, workflows, issue
     templates), leaving the history in KIT_VERSION.md, PLAN.md and the trap texts.

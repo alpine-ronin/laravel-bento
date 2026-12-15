@@ -230,6 +230,28 @@ fn web(route: &mut Router) {
 }
 ```
 
+### 8. `fallback` only answers `GET` and `HEAD` (changed in 0.3.0)
+
+Wrong (compiles, `404` at run time): `route.fallback(forward)` to catch every unmatched request, for a proxy or a
+catch-all webhook. A `POST` to an unknown URI gets a `404` without running the fallback or its middleware.
+
+Right: `fallback` for a "not found" page; `route.any("/{*path}", ..)` when every method must reach the handler. An
+API fallback that only returns `404` is not needed: unknown URIs under `/api` already get a JSON `404`.
+
+```rust
+use laravel::http::Method;
+use laravel::prelude::*;
+
+pub fn routes(route: &mut Router) {
+    route.any("/legacy/{*path}", forward);
+    route.fallback(async || laravel::abort(404));
+}
+
+async fn forward(method: Method, Params(path): Params<String>) -> String {
+    format!("{method} {path}")
+}
+```
+
 ## Checklist
 
 - [ ] Route files are `pub fn routes(route: &mut Router)`, registered in `with_routing` (`web`, `api`, `routes`).
@@ -243,6 +265,7 @@ fn web(route: &mut Router) {
       `laravel::routing`.
 - [ ] `Throttle` keys by IP unless placed after authentication; routes with the same limit share a counter unless
       `.bucket(..)` is set.
+- [ ] `fallback` is for `GET`/`HEAD` pages only; a catch-all for every method is `route.any("/{*path}", ..)`.
 - [ ] `health(path)` runs before all middleware and fails startup if it shadows a route.
 
 ## Sources
@@ -260,5 +283,7 @@ Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
   `laravel-rust-http-0.3.0/src/http/middleware/pipeline.rs:119`; docs `middleware.md:39`.
 - Global middleware and `MiddlewareConfig::remove`: `laravel-rust-http-0.3.0/src/http/middleware/pipeline.rs:1094`;
   docs `middleware.md:207`, `csrf.md:118`.
+- `fallback`, `any`: `laravel-rust-http-0.3.0/src/routing/router.rs:299`, `:156`; docs `routing.md:634`, `upgrade.md`
+  (v0.3.0).
 - Prelude contents: `laravel-rust-0.3.0/src/prelude.rs:36`; `laravel::http` re-exports:
   `laravel-rust-0.3.0/src/http.rs:32`.
