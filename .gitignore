@@ -6,5 +6,5 @@ research/sandbox/run.log
 tests/skills-compile/work/
 eval/.target/
 eval/.work/
-eval/runs/*/project/
+eval/runs/*/*/project/
 __pycache__/

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score one eval run directory (eval/runs/<task>-<arm>/) and write score.json.
+"""Score one eval run directory (eval/runs/<version>/<task>-<arm>/) and write score.json.
 
 Metrics (protocol in PLAN.md step 9.1):
 - first_attempt: the first logged compiling cargo call (check/build/test/run/clippy, so not fmt) made after the tree

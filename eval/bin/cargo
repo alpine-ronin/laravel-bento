@@ -4,6 +4,8 @@
 set -uo pipefail
 real=${EVAL_REAL_CARGO:-$HOME/.cargo/bin/cargo}
 [[ -n ${EVAL_CALLS_DIR:-} ]] || exec "$real" "$@"
+# The official skills' docs-path.mjs parses this output: not an agent's build, and 1.6 MB per log.
+[[ ${1:-} == metadata ]] && exec "$real" "$@"
 mkdir -p "$EVAL_CALLS_DIR"
 n=$(find "$EVAL_CALLS_DIR" -name '*.log' | wc -l)
 log=$(printf '%s/%03d.log' "$EVAL_CALLS_DIR" $((n + 1)))

@@ -7,7 +7,7 @@
 #   --dry-run: everything but the agent; instead, through the cargo wrapper, one `cargo check` on the bare copy and,
 #              when eval/reference/<task> exists, the reference overlaid and `cargo test`.
 #   --force:   replace an existing run directory.
-# Output: eval/runs/<task>-<arm>/ with project/, prompt.txt, command.txt, mcp.json, transcript.jsonl, calls/,
+# Output: eval/runs/<laravel-rust version of eval/base>/<task>-<arm>/ with project/, prompt.txt, command.txt, mcp.json, transcript.jsonl, calls/,
 # final.diff, agent-tests.log, acceptance.log, score.json.
 set -euo pipefail
 task=${1:?task} arm=${2:?arm}
@@ -25,7 +25,9 @@ repo=$(dirname "$eval_dir")
 [[ -f $eval_dir/tasks/$task/TASK.md ]] || { echo "unknown task $task" >&2; exit 2; }
 [[ $arm =~ ^[ABC]$ ]] || { echo "arm must be A, B or C" >&2; exit 2; }
 
-run=$eval_dir/runs/$task-$arm
+version=$(sed -n '/^name = "laravel-rust"$/{n;s/^version = "\(.*\)"$/\1/p}' "$eval_dir/base/Cargo.lock")
+[[ -n $version ]] || { echo "no laravel-rust version in eval/base/Cargo.lock" >&2; exit 1; }
+run=$eval_dir/runs/$version/$task-$arm
 if [[ -e $run ]]; then
     $force || { echo "$run exists (use --force)" >&2; exit 1; }
     rm -rf "$run"
@@ -71,8 +73,7 @@ command=(claude -p --model sonnet --max-turns 60 --output-format stream-json --v
     --disallowedTools WebFetch,WebSearch
     --permission-mode acceptEdits --add-dir "$HOME/.cargo/registry"
     --allowedTools 'Bash(cargo *)' 'Bash(ls *)' 'Bash(find *)' 'Bash(grep *)' 'Bash(cat *)' 'Bash(head *)'
-    'Bash(tail *)' 'Bash(wc *)' 'Bash(.agents/skills/*/scripts/docs-path.sh)'
-    'Bash(sh .agents/skills/*/scripts/docs-path.sh)' 'Bash(bash .agents/skills/*/scripts/docs-path.sh)')
+    'Bash(tail *)' 'Bash(wc *)' 'Bash(node .agents/skills/*/scripts/docs-path.mjs)')
 printf '%q ' "${command[@]}" >"$run/command.txt"
 echo '< prompt.txt' >>"$run/command.txt"
 
