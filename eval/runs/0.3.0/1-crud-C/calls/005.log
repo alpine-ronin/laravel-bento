@@ -1,0 +1,105 @@
+args: clippy --all-targets
+cwd: ~/workspace/bento/eval/runs/0.3.0/1-crud-C/project
+time: 2026-12-15T12:29:45+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_15_000000_create_posts_table.rs
+?? src/http/handlers/posts.rs
+?? src/models/post.rs
+?? tests/posts.rs
+--- diff
+ src/http/handlers/mod.rs | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/web.rs        | 9 ++++++++-
+ 3 files changed, 11 insertions(+), 1 deletion(-)
+--- output
+    Checking serde_core v1.0.229
+    Checking hashbrown v0.17.2
+    Checking futures-util v0.3.34
+    Checking time v0.3.55
+    Checking futures-channel v0.3.34
+    Checking libsqlite3-sys v0.40.0
+    Checking fallible-streaming-iterator v0.1.9
+    Checking fallible-iterator v0.3.0
+    Checking spin v0.9.9
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/1-crud-C/project)
+    Checking hashlink v0.12.3
+    Checking rusqlite v0.43.0
+    Checking hyper-util v0.1.21
+    Checking tower v0.5.3
+    Checking multer v4.0.0-rc.1
+    Checking tower-http v0.7.1
+    Checking serde v1.0.229
+    Checking indexmap v2.14.2
+    Checking uuid v1.29.3
+    Checking jiff v1.1.0
+    Checking serde_path_to_error v0.1.20
+    Checking tower-http v0.6.11
+    Checking cookie v0.18.3
+    Checking cfb v0.7.3
+    Checking tracing-serde v0.2.0
+    Checking bigdecimal v0.4.11
+    Checking ulid v1.2.1
+    Checking serde_urlencoded v0.7.1
+    Checking serde_json v1.0.154
+    Checking infer v0.19.0
+    Checking hyper-rustls v0.27.10
+    Checking tracing-subscriber v0.3.23
+    Checking reqwest v0.13.5
+    Checking axum v0.8.9
+    Checking minijinja v2.24.0
+    Checking laravel-vite-rust v0.1.1
+    Checking laravel-rust-core v0.3.0
+    Checking tracing-appender v0.2.5
+    Checking inertia-laravel-rust v0.1.2
+    Checking laravel-rust-redis v0.3.0
+    Checking laravel-rust-client v0.3.0
+    Checking laravel-rust-database v0.3.0
+    Checking laravel-rust-console v0.3.0
+    Checking laravel-rust-cache v0.3.0
+    Checking laravel-rust-http v0.3.0
+    Checking laravel-rust-queue v0.3.0
+    Checking laravel-rust-feature v0.3.0
+    Checking laravel-rust-events v0.3.0
+    Checking laravel-rust-workflow v0.3.0
+    Checking laravel-rust-notifications v0.3.0
+    Checking laravel-rust-schedule v0.3.0
+    Checking laravel-rust v0.3.0
+warning: the borrowed expression implements the required traits
+  --> tests/posts.rs:49:13
+   |
+49 |     app.get(&format!("/posts/{id}")).await.assert_ok().assert_json(valid());
+   |             ^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/posts/{id}")`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+   = note: `#[warn(clippy::needless_borrows_for_generic_args)]` on by default
+
+warning: the borrowed expression implements the required traits
+  --> tests/posts.rs:58:13
+   |
+58 |     app.put(&format!("/posts/{id}"))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/posts/{id}")`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+  --> tests/posts.rs:65:13
+   |
+65 |     app.put(&format!("/posts/{id}"))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/posts/{id}")`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+  --> tests/posts.rs:76:16
+   |
+76 |     app.delete(&format!("/posts/{id}")).await.assert_no_content();
+   |                ^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/posts/{id}")`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: `laravel-rust-skeleton` (test "posts") generated 4 warnings (run `cargo clippy --fix --test "posts" -p laravel-rust-skeleton -- ` to apply 4 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.15s

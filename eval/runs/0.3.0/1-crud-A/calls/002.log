@@ -1,0 +1,137 @@
+args: check --manifest-path ~/workspace/bento/eval/runs/0.3.0/1-crud-A/project/Cargo.toml --tests
+cwd: ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.3.0/docs
+time: 2026-12-15T12:24:46+01:00
+exit: 101
+--- status
+--- diff
+--- output
+    Checking laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/1-crud-A/project)
+error[E0277]: `PostInput` doesn't say who may submit it
+    --> src/http/handlers/posts.rs:22:34
+     |
+  22 | pub async fn store(Valid(input): Valid<PostInput>) -> laravel::Result<(StatusCode, Json<Post>)> {
+     |                                  ^^^^^^^^^^^^^^^^ `PostInput` doesn't implement `ValidatesRequest`
+     |
+help: the trait `ValidatesRequest` is not implemented for `PostInput`
+    --> src/http/handlers/posts.rs:7:1
+     |
+   7 | pub struct PostInput {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: implement `ValidatesRequest` for `PostInput` with `async fn authorize(request: &Request) -> laravel::Result<bool>`, or add `#[validate(authorize(PostPolicy::update))]` to check a policy, or `#[validate(authenticated)]` to let any logged-in user submit it, or `#[validate(anyone)]` to let anyone submit it
+note: required by a bound in `laravel::prelude::Valid`
+    --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.3.0/src/validation/mod.rs:2737:21
+     |
+2737 | pub struct Valid<T: ValidatesRequest>(pub T);
+     |                     ^^^^^^^^^^^^^^^^ required by this bound in `Valid`
+
+error[E0277]: `PostInput` doesn't say who may submit it
+    --> src/http/handlers/posts.rs:28:51
+     |
+  28 | pub async fn update(mut post: Post, Valid(input): Valid<PostInput>) -> laravel::Result<Json<Post>> {
+     |                                                   ^^^^^^^^^^^^^^^^ `PostInput` doesn't implement `ValidatesRequest`
+     |
+help: the trait `ValidatesRequest` is not implemented for `PostInput`
+    --> src/http/handlers/posts.rs:7:1
+     |
+   7 | pub struct PostInput {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: implement `ValidatesRequest` for `PostInput` with `async fn authorize(request: &Request) -> laravel::Result<bool>`, or add `#[validate(authorize(PostPolicy::update))]` to check a policy, or `#[validate(authenticated)]` to let any logged-in user submit it, or `#[validate(anyone)]` to let anyone submit it
+note: required by a bound in `laravel::prelude::Valid`
+    --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.3.0/src/validation/mod.rs:2737:21
+     |
+2737 | pub struct Valid<T: ValidatesRequest>(pub T);
+     |                     ^^^^^^^^^^^^^^^^ required by this bound in `Valid`
+
+error[E0277]: `PostInput` doesn't say who may submit it
+    --> src/http/handlers/posts.rs:22:20
+     |
+  22 | pub async fn store(Valid(input): Valid<PostInput>) -> laravel::Result<(StatusCode, Json<Post>)> {
+     |                    ^^^^^^^^^^^^ `PostInput` doesn't implement `ValidatesRequest`
+     |
+help: the trait `ValidatesRequest` is not implemented for `PostInput`
+    --> src/http/handlers/posts.rs:7:1
+     |
+   7 | pub struct PostInput {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: implement `ValidatesRequest` for `PostInput` with `async fn authorize(request: &Request) -> laravel::Result<bool>`, or add `#[validate(authorize(PostPolicy::update))]` to check a policy, or `#[validate(authenticated)]` to let any logged-in user submit it, or `#[validate(anyone)]` to let anyone submit it
+note: required by a bound in `laravel::prelude::Valid`
+    --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.3.0/src/validation/mod.rs:2737:21
+     |
+2737 | pub struct Valid<T: ValidatesRequest>(pub T);
+     |                     ^^^^^^^^^^^^^^^^ required by this bound in `laravel::prelude::Valid`
+
+error[E0277]: `PostInput` doesn't say who may submit it
+    --> src/http/handlers/posts.rs:28:37
+     |
+  28 | pub async fn update(mut post: Post, Valid(input): Valid<PostInput>) -> laravel::Result<Json<Post>> {
+     |                                     ^^^^^^^^^^^^ `PostInput` doesn't implement `ValidatesRequest`
+     |
+help: the trait `ValidatesRequest` is not implemented for `PostInput`
+    --> src/http/handlers/posts.rs:7:1
+     |
+   7 | pub struct PostInput {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: implement `ValidatesRequest` for `PostInput` with `async fn authorize(request: &Request) -> laravel::Result<bool>`, or add `#[validate(authorize(PostPolicy::update))]` to check a policy, or `#[validate(authenticated)]` to let any logged-in user submit it, or `#[validate(anyone)]` to let anyone submit it
+note: required by a bound in `laravel::prelude::Valid`
+    --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.3.0/src/validation/mod.rs:2737:21
+     |
+2737 | pub struct Valid<T: ValidatesRequest>(pub T);
+     |                     ^^^^^^^^^^^^^^^^ required by this bound in `laravel::prelude::Valid`
+
+error[E0599]: the method `__action` exists for reference `&__Probe<fn(Valid<PostInput>) -> impl Future<Output = _> {store}>`, but its trait bounds were not satisfied
+  --> src/routes/api.rs:10:5
+   |
+10 |     resource!(posts);
+   |     ^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `fn(laravel::prelude::Valid<PostInput>) -> impl Future<Output = Result<(laravel::http::StatusCode, laravel::http::Json<Post>), laravel::Error>> {posts::store}: laravel::routing::Handler<_>`
+           which is required by `&laravel::routing::__Probe<fn(laravel::prelude::Valid<PostInput>) -> impl Future<Output = Result<(laravel::http::StatusCode, laravel::http::Json<Post>), laravel::Error>> {posts::store}>: laravel::routing::__AddAction<_>`
+   = note: the full name for the type has been written to '~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/2d00b9a9f20b785e/out/app-2d00b9a9f20b785e.long-type-6931032508095312152.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+   = note: this error originates in the macro `resource` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `__action` exists for reference `&__Probe<fn(Valid<PostInput>) -> impl Future<Output = _> {store}>`, but its trait bounds were not satisfied
+  --> src/routes/api.rs:10:5
+   |
+10 |     resource!(posts);
+   |     ^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `fn(laravel::prelude::Valid<PostInput>) -> impl Future<Output = Result<(laravel::http::StatusCode, laravel::http::Json<Post>), laravel::Error>> {posts::store}: laravel::routing::Handler<_>`
+           which is required by `&laravel::routing::__Probe<fn(laravel::prelude::Valid<PostInput>) -> impl Future<Output = Result<(laravel::http::StatusCode, laravel::http::Json<Post>), laravel::Error>> {posts::store}>: laravel::routing::__AddAction<_>`
+   = note: the full name for the type has been written to '~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/dcfeaf905490e0a6/out/app-dcfeaf905490e0a6.long-type-7819783711942069466.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+   = note: this error originates in the macro `resource` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `__action` exists for reference `&__Probe<fn(Post, Valid<PostInput>) -> _ {update}>`, but its trait bounds were not satisfied
+  --> src/routes/api.rs:10:5
+   |
+10 |     resource!(posts);
+   |     ^^^^^^^^^^^^^^^^ method cannot be called on `&__Probe<fn(Post, Valid<PostInput>) -> _ {update}>` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `fn(Post, laravel::prelude::Valid<PostInput>) -> impl Future<Output = Result<laravel::http::Json<Post>, laravel::Error>> {posts::update}: laravel::routing::Handler<_>`
+           which is required by `&laravel::routing::__Probe<fn(Post, laravel::prelude::Valid<PostInput>) -> impl Future<Output = Result<laravel::http::Json<Post>, laravel::Error>> {posts::update}>: laravel::routing::__AddAction<_>`
+   = note: the full name for the type has been written to '~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/2d00b9a9f20b785e/out/app-2d00b9a9f20b785e.long-type-910701003790426055.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+   = note: this error originates in the macro `resource` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `__action` exists for reference `&__Probe<fn(Post, Valid<PostInput>) -> _ {update}>`, but its trait bounds were not satisfied
+  --> src/routes/api.rs:10:5
+   |
+10 |     resource!(posts);
+   |     ^^^^^^^^^^^^^^^^ method cannot be called on `&__Probe<fn(Post, Valid<PostInput>) -> _ {update}>` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `fn(Post, laravel::prelude::Valid<PostInput>) -> impl Future<Output = Result<laravel::http::Json<Post>, laravel::Error>> {posts::update}: laravel::routing::Handler<_>`
+           which is required by `&laravel::routing::__Probe<fn(Post, laravel::prelude::Valid<PostInput>) -> impl Future<Output = Result<laravel::http::Json<Post>, laravel::Error>> {posts::update}>: laravel::routing::__AddAction<_>`
+   = note: the full name for the type has been written to '~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/dcfeaf905490e0a6/out/app-dcfeaf905490e0a6.long-type-4350386551065440983.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+   = note: this error originates in the macro `resource` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `laravel-rust-skeleton` (lib) due to 6 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `laravel-rust-skeleton` (lib test) due to 6 previous errors

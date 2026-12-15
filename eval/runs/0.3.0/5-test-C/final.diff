@@ -1,0 +1,116 @@
+diff --git a/src/http/handlers/contact.rs b/src/http/handlers/contact.rs
+new file mode 100644
+index 0000000..e25109e
+--- /dev/null
++++ b/src/http/handlers/contact.rs
+@@ -0,0 +1,20 @@
++use laravel::prelude::*;
++use serde_json::json;
++
++#[laravel::input]
++#[validate(anyone)]
++pub struct StoreContact {
++    #[validate(required)]
++    pub name: String,
++    #[validate(required, email)]
++    pub email: String,
++    #[validate(required, min_length(10))]
++    pub message: String,
++}
++
++pub async fn store(Valid(form): Valid<StoreContact>) -> (StatusCode, Json<serde_json::Value>) {
++    (
++        StatusCode::CREATED,
++        Json(json!({ "name": form.name, "email": form.email, "message": form.message })),
++    )
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..8327501 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,3 @@
++pub mod contact;
++pub mod status;
+ pub mod welcome;
+diff --git a/src/http/handlers/status.rs b/src/http/handlers/status.rs
+new file mode 100644
+index 0000000..3643c64
+--- /dev/null
++++ b/src/http/handlers/status.rs
+@@ -0,0 +1,6 @@
++use laravel::prelude::*;
++use serde_json::json;
++
++pub async fn show() -> Json<serde_json::Value> {
++    Json(json!({ "status": "ok" }))
++}
+diff --git a/src/routes/api.rs b/src/routes/api.rs
+index 621c202..86d63fa 100644
+--- a/src/routes/api.rs
++++ b/src/routes/api.rs
+@@ -1,6 +1,10 @@
+ use laravel::prelude::*;
+ use serde_json::json;
+ 
++use crate::http::handlers::{contact, status};
++
+ pub fn routes(route: &mut Router) {
+     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
++    route.get("/status", status::show);
++    route.post("/contact", contact::store);
+ }
+diff --git a/tests/api.rs b/tests/api.rs
+index 5765dd3..50b910d 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -7,3 +7,50 @@ async fn the_api_reports_laravels_version(app: Application) {
+         .assert_ok()
+         .assert_json(json!({ "laravel": laravel::VERSION }));
+ }
++
++#[laravel::test]
++async fn the_api_reports_its_status(app: Application) {
++    app.get("/api/status")
++        .await
++        .assert_ok()
++        .assert_exact_json(json!({ "status": "ok" }));
++}
++
++#[laravel::test]
++async fn a_contact_message_can_be_submitted(app: Application) {
++    let data = json!({
++        "name": "Ada",
++        "email": "ada@example.com",
++        "message": "Hello there, this is long enough.",
++    });
++
++    app.post("/api/contact")
++        .json(data.clone())
++        .await
++        .assert_status(201)
++        .assert_exact_json(data);
++}
++
++#[laravel::test]
++async fn a_contact_message_requires_every_field(app: Application) {
++    app.post("/api/contact")
++        .json(json!({}))
++        .await
++        .assert_invalid(&["name", "email", "message"]);
++}
++
++#[laravel::test]
++async fn a_contact_email_must_be_valid(app: Application) {
++    app.post("/api/contact")
++        .json(json!({ "name": "Ada", "email": "nope", "message": "Long enough message." }))
++        .await
++        .assert_invalid(&["email"]);
++}
++
++#[laravel::test]
++async fn a_contact_message_must_be_at_least_ten_characters(app: Application) {
++    app.post("/api/contact")
++        .json(json!({ "name": "Ada", "email": "ada@example.com", "message": "short" }))
++        .await
++        .assert_invalid(&["message"]);
++}

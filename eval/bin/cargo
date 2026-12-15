@@ -18,9 +18,9 @@ status=$?
     printf 'time: %s\n' "$(date -Is)"
     printf 'exit: %d\n' "$status"
     echo '--- status'
-    git status --porcelain 2>/dev/null
+    git -C "${EVAL_PROJECT_DIR:-.}" status --porcelain 2>/dev/null
     echo '--- diff'
-    git diff --stat 2>/dev/null
+    git -C "${EVAL_PROJECT_DIR:-.}" diff --stat 2>/dev/null
     echo '--- output'
     cat "$output"
 } >"$log"

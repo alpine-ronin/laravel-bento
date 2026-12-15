@@ -1,0 +1,30 @@
+{
+  "run": "2-auth-B",
+  "cargo_calls": 6,
+  "first_attempt": "001.log (cargo test)",
+  "first_attempt_errors": 4,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [
+    "no associated function or constant named `new` found for struct `UserFactory` in the current scope"
+  ],
+  "agent_tests": {
+    "passed": 8,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 5,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 29,
+  "cost_usd": 0.2686950000000001,
+  "input_tokens": 34,
+  "cache_read_tokens": 517050,
+  "cache_creation_tokens": 34903,
+  "output_tokens": 7731,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 5,
+  "mcp_calls": {}
+}

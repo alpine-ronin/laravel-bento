@@ -1,0 +1,64 @@
+args: test
+cwd: ~/workspace/bento/eval/runs/0.3.0/4-job-A/project
+time: 2026-12-15T12:37:03+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/0001_01_01_000003_create_subscribers_table.rs
+?? src/http/handlers/newsletter.rs
+?? src/jobs/
+?? src/models/subscriber.rs
+?? tests/newsletter.rs
+--- diff
+ src/http/handlers/mod.rs | 1 +
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/web.rs        | 3 ++-
+ 4 files changed, 6 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/4-job-A/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.01s
+     Running unittests src/lib.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/8c95ad9bc17dd97b/out/app-8c95ad9bc17dd97b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/f5ceff9a2b5599ed/out/laravel_rust_skeleton-f5ceff9a2b5599ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/795dd61ddacfb7e6/out/api-795dd61ddacfb7e6)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/newsletter.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/ece43d4dbd7c9fc6/out/newsletter-ece43d4dbd7c9fc6)
+
+running 3 tests
+test the_email_must_be_valid_and_unique ... ok
+test the_job_marks_the_subscriber_as_welcomed ... ok
+test subscribing_stores_the_subscriber_and_queues_the_welcome_email ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/welcome.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/bf49f93f2e75c670/out/welcome-bf49f93f2e75c670)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

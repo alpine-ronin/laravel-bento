@@ -1,0 +1,28 @@
+{
+  "run": "1-crud-C",
+  "cargo_calls": 5,
+  "first_attempt": "001.log (cargo test)",
+  "first_attempt_errors": 1,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 5,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 27,
+  "cost_usd": 0.33044090000000004,
+  "input_tokens": 30,
+  "cache_read_tokens": 596109,
+  "cache_creation_tokens": 48985,
+  "output_tokens": 7483,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 3,
+  "mcp_calls": {}
+}

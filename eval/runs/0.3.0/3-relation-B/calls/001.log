@@ -1,0 +1,74 @@
+args: check --all-targets
+cwd: ~/workspace/bento/eval/runs/0.3.0/3-relation-B/project
+time: 2026-12-15T12:34:47+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_15_000000_create_authors_table.rs
+?? database/migrations/2026_12_15_000001_create_books_table.rs
+?? src/http/handlers/author_books.rs
+?? src/http/handlers/books.rs
+?? src/models/author.rs
+?? src/models/book.rs
+?? tests/books.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/3-relation-B/project)
+error: cannot find macro `create` in this scope
+  --> tests/books.rs:42:16
+   |
+42 |     let book = create!(Book::factory() { author: &author }).await.unwrap();
+   |                ^^^^^^
+
+error: cannot find macro `create` in this scope
+  --> tests/books.rs:25:16
+   |
+25 |     let book = create!(Book::factory() { author: &author, title: "Dune" }).await.unwrap();
+   |                ^^^^^^
+
+error: cannot find macro `create` in this scope
+ --> tests/books.rs:9:5
+  |
+9 |     create!(Book::factory() { author: &other, title: "Theirs" }).await.unwrap();
+  |     ^^^^^^
+
+error: cannot find macro `create` in this scope
+ --> tests/books.rs:8:5
+  |
+8 |     create!(Book::factory() { author: &author, title: "Mine" }).await.unwrap();
+  |     ^^^^^^
+
+warning: unused import: `Book`
+ --> tests/books.rs:1:27
+  |
+1 | use app::models::{Author, Book};
+  |                           ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0061]: this method takes 1 argument but 2 arguments were supplied
+   --> tests/books.rs:14:14
+    |
+ 14 |     response.assert_json_count("", 1);
+    |              ^^^^^^^^^^^^^^^^^ -- unexpected argument #1 of type `&'static str`
+    |
+note: method defined here
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.3.0/src/testing/response.rs:920:12
+    |
+920 |     pub fn assert_json_count(&self, count: usize) -> &Self {
+    |            ^^^^^^^^^^^^^^^^^
+help: remove the extra argument
+    |
+ 14 -     response.assert_json_count("", 1);
+ 14 +     response.assert_json_count(1);
+    |
+
+For more information about this error, try `rustc --explain E0061`.
+warning: `laravel-rust-skeleton` (test "books") generated 1 warning
+error: could not compile `laravel-rust-skeleton` (test "books") due to 5 previous errors; 1 warning emitted

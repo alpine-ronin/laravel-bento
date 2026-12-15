@@ -1,0 +1,138 @@
+diff --git a/src/http/handlers/auth.rs b/src/http/handlers/auth.rs
+new file mode 100644
+index 0000000..27752e6
+--- /dev/null
++++ b/src/http/handlers/auth.rs
+@@ -0,0 +1,32 @@
++use laravel::auth::{Auth, Authenticated};
++use laravel::hash::Password;
++use laravel::prelude::*;
++use serde_json::{Value, json};
++
++use crate::models::User;
++
++#[laravel::input]
++#[validate(anyone)]
++pub struct Login {
++    #[transform(lowercase)]
++    #[validate(required, email)]
++    email: String,
++    #[validate(required)]
++    password: Password,
++}
++
++pub async fn login(auth: Auth<User>, form: Valid<Login>) -> laravel::Result<Json<Value>> {
++    let user = auth.attempt(&form.email, &form.password).await?;
++
++    Ok(Json(json!({ "name": user.name, "email": user.email })))
++}
++
++pub async fn logout(auth: Auth<User>) -> laravel::Result<Json<Value>> {
++    auth.logout().await?;
++
++    Ok(Json(json!({ "message": "Logged out." })))
++}
++
++pub async fn dashboard(user: Authenticated<User>) -> Json<Value> {
++    Json(json!({ "name": user.name, "email": user.email }))
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..54f1ca0 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,2 @@
++pub mod auth;
+ pub mod welcome;
+diff --git a/src/routes/web.rs b/src/routes/web.rs
+index 872a8bd..84391c8 100644
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,9 +1,17 @@
++use laravel::auth::Authenticate;
+ use laravel::prelude::*;
+ 
+-use crate::http::handlers::welcome;
++use crate::http::handlers::{auth, welcome};
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
+ 
++    route.post("/login", auth::login);
++    route.post("/logout", auth::logout);
++
++    route.middleware(Authenticate).group(|route| {
++        route.get("/dashboard", auth::dashboard);
++    });
++
+     route.fallback(async || laravel::abort(404));
+ }
+diff --git a/tests/auth.rs b/tests/auth.rs
+new file mode 100644
+index 0000000..138420d
+--- /dev/null
++++ b/tests/auth.rs
+@@ -0,0 +1,64 @@
++use app::models::User;
++use laravel::testing::prelude::*;
++
++#[laravel::test]
++async fn guests_cannot_reach_the_dashboard(app: Application) {
++    app.get("/dashboard")
++        .header("Accept", "application/json")
++        .await
++        .assert_unauthorized();
++}
++
++#[laravel::test]
++async fn the_dashboard_returns_the_current_user(app: Application) {
++    let user = User::factory().create().await.unwrap();
++
++    app.get("/dashboard")
++        .acting_as(&user)
++        .await
++        .assert_ok()
++        .assert_json(json!({ "name": user.name, "email": user.email }));
++}
++
++#[laravel::test]
++async fn login_validates_input(app: Application) {
++    app.post("/login")
++        .json(json!({ "email": "nope" }))
++        .await
++        .assert_unprocessable();
++}
++
++#[laravel::test]
++async fn wrong_credentials_are_rejected(app: Application) {
++    let user = User::factory().create().await.unwrap();
++
++    app.post("/login")
++        .json(json!({ "email": user.email, "password": "wrong" }))
++        .await
++        .assert_unprocessable();
++}
++
++#[laravel::test]
++async fn a_user_can_log_in_see_the_dashboard_and_log_out(app: Application) {
++    let user = User::factory().create().await.unwrap();
++
++    let login = app
++        .post("/login")
++        .json(json!({ "email": user.email, "password": "password" }))
++        .await;
++    login.assert_ok();
++
++    let dashboard = app.get("/dashboard").with_cookies_from(&login).await;
++    dashboard
++        .assert_ok()
++        .assert_json(json!({ "name": user.name, "email": user.email }));
++
++    let logout = app.post("/logout").with_cookies_from(&dashboard).await;
++    logout.assert_ok();
++
++    app.get("/dashboard")
++        .header("Accept", "application/json")
++        .with_cookies_from(&logout)
++        .await
++        .assert_unauthorized();
++}

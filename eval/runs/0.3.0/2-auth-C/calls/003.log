@@ -1,0 +1,17 @@
+args: clippy --all-targets
+cwd: ~/workspace/bento/eval/runs/0.3.0/2-auth-C/project
+time: 2026-12-15T12:32:56+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/web.rs
+?? src/http/handlers/dashboard.rs
+?? src/http/handlers/sessions.rs
+?? tests/auth.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/routes/web.rs        | 7 ++++++-
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/2-auth-C/project)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.40s

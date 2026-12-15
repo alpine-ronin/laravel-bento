@@ -1,0 +1,75 @@
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/1-crud-A/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.28s
+     Running tests/acceptance.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/c16f741ecac98a68/out/acceptance-c16f741ecac98a68)
+
+running 5 tests
+test a_post_can_be_updated ... FAILED
+test create_rejects_invalid_input ... FAILED
+test posts_can_be_created_listed_and_shown ... FAILED
+test a_post_can_be_deleted ... FAILED
+test update_rejects_invalid_input ... FAILED
+
+failures:
+
+---- a_post_can_be_updated stdout ----
+
+thread 'a_post_can_be_updated' (1019783) panicked at tests/acceptance.rs:76:14:
+expected a successful status, got 404 Not Found
+
+404 Not Found
+{"message":"Not Found"}
+
+The error: Not Found (laravel::error::HttpError)
+
+---- create_rejects_invalid_input stdout ----
+
+thread 'create_rejects_invalid_input' (1019784) panicked at tests/acceptance.rs:128:46:
+expected status 422 Unprocessable Entity, got 404 Not Found
+
+404 Not Found
+{"message":"Not Found"}
+
+The error: Not Found (laravel::error::HttpError)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- posts_can_be_created_listed_and_shown stdout ----
+
+thread 'posts_can_be_created_listed_and_shown' (1019785) panicked at tests/acceptance.rs:76:14:
+expected a successful status, got 404 Not Found
+
+404 Not Found
+{"message":"Not Found"}
+
+The error: Not Found (laravel::error::HttpError)
+
+---- a_post_can_be_deleted stdout ----
+
+thread 'a_post_can_be_deleted' (1019782) panicked at tests/acceptance.rs:76:14:
+expected a successful status, got 404 Not Found
+
+404 Not Found
+{"message":"Not Found"}
+
+The error: Not Found (laravel::error::HttpError)
+
+---- update_rejects_invalid_input stdout ----
+
+thread 'update_rejects_invalid_input' (1019786) panicked at tests/acceptance.rs:76:14:
+expected a successful status, got 404 Not Found
+
+404 Not Found
+{"message":"Not Found"}
+
+The error: Not Found (laravel::error::HttpError)
+
+
+failures:
+    a_post_can_be_deleted
+    a_post_can_be_updated
+    create_rejects_invalid_input
+    posts_can_be_created_listed_and_shown
+    update_rejects_invalid_input
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `--test acceptance`

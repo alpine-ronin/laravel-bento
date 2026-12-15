@@ -1,0 +1,31 @@
+{
+  "run": "4-job-C",
+  "cargo_calls": 6,
+  "first_attempt": "002.log (cargo check --all-targets)",
+  "first_attempt_errors": 2,
+  "iterations_to_compile": 2,
+  "hallucination_candidates": [
+    "cannot find function, tuple struct or tuple variant `Created` in this scope",
+    "cannot find type `Created` in this scope"
+  ],
+  "agent_tests": {
+    "passed": 5,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 2,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 32,
+  "cost_usd": 0.3400841,
+  "input_tokens": 34,
+  "cache_read_tokens": 651841,
+  "cache_creation_tokens": 46393,
+  "output_tokens": 8926,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 4,
+  "mcp_calls": {}
+}

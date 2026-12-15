@@ -1,0 +1,44 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/8c95ad9bc17dd97b/out/app-8c95ad9bc17dd97b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/f5ceff9a2b5599ed/out/laravel_rust_skeleton-f5ceff9a2b5599ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/795dd61ddacfb7e6/out/api-795dd61ddacfb7e6)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/books.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/3300beb572cef391/out/books-3300beb572cef391)
+
+running 5 tests
+test deleting_an_author_deletes_their_books ... ok
+test a_book_is_shown_with_its_author ... ok
+test an_authors_books_are_listed ... ok
+test a_missing_book_is_not_found ... ok
+test listing_books_of_a_missing_author_is_not_found ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/welcome.rs (~/workspace/bento/eval/.target/C/build/debug/build/laravel-rust-skeleton/bf49f93f2e75c670/out/welcome-bf49f93f2e75c670)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -40,7 +40,8 @@ def parse_call(path):
         "args": fields.get("args", ""),
         "subcommand": sub,
         "exit": int(fields.get("exit", "-1")),
-        "dirty": bool(status),
+        # The base compiles: errors mean a changed tree, even when the status was read from another directory.
+        "dirty": bool(status) or bool(ERROR.search(output)),
         "errors": len(ERROR.findall(output)),
         "compiled": sub in COMPILING and "Finished " in output and not ERROR.search(output),
         "output": output,

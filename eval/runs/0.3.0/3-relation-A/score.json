@@ -1,0 +1,28 @@
+{
+  "run": "3-relation-A",
+  "cargo_calls": 2,
+  "first_attempt": "001.log (cargo check --tests)",
+  "first_attempt_errors": 0,
+  "iterations_to_compile": 1,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 1,
+    "failed": 2,
+    "compiled": true
+  },
+  "turns": 25,
+  "cost_usd": 0.31363050000000003,
+  "input_tokens": 34,
+  "cache_read_tokens": 599405,
+  "cache_creation_tokens": 43373,
+  "output_tokens": 8013,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 3,
+  "mcp_calls": {}
+}

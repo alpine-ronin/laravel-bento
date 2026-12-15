@@ -1,0 +1,149 @@
+diff --git a/src/http/handlers/dashboard.rs b/src/http/handlers/dashboard.rs
+new file mode 100644
+index 0000000..fadb591
+--- /dev/null
++++ b/src/http/handlers/dashboard.rs
+@@ -0,0 +1,7 @@
++use laravel::prelude::*;
++
++use crate::models::User;
++
++pub async fn show(Authenticated(user): Authenticated<User>) -> Json<serde_json::Value> {
++    Json(serde_json::json!({ "name": user.name, "email": user.email }))
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..cc80b0b 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,3 @@
++pub mod dashboard;
++pub mod sessions;
+ pub mod welcome;
+diff --git a/src/http/handlers/sessions.rs b/src/http/handlers/sessions.rs
+new file mode 100644
+index 0000000..ceb94c7
+--- /dev/null
++++ b/src/http/handlers/sessions.rs
+@@ -0,0 +1,25 @@
++use laravel::auth::Auth;
++use laravel::hash::Password;
++use laravel::prelude::*;
++
++use crate::models::User;
++
++#[laravel::input]
++#[validate(anyone)]
++pub struct Login {
++    #[transform(lowercase)]
++    #[validate(required, email)]
++    email: String,
++    #[validate(required)]
++    password: Password,
++}
++
++pub async fn store(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Result<Redirect> {
++    auth.attempt(&form.email, &form.password).await?;
++    Ok(Redirect::to("/dashboard"))
++}
++
++pub async fn destroy(auth: Auth<User>) -> laravel::Result<Redirect> {
++    auth.logout().await?;
++    Ok(Redirect::to("/"))
++}
+diff --git a/src/routes/web.rs b/src/routes/web.rs
+index 872a8bd..f943984 100644
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,9 +1,14 @@
++use laravel::auth::Authenticate;
+ use laravel::prelude::*;
+ 
+-use crate::http::handlers::welcome;
++use crate::http::handlers::{dashboard, sessions, welcome};
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
+ 
++    route.post("/login", sessions::store);
++    route.post("/logout", sessions::destroy);
++    route.get("/dashboard", dashboard::show).middleware(Authenticate);
++
+     route.fallback(async || laravel::abort(404));
+ }
+diff --git a/tests/auth.rs b/tests/auth.rs
+new file mode 100644
+index 0000000..dd86af6
+--- /dev/null
++++ b/tests/auth.rs
+@@ -0,0 +1,71 @@
++use laravel::model::create;
++use laravel::testing::prelude::*;
++
++use app::models::User;
++
++#[laravel::test]
++async fn users_can_log_in_and_see_their_dashboard(app: Application) -> laravel::Result<()> {
++    let user = create!(User {
++        name: "Ada",
++        email: "ada@example.com",
++        password: "secret-password"
++    })
++    .await?;
++
++    let response = app
++        .post("/login")
++        .form(serde_json::json!({ "email": "Ada@Example.com", "password": "secret-password" }))
++        .await;
++    response.assert_redirect().assert_authenticated_as(&user);
++
++    app.get("/dashboard")
++        .with_cookies_from(&response)
++        .await
++        .assert_ok()
++        .assert_json(serde_json::json!({ "name": "Ada", "email": "ada@example.com" }));
++    Ok(())
++}
++
++#[laravel::test]
++async fn a_wrong_password_is_rejected(app: Application) -> laravel::Result<()> {
++    create!(User {
++        name: "Ada",
++        email: "ada@example.com",
++        password: "secret-password"
++    })
++    .await?;
++
++    app.post("/login")
++        .json(serde_json::json!({ "email": "ada@example.com", "password": "nope" }))
++        .await
++        .assert_unprocessable()
++        .assert_invalid(&["email"]);
++    Ok(())
++}
++
++#[laravel::test]
++async fn login_requires_a_valid_email_and_password(app: Application) {
++    app.post("/login")
++        .json(serde_json::json!({ "email": "not-an-email" }))
++        .await
++        .assert_unprocessable()
++        .assert_invalid(&["email", "password"]);
++}
++
++#[laravel::test]
++async fn guests_cannot_reach_the_dashboard(app: Application) {
++    app.get("/dashboard").await.assert_unauthorized();
++}
++
++#[laravel::test]
++async fn users_can_log_out(app: Application) -> laravel::Result<()> {
++    let user = create!(User {
++        name: "Ada",
++        email: "ada@example.com",
++        password: "secret-password"
++    })
++    .await?;
++
++    app.post("/logout").acting_as(&user).await.assert_redirect();
++    Ok(())
++}

@@ -1,0 +1,42 @@
+args: test
+cwd: ~/workspace/bento/eval/runs/0.3.0/2-auth-B/project
+time: 2026-12-15T12:32:00+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/routes/web.rs
+?? src/http/handlers/dashboard.rs
+?? src/http/handlers/session.rs
+?? tests/auth.rs
+--- diff
+ src/http/handlers/mod.rs |  2 ++
+ src/routes/web.rs        | 10 +++++++++-
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/2-auth-B/project)
+error[E0599]: no associated function or constant named `new` found for struct `UserFactory` in the current scope
+ --> tests/auth.rs:6:29
+  |
+6 |     let user = UserFactory::new().create().await?;
+  |                             ^^^ associated function or constant not found in `UserFactory`
+
+error[E0599]: no associated function or constant named `new` found for struct `UserFactory` in the current scope
+  --> tests/auth.rs:19:29
+   |
+19 |     let user = UserFactory::new().create().await?;
+   |                             ^^^ associated function or constant not found in `UserFactory`
+
+error[E0599]: no associated function or constant named `new` found for struct `UserFactory` in the current scope
+  --> tests/auth.rs:39:29
+   |
+39 |     let user = UserFactory::new().create().await?;
+   |                             ^^^ associated function or constant not found in `UserFactory`
+
+error[E0599]: no associated function or constant named `new` found for struct `UserFactory` in the current scope
+  --> tests/auth.rs:57:29
+   |
+57 |     let user = UserFactory::new().create().await?;
+   |                             ^^^ associated function or constant not found in `UserFactory`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `laravel-rust-skeleton` (test "auth") due to 4 previous errors

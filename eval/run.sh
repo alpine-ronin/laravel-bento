@@ -65,7 +65,7 @@ git -C "$project" -c user.name=eval -c user.email=eval@localhost commit -qm base
 
 # Shared incremental builds per arm; the wrapper logs every cargo call.
 export CARGO_TARGET_DIR=$eval_dir/.target/$arm CARGO_BUILD_BUILD_DIR=$eval_dir/.target/$arm/build
-export EVAL_CALLS_DIR=$run/calls EVAL_REAL_CARGO=$HOME/.cargo/bin/cargo
+export EVAL_CALLS_DIR=$run/calls EVAL_PROJECT_DIR=$project EVAL_REAL_CARGO=$HOME/.cargo/bin/cargo
 export PATH=$eval_dir/bin:$HOME/.cargo/bin:$PATH
 
 command=(claude -p --model sonnet --max-turns 60 --output-format stream-json --verbose

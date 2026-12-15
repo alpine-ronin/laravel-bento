@@ -122,21 +122,21 @@ Arguments and answers: [docs/MCP-TOOLS.md](docs/MCP-TOOLS.md).
 
 ## Results
 
-Five tasks (JSON CRUD, session auth, relations, queued job, feature tests), three arms, one run per cell, Sonnet in
+On `laravel-rust` 0.3.0: five tasks (JSON CRUD, session auth, relations, queued job, feature tests), three arms, one run per cell, Sonnet in
 Claude Code with `cargo` and the crate registry readable: **A** no kit, **B** the official skills, **C** the official
 skills and bento.
 
 | Arm | Acceptance tests | Invented APIs | Silent bugs | Turns, tasks 2-5 | Cost, tasks 2-5 |
 |---|---|---|---|---|---|
-| A | 20/20 | 0 | 0 | 187 | $1.95 |
-| B | 20/20 | 0 | 0 | 175 | $1.78 |
-| C | 20/20 | 0 | 0 | 117 | $1.49 |
+| A | 13/20 | 0 | 2 | 95 | $1.15 |
+| B | 20/20 | 2 | 0 | 115 | $1.10 |
+| C | 20/20 | 0 | 0 | 84 | $0.88 |
 
-- **No measured correctness gain.** Every run passed every test: given the sources and a compiler, the model fixes
-  its PHP habits by itself on these tasks.
-- **C needed about a third fewer turns** on tasks 2-5. One run per cell: a tendency, not a measured effect. On task 1,
-  C was the most expensive run.
-- **The MCP server was never called** in this eval, so its value is not measured yet.
+- **No correctness gain over the official skills**: B and C pass every test. Without any kit, two of five tasks put
+  their routes under `/api` instead of the requested path, and the agent's own tests did not notice.
+- **C needed the fewest turns and cost the least** on tasks 2-5, as in the previous eval on 0.1.4. One run per cell: a
+  tendency, not a measured effect.
+- **The MCP server was never called** in either eval, so its value is not measured yet.
 
 Full table, analysis per task and raw logs: [eval/RESULTS.md](eval/RESULTS.md).
 

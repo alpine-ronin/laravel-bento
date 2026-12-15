@@ -1,0 +1,46 @@
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/3-relation-A/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.20s
+     Running tests/acceptance.rs (~/workspace/bento/eval/.target/A/build/debug/build/laravel-rust-skeleton/c16f741ecac98a68/out/acceptance-c16f741ecac98a68)
+
+running 3 tests
+test an_unknown_author_is_a_404 ... ok
+test a_book_is_shown_with_its_author ... FAILED
+test an_authors_books_are_listed ... FAILED
+
+failures:
+
+---- a_book_is_shown_with_its_author stdout ----
+
+thread 'a_book_is_shown_with_its_author' (1080227) panicked at tests/acceptance.rs:107:14:
+expected status 200 OK, got 404 Not Found
+
+404 Not Found
+<body class="antialiased">
+        <script data-page="app" type="application/json">{"component":"Error","props":{"errors":{},"name":"Laravel","status":null,"head":["\u003ctitle data-inertia=\"title\"\u003eNot Found · Laravel\u003c\/title\u003e"],"error":{"status":404,"message":"Not Found"}},"url":"\/books\/2","version":"","sharedProps":["errors","name","status","head"]}</script><div id="app"></div>
+    </body>
+</html>
+
+The error: Not Found (laravel::error::HttpError)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- an_authors_books_are_listed stdout ----
+
+thread 'an_authors_books_are_listed' (1080228) panicked at tests/acceptance.rs:88:14:
+expected status 200 OK, got 404 Not Found
+
+404 Not Found
+<body class="antialiased">
+        <script data-page="app" type="application/json">{"component":"Error","props":{"errors":{},"name":"Laravel","status":null,"head":["\u003ctitle data-inertia=\"title\"\u003eNot Found · Laravel\u003c\/title\u003e"],"error":{"status":404,"message":"Not Found"}},"url":"\/authors\/1\/books","version":"","sharedProps":["errors","name","status","head"]}</script><div id="app"></div>
+    </body>
+</html>
+
+The error: Not Found (laravel::error::HttpError)
+
+
+failures:
+    a_book_is_shown_with_its_author
+    an_authors_books_are_listed
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test acceptance`

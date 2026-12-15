@@ -1,0 +1,31 @@
+{
+  "run": "1-crud-B",
+  "cargo_calls": 4,
+  "first_attempt": "001.log (cargo check --all-targets)",
+  "first_attempt_errors": 3,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [
+    "cannot find macro `resource` in this scope",
+    "cannot find type `Action` in this scope"
+  ],
+  "agent_tests": {
+    "passed": 4,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 5,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 27,
+  "cost_usd": 0.2841869,
+  "input_tokens": 34,
+  "cache_read_tokens": 549789,
+  "cache_creation_tokens": 37830,
+  "output_tokens": 7782,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 4,
+  "mcp_calls": {}
+}

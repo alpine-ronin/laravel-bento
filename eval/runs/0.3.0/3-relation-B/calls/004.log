@@ -1,0 +1,49 @@
+args: clippy --all-targets
+cwd: ~/workspace/bento/eval/runs/0.3.0/3-relation-B/project
+time: 2026-12-15T12:35:02+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_15_000000_create_authors_table.rs
+?? database/migrations/2026_12_15_000001_create_books_table.rs
+?? src/http/handlers/author_books.rs
+?? src/http/handlers/books.rs
+?? src/models/author.rs
+?? src/models/book.rs
+?? tests/books.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/3-relation-B/project)
+warning: the borrowed expression implements the required traits
+  --> tests/books.rs:16:28
+   |
+16 |     let response = app.get(&format!("/authors/{}/books", author.id)).await;
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/authors/{}/books", author.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+   = note: `#[warn(clippy::needless_borrows_for_generic_args)]` on by default
+
+warning: the borrowed expression implements the required traits
+  --> tests/books.rs:34:13
+   |
+34 |     app.get(&format!("/books/{}", book.id))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/books/{}", book.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+  --> tests/books.rs:53:13
+   |
+53 |     app.get(&format!("/books/{}", book.id)).await.assert_not_found();
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/books/{}", book.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: `laravel-rust-skeleton` (test "books") generated 3 warnings (run `cargo clippy --fix --test "books" -p laravel-rust-skeleton -- ` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.21s

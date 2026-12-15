@@ -1,0 +1,30 @@
+{
+  "run": "4-job-B",
+  "cargo_calls": 5,
+  "first_attempt": "001.log (cargo check --all-targets)",
+  "first_attempt_errors": 2,
+  "iterations_to_compile": 2,
+  "hallucination_candidates": [
+    "no method named `dispatch` found for struct `SendWelcomeEmail` in the current scope"
+  ],
+  "agent_tests": {
+    "passed": 5,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 2,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 34,
+  "cost_usd": 0.3384893,
+  "input_tokens": 38,
+  "cache_read_tokens": 662493,
+  "cache_creation_tokens": 44191,
+  "output_tokens": 9540,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 4,
+  "mcp_calls": {}
+}

@@ -1,0 +1,28 @@
+{
+  "run": "5-test-B",
+  "cargo_calls": 3,
+  "first_attempt": "001.log (cargo test)",
+  "first_attempt_errors": 0,
+  "iterations_to_compile": 1,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 5,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 20,
+  "cost_usd": 0.1953041,
+  "input_tokens": 22,
+  "cache_read_tokens": 289781,
+  "cache_creation_tokens": 29263,
+  "output_tokens": 4923,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 3,
+  "mcp_calls": {}
+}

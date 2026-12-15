@@ -839,7 +839,8 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   - Weekly workflow green on `main` (run 49508063161) and issue #1 closed.
   - Decision pending before step 15: sync the official skills and `AGENTS.md` of `eval/base` with the skeleton's
     `v0.3.0` (recommended: arm B is "the skeleton as shipped", and today it would run with the 0.1-era skills).
-  - Next action: user decisions (commit, push, tag `v0.3.0`, skeleton sync), then step 15.
+  - After the step (user: continue every step before the release): committed 8dc23ec; official skills, `AGENTS.md` and
+    `User.id` synced with the skeleton's `v0.3.0` (51c9480). Front-end files not synced.
 
 ## Step 15: Rerun the eval on laravel-rust 0.3.0 (approved by the user, 2026-12-04, for 0.2.0; was step 14)
 - Goal: the 15 cells (5 tasks x arms A/B/C) rerun on `eval/base` at 0.3.0, scored, `eval/RESULTS.md` updated with
@@ -850,4 +851,11 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   `run.sh` write `eval/runs/<laravel-rust version>/`, read from `eval/base/Cargo.lock`); check `score.py` and
   RESULTS.md links follow. Cost: 0.1.4 run was 15 runs, $6.13 (~$0.26-0.40 each); start with one cell (1-crud A)
   as the smallest slice, then the rest in the background. Stop on quota/rate-limit errors.
-- Handoff:
+- Handoff: (2026-12-15): done, not pushed.
+  - 15 runs in `eval/runs/0.3.0/`, $4.03, no API error; the 0.1.4 runs moved to `eval/runs/0.1.4/`. `run.sh` takes the
+    version from `eval/base/Cargo.lock` and allows `docs-path.mjs`.
+  - Acceptance A 13/20, B 20/20, C 20/20. A's 7 failures are routes under `/api` (1-crud, 3-relation): real, kept,
+    nothing rerun. Turns on tasks 2-5: 95/115/84. 0 MCP calls. Analysis in `eval/RESULTS.md`.
+  - Harness bug fixed: `eval/bin/cargo` read `git status` in the agent's directory, not the project. It had hidden a
+    first attempt in 0.1.4's 4-job A (1 error, 3 iterations, 1 invented API): RESULTS.md corrected.
+  - Next action: the release (user decision): rename the changelog section to `0.3.0`, push, tag `v0.3.0`.

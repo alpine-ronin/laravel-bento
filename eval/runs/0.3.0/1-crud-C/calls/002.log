@@ -1,0 +1,33 @@
+args: test
+cwd: ~/workspace/bento/eval/runs/0.3.0/1-crud-C/project
+time: 2026-12-15T12:29:17+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_15_000000_create_posts_table.rs
+?? src/http/handlers/posts.rs
+?? src/models/post.rs
+?? tests/posts.rs
+--- diff
+ src/http/handlers/mod.rs | 1 +
+ src/models/mod.rs        | 2 ++
+ src/routes/web.rs        | 9 ++++++++-
+ 3 files changed, 11 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/bento/eval/runs/0.3.0/1-crud-C/project)
+error[E0716]: temporary value dropped while borrowed
+ --> tests/posts.rs:8:20
+  |
+8 |     let response = app.post("/posts").json(valid()).await.assert_created();
+  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 - temporary value is freed at the end of this statement
+  |                    |
+  |                    creates a temporary value which is freed while still in use
+9 |     response.json()["id"].as_u64().unwrap()
+  |     -------- borrow later used here
+  |
+  = note: consider using a `let` binding to create a longer lived value
+
+For more information about this error, try `rustc --explain E0716`.
+error: could not compile `laravel-rust-skeleton` (test "posts") due to 1 previous error

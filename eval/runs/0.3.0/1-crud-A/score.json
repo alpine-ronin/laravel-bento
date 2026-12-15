@@ -1,0 +1,31 @@
+{
+  "run": "1-crud-A",
+  "cargo_calls": 3,
+  "first_attempt": "001.log (cargo check --manifest-path ~/workspace/bento/eval/runs/0.3.0/1-crud-A/project/Cargo.toml --tests)",
+  "first_attempt_errors": 8,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [
+    "the method `__action` exists for reference `&__Probe<fn(Post, Valid<PostInput>) -> _ {update}>`, but its trait bounds were not satisfied",
+    "the method `__action` exists for reference `&__Probe<fn(Valid<PostInput>) -> impl Future<Output = _> {store}>`, but its trait bounds were not satisfied"
+  ],
+  "agent_tests": {
+    "passed": 4,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 0,
+    "failed": 5,
+    "compiled": true
+  },
+  "turns": 24,
+  "cost_usd": 0.27515370000000006,
+  "input_tokens": 32,
+  "cache_read_tokens": 498877,
+  "cache_creation_tokens": 37353,
+  "output_tokens": 7579,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 4,
+  "mcp_calls": {}
+}

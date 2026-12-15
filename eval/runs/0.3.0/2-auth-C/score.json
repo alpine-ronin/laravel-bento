@@ -1,0 +1,28 @@
+{
+  "run": "2-auth-C",
+  "cargo_calls": 3,
+  "first_attempt": "001.log (cargo test)",
+  "first_attempt_errors": 0,
+  "iterations_to_compile": 1,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 5,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 15,
+  "cost_usd": 0.19721180000000002,
+  "input_tokens": 16,
+  "cache_read_tokens": 207398,
+  "cache_creation_tokens": 31825,
+  "output_tokens": 4914,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 1,
+  "mcp_calls": {}
+}
