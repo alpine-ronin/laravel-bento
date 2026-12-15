@@ -64,7 +64,7 @@ const TRAPS: &[Trap] = &[
     trap(
         "migration-trait",
         "There is no `Migration` trait and no `up`/`down`.",
-        "One file `database/migrations/<ts>_<name>.rs` with `pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> { tx.schema().create(\"posts\", |table| { table.id(); }).await }`, registered with `laravel::db::migrations!(fn migrations = \"database/migrations\");` at module level and `.with_migrations(migrations())`.",
+        "One file `database/migrations/<ts>_<name>.rs` with `pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> { tx.schema().create(\"posts\", |table| { table.id(); }).await }`, registered with `laravel::db::migrations!(fn migrations = \"database/migrations\");` at module level and `.with_migrations(migrations())`.",
         "laravel-rust-traps/migrations.md, trap 1",
     ),
     trap(
@@ -102,6 +102,12 @@ const TRAPS: &[Trap] = &[
         "Since laravel-rust 0.2.0, `migrations!` is a module-level declaration, not an expression.",
         "`laravel::db::migrations!(fn migrations = \"database/migrations\");` at module level, then `.with_migrations(migrations())` (or `app.migrations().add(migrations())` in a service provider).",
         "laravel-rust-traps/migrations.md, trap 7",
+    ),
+    trap(
+        "any-database-types",
+        "Since laravel-rust 0.3.0, the database types have no `Any` prefix and connections no database type parameter.",
+        "`laravel::db::Transaction`, `Connection`, `Query`, `Row`, `QueryResult`, `ResultSet`; `db::connection(name)` and `db::default_connection()`.",
+        "laravel-rust-traps/migrations.md, trap 8",
     ),
     // orm
     trap(
@@ -464,6 +470,10 @@ static SIMPLE: LazyLock<Vec<(&'static str, Regex, bool)>> = LazyLock::new(|| {
             r"\bimpl\s+(?:[\w:]+::)?Migration\s+for\b|\bfn\s+(?:up|down)\s*\(\s*&\s*self\s*,\s*\w+\s*:\s*&\s*(?:mut\s+)?(?:[\w:]+::)?Schema\b",
         ),
         text("migrations-expression", r#"\bmigrations!\s*\(\s*""#),
+        code(
+            "any-database-types",
+            r"\bAny(?:Transaction|Connection|Query|Row|QueryResult|ResultSet)\b|\b(?:default_)?connection_for\s*(?:::|\()",
+        ),
         code(
             "modifier-after-constrained",
             r"\.(?:constrained|references)\s*\([^)]*\)\s*\.\s*(?:nullable|default|unique|index|comment|unsigned|use_current)\s*\(",

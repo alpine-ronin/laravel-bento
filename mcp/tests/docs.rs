@@ -6,7 +6,7 @@ use bento_mcp::Bento;
 use bento_mcp::docs::{DocHit, Docs};
 use bento_mcp::lock::default_cargo_home;
 
-/// The docs of the base project's laravel-rust 0.2.0, read from the machine's cargo registry
+/// The docs of the base project's laravel-rust 0.3.0, read from the machine's cargo registry
 /// (`cargo fetch` in `eval/base` downloads it).
 fn docs() -> Arc<Docs> {
     static DOCS: OnceLock<Arc<Docs>> = OnceLock::new();
@@ -20,7 +20,7 @@ fn docs() -> Arc<Docs> {
 
 fn first(query: &str) -> DocHit {
     let mut search = docs().search(query, 5).unwrap();
-    assert_eq!(search.laravel_rust, "0.2.0");
+    assert_eq!(search.laravel_rust, "0.3.0");
     assert!(!search.results.is_empty(), "nothing for {query}");
     search.results.remove(0)
 }

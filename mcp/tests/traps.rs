@@ -26,6 +26,7 @@ const EXPECTED: &[(&str, u32, &str)] = &[
     ("migrations.md", 4, "modifier-after-constrained"),
     ("migrations.md", 5, "timestamps-modifier"),
     ("migrations.md", 7, "migrations-expression"),
+    ("migrations.md", 8, "any-database-types"),
     ("orm.md", 1, "model-std-derives"),
     ("orm.md", 2, "where-chain"),
     ("orm.md", 3, "create-slice"),
@@ -87,6 +88,10 @@ const SNIPPETS: &[(&str, &str)] = &[
     (
         "sqlx",
         "#[derive(sqlx::FromRow)]\npub struct Post { pub id: i64 }",
+    ),
+    (
+        "any-database-types",
+        "let connection = db::default_connection_for::<Postgres>()?;",
     ),
     ("api-prefix", "route.get(\"/api/status\", status);"),
     ("route-name", "let url = route(\"posts.show\", post.id);"),

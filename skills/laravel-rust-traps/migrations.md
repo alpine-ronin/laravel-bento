@@ -26,14 +26,14 @@ impl Migration for CreatePostsTable {
 ```
 
 Right: a file `database/migrations/<YYYY_MM_DD_HHMMSS>_<name>.rs` (what `make:migration <name>` creates) with a
-top-level `pub async fn migrate`. Its one parameter is `&mut AnyTransaction<'_>` (runs in a transaction) or
-`&AnyConnection` (no transaction). Migrations run forward only: a file defining `up` or `down` is a compile error,
+top-level `pub async fn migrate`. Its one parameter is `&mut Transaction<'_>` (runs in a transaction) or
+`&Connection` (no transaction). Migrations run forward only: a file defining `up` or `down` is a compile error,
 and there is no rollback, reset or refresh command.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("posts", |table| {
             table.id();
@@ -86,9 +86,9 @@ statement takes its own `tx.schema()` and its own `.await?`.
 Wrong (compiles with a warning, creates nothing): `tx.schema().create("tags", |t| { t.id(); }); Ok(())`.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema().create("tags", |table| {
         table.id();
         table.string("name").unique();
@@ -105,9 +105,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 They return a `ForeignKeyDefinition`, which has no `nullable`, `default`, ...
 
 ```rust,compile_fail,E0599
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema().alter("posts", |table| {
         table.foreign_id("editor_id").constrained().nullable();
     }).await
@@ -123,9 +123,9 @@ the column (`editor_id` → `editors`); for anything else use `.references("user
 method (`enum` is a Rust keyword).
 
 ```rust,compile_fail,E0599
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema().create("orders", |table| {
         table.id();
         table.timestamps().nullable();
@@ -134,9 +134,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema().create("orders", |table| {
         table.id();
         table.enumeration("status", ["pending", "paid", "shipped"]);
@@ -164,7 +164,7 @@ nothing else.
 ## Other run-time traps
 
 - `.change()` redefines the whole column: repeat `.nullable()`, `.default(..)`, ... or they are dropped.
-- `&AnyConnection` migrations are recorded only after `Ok`; a failure half-way leaves earlier statements applied.
+- `&Connection` migrations are recorded only after `Ok`; a failure half-way leaves earlier statements applied.
   MySQL/MariaDB DDL commits implicitly even inside a transaction migration.
 - `Schema::without_foreign_key_constraints` fails on `tx.schema()`; call it on
   `laravel::db::default_connection()?.schema()`.
@@ -189,10 +189,27 @@ Right: `laravel::db::migrations!(fn migrations = "database/migrations");` at mod
 `.with_migrations(migrations())` (trap 2). In a service provider: `app.migrations().add(migrations())`. Add `pub` or
 `pub(crate)` before `fn` to call it from another module.
 
+### 8. The database types have no `Any` prefix (changed in 0.3.0)
+
+Wrong: the 0.2 names, still in older examples and in models' memory.
+
+```rust,compile_fail,E0432
+use laravel::db::AnyTransaction;
+
+pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    tx.schema().create("tags", |table| {
+        table.id();
+    }).await
+}
+```
+
+Right: `laravel::db::Transaction` (trap 1). Likewise `Connection`, `Query`, `Row`, `QueryResult` and `ResultSet`;
+`connection_for::<DB>(name)` is `connection(name)` and `default_connection_for::<DB>()` is `default_connection()`.
+
 ## Checklist
 
 - [ ] File in `database/migrations/`, named `<timestamp>_<name>.rs`, created with `make:migration` when possible.
-- [ ] One `pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()>`; no `up`/`down`, no trait.
+- [ ] One `pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()>`; no `up`/`down`, no trait.
 - [ ] Every `tx.schema()...` is awaited; `?` on all but the last.
 - [ ] `.nullable()` / `.default(..)` before `.constrained()`; `.references("table")` for irregular plurals.
 - [ ] `laravel::db::migrations!(fn migrations = "database/migrations");` at module level, `.with_migrations(migrations())`
@@ -209,6 +226,7 @@ Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 - Registration: `laravel-rust-0.2.0/src/foundation/mod.rs:751`; docs `migrations.md:253`.
 - Module-level form and its error: `laravel-rust-database-macros-0.2.0/src/migrations.rs:25`; docs `upgrade.md`
   (v0.2.0).
+- Names without `Any`: `laravel-rust-database-0.3.0/src/db/transaction.rs:129`; docs `upgrade.md` (v0.3.0).
 - `build.rs`: `laravel-rust-0.2.0/src/db/mod.rs:108`; docs `migrations.md:265`.
 - Lazy `Change`: `laravel-rust-database-0.2.0/src/db/schema.rs:309`.
 - Foreign keys: `laravel-rust-database-0.2.0/src/db/schema/blueprint.rs:1043`, `:1058`.

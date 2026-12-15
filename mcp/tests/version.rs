@@ -12,7 +12,7 @@ fn reads_the_project_lock() {
         "{}",
         report.lock_file
     );
-    assert_eq!(report.laravel_rust, "0.2.0");
+    assert_eq!(report.laravel_rust, "0.3.0");
     let names: Vec<&str> = report.packages.iter().map(|p| p.name.as_str()).collect();
     for expected in [
         "laravel-rust",
@@ -42,14 +42,14 @@ fn reads_the_project_lock() {
             .source_dir
             .as_deref()
             .unwrap()
-            .ends_with("index.test/laravel-rust-0.2.0")
+            .ends_with("index.test/laravel-rust-0.3.0")
     );
     let database = report
         .packages
         .iter()
         .find(|p| p.name == "laravel-rust-database")
         .unwrap();
-    assert_eq!(database.version, "0.2.0");
+    assert_eq!(database.version, "0.3.0");
     assert_eq!(database.source_dir, None);
 }
 

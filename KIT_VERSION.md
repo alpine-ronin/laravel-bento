@@ -1,11 +1,15 @@
 # Kit version
 
-Targets `laravel-rust` **0.2.0** (crates.io). Every code example in `skills/` is checked against this version.
+Targets `laravel-rust` **0.3.0** (crates.io). Every code example in `skills/` is checked against this version.
 
 Update policy: when a new `laravel-rust` release ships, the compile-test harness runs against it; the kit version
 follows the framework version it was checked against.
 
 ## Changelog
+
+### Unreleased (targets 0.3.0)
+- Retargeted to `laravel-rust` 0.3.0: `Transaction` and `Connection` instead of `AnyTransaction` and `AnyConnection`,
+  new migrations trap 8 (the 0.2 names) and `check_traps` rule `any-database-types`.
 
 ### 0.2.0
 - Retargeted to `laravel-rust` 0.2.0: `migrations!` taught in its module-level form, new migrations trap 7 (the 0.1

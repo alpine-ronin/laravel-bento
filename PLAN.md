@@ -758,3 +758,63 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
     `docs.rs` (kept, see above).
   - Next action: user decisions: commit (one or several commits), eval rerun on 0.2.0 or not, tag `v0.2.0` (then
     rename the changelog section).
+- Committed `f719c09` (one commit for 13.1-13.3, user decision), pushed, tagged `v0.2.0` (changelog section renamed
+  `0.2.0`).
+
+## Step 14: Retarget to laravel-rust 0.3.0 (asked by the user, 2026-12-15)
+- Goal: same as step 13, for `laravel-rust` 0.3.0 (published 2026-12-08). Found by the weekly check of 2026-12-15
+  (run 49435456910, issue #1): `laravel::db::AnyTransaction` no longer exists. Done before the eval rerun, so that the
+  rerun measures the current release.
+- Done when: `check.py`, `check.py rules`, `check.py README.md` green against `=0.3.0`; mcp tests green; citations
+  re-verified in the 0.3.0 sources; `0.2.0` only left in history; the weekly workflow is green and issue #1 closed.
+- Context: sources in `~/.cargo/registry/src/*/laravel-rust*-0.3.0/`; upgrade guide `laravel-rust-0.3.0/docs/upgrade.md`
+  (v0.3.0).
+  - Breaking: `Any*` database types lose the prefix (`AnyTransaction` -> `Transaction`, `AnyConnection` ->
+    `Connection`, ...); `connection_for`/`default_connection_for` -> `connection`/`default_connection`;
+    `laravel::db::sqlx` and `db::Backend` removed; CSRF mismatch is `403` + `TokenMismatch`, no longer `419`.
+  - Behaviour: fallbacks only handle `GET`/`HEAD`; JSON `404`/`405` on API routes; idle connections closed after 75 s;
+    PostgreSQL statement caching; the skeleton's fallback workarounds are no longer needed.
+
+## Step 14.1: Pin 0.3.0 and the `Any*` rename
+- Goal: KIT_VERSION target, harness lock, `eval/base` and MCP target on 0.3.0; the new type names in skills, rules,
+  README, `eval/base`, `eval/reference` and `mcp/`; new trap and `check_traps` rule for the old names.
+- Done when: `check.py`, `check.py rules`, `check.py README.md` green; `gen_rules.py --check` clean; mcp tests, fmt and
+  clippy green; `eval/base` and the 5 references pass their tests on 0.3.0.
+- Handoff (2026-12-15): done, not committed.
+  - `KIT_VERSION.md` targets **0.3.0** ("Unreleased (targets 0.3.0)" section). Locks of `tests/skills-compile` and
+    `eval/base` updated to 0.3.0 (sqlx gone, hence the large lock diffs). `TARGET_LARAVEL_RUST` and the mcp tests on
+    0.3.0; no cited line in those tests had to change.
+  - `AnyTransaction`/`AnyConnection` renamed in skills, rules (regenerated), README, `eval/base` (its `.agents` skill
+    too), `eval/reference` and `mcp/src/traps.rs`. New migrations trap 8 (old names, `E0432`) and `check_traps` rule
+    `any-database-types`. README counts 72 traps. `eval/runs/` and `research/` untouched.
+  - Checks: `check.py` 61 compile + 47 fail PASS, `check.py rules` PASS, `check.py README.md` PASS, harness self-test,
+    `gen_rules.py --check`, `scrub_paths.py --check`, mcp tests, fmt, clippy `-D warnings`; `eval/validate.sh` ok for
+    the 5 tasks; `eval/base` own tests pass.
+  - Between 14.1 and 14.2 the skills and rules mix versions: they compile on 0.3.0 but 141 lines still say 0.2.0
+    (titles, citations). Don't tag before 14.3.
+  - Next action (14.2): map the `crate-0.2.0/path:N` citations to the 0.3.0 sources by matching the cited line and the
+    next two, as in 13.2; expect the `laravel-rust-database` ones to move most (driver layer rewritten).
+
+## Step 14.2: Re-verify trap citations and behaviour changes
+- Goal: each 0.2.0 citation in the trap files and SKILL.md re-checked in the 0.3.0 sources (claim, not only line), then
+  `0.2.0` -> `0.3.0`; the behaviour changes above checked against the traps; the 0.2.0 -> 0.3.0 docs diff read.
+- Done when: `grep -rn '0\.2\.0' skills rules` only hits "changed in 0.2.0" facts; the checks of 14.1 still green.
+- Handoff:
+
+## Step 14.3: Docs, skeleton and release prep
+- Goal: `bento-mcp` version, README, CONTRIBUTING, `docs/INSTALL.md`, installers, workflows and issue templates ->
+  0.3.0; KIT_VERSION changelog; `eval/base` compared with the 0.3.0 skeleton (fallback workarounds).
+- Done when: the Step 14 "Done when" holds, except what needs a push.
+- Decision for the user: commit, push, tag `v0.3.0`.
+- Handoff:
+
+## Step 15: Rerun the eval on laravel-rust 0.3.0 (approved by the user, 2026-12-04, for 0.2.0; was step 14)
+- Goal: the 15 cells (5 tasks x arms A/B/C) rerun on `eval/base` at 0.3.0, scored, `eval/RESULTS.md` updated with
+  the 0.3.0 results next to the 0.1.4 ones.
+- Done when: 15 `score.json` for 0.3.0 exist; RESULTS.md has a 0.3.0 section; the 0.1.4 runs are still on disk.
+- Context: `eval/run.sh <task> <arm>` writes `eval/runs/<task>-<arm>/` and `--force` deletes the old run: the 0.1.4
+  runs must be kept, so first give the runs a versioned home (e.g. move them to `eval/runs/0.1.4/` and have
+  `run.sh` write `eval/runs/<laravel-rust version>/`, read from `eval/base/Cargo.lock`); check `score.py` and
+  RESULTS.md links follow. Cost: 0.1.4 run was 15 runs, $6.13 (~$0.26-0.40 each); start with one cell (1-crud A)
+  as the smallest slice, then the rest in the background. Stop on quota/rate-limit errors.
+- Handoff:

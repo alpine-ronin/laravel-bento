@@ -44,14 +44,14 @@ tasks the migrations landed in a directory the framework never reads: it compile
 is one function in `database/migrations/`:
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema().create("posts", |table| { table.id(); table.string("title"); table.timestamps(); }).await
 }
 ```
 
-bento gives the agent the real API before it guesses: 71 traps, each with the wrong code and the fix compiled against
+bento gives the agent the real API before it guesses: 72 traps, each with the wrong code and the fix compiled against
 the release, and a server that looks names up in the exact crate version your project resolves.
 
 ## Quick start
@@ -98,7 +98,7 @@ Any other MCP client: run `bento-mcp` over stdio, in the project or with `--proj
 
 | File | What it is |
 |---|---|
-| `.claude/skills/laravel-rust-traps/` | The traps skill: 71 traps in 11 domains (migrations, ORM, requests, routing, auth, queues, testing, views, errors, CLI, bootstrap), each with the wrong code and the fix. All 107 Rust blocks compile against the release, and every wrong one really fails |
+| `.claude/skills/laravel-rust-traps/` | The traps skill: 72 traps in 11 domains (migrations, ORM, requests, routing, auth, queues, testing, views, errors, CLI, bootstrap), each with the wrong code and the fix. All 107 Rust blocks compile against the release, and every wrong one really fails |
 | `AGENTS.md`, `CLAUDE.md` | The top 10 traps and the canonical patterns, for projects without the official skills. Written only when absent or written by bento before: yours are never touched |
 | `.cursor/rules/laravel-rust.mdc` | The same rules for Cursor, for `*.rs` and `Cargo.toml` |
 

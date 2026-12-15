@@ -7,7 +7,7 @@ use bento_mcp::Bento;
 use bento_mcp::index::{Index, Kind, Symbol};
 use bento_mcp::lock::default_cargo_home;
 
-/// The index of the base project's laravel-rust 0.2.0, read from the machine's cargo registry
+/// The index of the base project's laravel-rust 0.3.0, read from the machine's cargo registry
 /// (`cargo fetch` in `eval/base` downloads it).
 fn index() -> Arc<Index> {
     static INDEX: OnceLock<Arc<Index>> = OnceLock::new();
@@ -39,7 +39,7 @@ fn first(query: &str) -> Symbol {
 #[test]
 fn indexes_every_file() {
     assert_eq!(index().problems, Vec::<String>::new());
-    assert_eq!(index().laravel_rust, "0.2.0");
+    assert_eq!(index().laravel_rust, "0.3.0");
 }
 
 #[test]
@@ -51,7 +51,7 @@ fn finds_a_trait_through_its_reexport() {
     assert!(
         model
             .location
-            .ends_with("laravel-rust-database-0.2.0/src/model/mod.rs:109"),
+            .ends_with("laravel-rust-database-0.3.0/src/model/mod.rs:109"),
         "{}",
         model.location
     );
@@ -215,7 +215,7 @@ fn lists_a_module() {
         .count();
     assert_eq!(
         modules, 46,
-        "the `pub mod`s of laravel-rust-0.2.0/src/lib.rs:85-135"
+        "the `pub mod`s of laravel-rust-0.3.0/src/lib.rs:85-135"
     );
     assert_eq!(
         index().list_module("model").unwrap().module,
