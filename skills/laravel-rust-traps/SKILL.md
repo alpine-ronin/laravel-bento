@@ -1,17 +1,17 @@
 ---
 name: laravel-rust-traps
-description: Mistakes agents make in Laravel for Rust (the `laravel-rust` crate, 0.2.0), each with the verified fix. Use before writing or changing laravel-rust code (models, queries, migrations, handlers, validation, auth, jobs, tests, views, services, commands), and on any compile error or run-time surprise in a laravel-rust project. Complements the official laravel/rust skills; PHP Laravel habits do not carry over.
+description: Mistakes agents make in Laravel for Rust (the `laravel-rust` crate, 0.3.0), each with the verified fix. Use before writing or changing laravel-rust code (models, queries, migrations, handlers, validation, auth, jobs, tests, views, services, commands), and on any compile error or run-time surprise in a laravel-rust project. Complements the official laravel/rust skills; PHP Laravel habits do not carry over.
 ---
 
-# Laravel Rust traps (laravel-rust 0.2.0)
+# Laravel Rust traps (laravel-rust 0.3.0)
 
 Laravel for Rust looks like PHP Laravel and is not: no facades, no global helpers, no string column names, no
 `up`/`down`, no lazy relations. The official skills (`writing-laravel-rust-apps`, `database-and-models`, ...) show the
 conventions; this skill lists what goes wrong and the code that is right. Every fix here is compile-checked against
-`laravel-rust` 0.2.0.
+`laravel-rust` 0.3.0.
 
 When unsure of a name, check the source before inventing one: the crate ships its docs at
-`~/.cargo/registry/src/*/laravel-rust-0.2.0/docs/`, and the code is next to it.
+`~/.cargo/registry/src/*/laravel-rust-0.3.0/docs/`, and the code is next to it.
 
 ## Top 10
 

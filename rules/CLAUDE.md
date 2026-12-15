@@ -1,13 +1,13 @@
-# Laravel for Rust (0.2.0)
+# Laravel for Rust (0.3.0)
 
 <!-- Generated from skills/laravel-rust-traps by scripts/gen_rules.py: edit the skill, not this file. -->
 
-These rules apply to code using Laravel for Rust (the `laravel-rust` crate, imported as `laravel`), version 0.2.0. It looks like PHP Laravel and is not: no facades, no global helpers, no string column names, no `up`/`down`, no lazy relations.
+These rules apply to code using Laravel for Rust (the `laravel-rust` crate, imported as `laravel`), version 0.3.0. It looks like PHP Laravel and is not: no facades, no global helpers, no string column names, no `up`/`down`, no lazy relations.
 
 ## Always
 
 - Run `cargo check` (and `cargo test` when tests exist) after every edit; fix every error and warning, an unused future is a bug.
-- Never invent a name. Check the crate's docs (`~/.cargo/registry/src/*/laravel-rust-0.2.0/docs/`) or source before using an API you are not sure of.
+- Never invent a name. Check the crate's docs (`~/.cargo/registry/src/*/laravel-rust-0.3.0/docs/`) or source before using an API you are not sure of.
 - Write `laravel::Result<T>`: `Result` is not in `laravel::prelude`.
 - When the `laravel-rust-traps` skill is installed (`.claude/skills/laravel-rust-traps/`), read its domain file before writing that kind of code.
 
@@ -32,7 +32,7 @@ nothing (`return Err(laravel::abort(403))` or `laravel::abort!(403)`); a new mig
 
 ## Canonical patterns
 
-Each block compiles against laravel-rust 0.2.0.
+Each block compiles against laravel-rust 0.3.0.
 
 ### There is no `Model` derive, and `#[model]` already derives `Clone`, `Debug`, `Serialize`
 

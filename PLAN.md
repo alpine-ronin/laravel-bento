@@ -799,7 +799,24 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
 - Goal: each 0.2.0 citation in the trap files and SKILL.md re-checked in the 0.3.0 sources (claim, not only line), then
   `0.2.0` -> `0.3.0`; the behaviour changes above checked against the traps; the 0.2.0 -> 0.3.0 docs diff read.
 - Done when: `grep -rn '0\.2\.0' skills rules` only hits "changed in 0.2.0" facts; the checks of 14.1 still green.
-- Handoff:
+- Handoff (2026-12-15): done, not committed (14.1 is committed, 715615d).
+  - Method: script matching each cited line and the next two in the 0.3.0 file: 275 citations, 77 moved, none lost.
+    The code around each cited source line was diffed too: refactors and additions only, no claim changed. All
+    `*-0.3.0/` citations exist and are in range. By hand: `bootstrap.md` `Cargo.toml` citation re-anchored (`:15`,
+    `:81`, `:109`, `:171`); `views.md` now cites `inertia-laravel-rust-0.1.2` (locked by 0.3.0, `props/mod.rs`
+    identical to 0.1.1). Rules regenerated.
+  - Behaviour changes: no trap states the old `419`, fallback, HTML `404`/`405`, idle connection or statement caching
+    behaviour; nothing to change. `/api/api/status` is still a 404 (routing trap 2), now JSON.
+  - Docs diff read in full. Candidate new traps, not written (user decision): `status() == 419` -> `TokenMismatch`;
+    fallback only runs for `GET`/`HEAD` (`route.any("/{*path}", ..)` for the rest); PostgreSQL placeholders that need
+    a cast (`{search}::text` in `concat(..)`); `sqlx::Error` downcast -> `db::DatabaseError`.
+  - Checks: `check.py`, `check.py rules`, `check.py README.md` PASS; `gen_rules.py --check`, `scrub_paths.py --check`,
+    mcp tests, fmt, clippy green. `eval/` not touched, so its tests were not rerun. `cargo` may be missing from the
+    agent's PATH: `export PATH="$HOME/.cargo/bin:$PATH"`.
+  - Remaining `0.2.0` in `skills`: only `migrations.md:174` and `:228` (history).
+  - Next action (14.3): `grep -rIn --exclude-dir={target,.git,runs,research,work} '0\.2\.0' .` and walk the hits
+    (CONTRIBUTING, README, `docs/INSTALL.md`, installers, `mcp/Cargo.toml`, `mcp/src/main.rs`, workflows, issue
+    templates), leaving the history in KIT_VERSION.md, PLAN.md and the trap texts.
 
 ## Step 14.3: Docs, skeleton and release prep
 - Goal: `bento-mcp` version, README, CONTRIBUTING, `docs/INSTALL.md`, installers, workflows and issue templates ->
