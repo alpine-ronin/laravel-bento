@@ -64,7 +64,7 @@ fn initialize_list_and_call_over_stdio() {
     let call = receive();
     assert_eq!(call["result"]["isError"], false, "{call}");
     assert_eq!(
-        call["result"]["structuredContent"]["laravel_rust"], "0.3.0",
+        call["result"]["structuredContent"]["laravel_rust"], "0.5.0",
         "{call}"
     );
 

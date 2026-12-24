@@ -63,8 +63,8 @@ Wrong (compiles with an `unused_must_use` warning; nothing is queued): `SendWelc
 `queue::chain(..)`/`queue::batch(..)`/`queue::bulk(..)` without `.await`. They return `#[must_use]` builders that push
 only when awaited.
 
-Right: builders (`delay`, `on_queue`, `on_connection`) first, then `.await?`, which returns the `JobId`. Inside
-`db::transaction` the push waits for the commit (and is dropped on rollback).
+Right: builders (`delay`, `on_queue`, `on_connection`) first, then `.await?`, which returns `Some(JobId)` (`None`
+when a unique job is skipped). Inside `db::transaction` the push waits for the commit (and is dropped on rollback).
 
 ```rust
 use laravel::prelude::*;

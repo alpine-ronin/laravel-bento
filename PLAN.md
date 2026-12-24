@@ -859,3 +859,128 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   - Harness bug fixed: `eval/bin/cargo` read `git status` in the agent's directory, not the project. It had hidden a
     first attempt in 0.1.4's 4-job A (1 error, 3 iterations, 1 invented API): RESULTS.md corrected.
   - Release (user decision, 2026-12-15): changelog section renamed `0.3.0`, pushed, tagged `v0.3.0`. No step left.
+
+## Step 16: Harder eval, aimed at the traps and the MCP server (asked by the user, 2026-12-15)
+- Goal: tasks where the official skills alone leave room to fail, so that the eval can show whether the traps skill
+  and the MCP server add correctness. Steps 9 and 15 could not: B and C pass everything, the server is never called.
+- Done when: steps 16.1-16.5 done; `eval/RESULTS.md` has a section for the harder tasks, whatever it shows.
+- Findings behind this plan (2026-12-15, from `eval/runs/0.3.0/*-C/transcript.jsonl`):
+  - The server was `connected` and its 5 tools visible in all 5 C runs, with 0 calls and 0 `ToolSearch`. Agents looked
+    in the registry sources instead (1 to 3 lookups per run).
+  - Nothing in `skills/` or `rules/` mentions the server, so the agent has no reason to prefer it.
+  - `eval/run.sh` does not list `mcp__bento__*` in `--allowedTools`: a call would probably have been denied. No run
+    tried, so past results stand, but "never called" is not a fair test of the server.
+- Rules, fixed before any run:
+  - Arms: A no kit, B official skills, C = B + traps skill, D = C + MCP server. C and D used to be one arm, so a gain
+    could not be attributed.
+  - Kit frozen at 16.1. No skill, rule or server change after seeing a task's results; otherwise its runs are redone.
+  - `TASK.md` describes behaviour and exact URLs, never the trap, the framework item or "be careful with". Every
+    acceptance check follows from a sentence of `TASK.md`.
+  - Main metric: hidden acceptance checks passed. Then turns, cost, first-attempt errors, MCP calls.
+  - Nothing rerun because of its result; only runs stopped by an API or quota error are.
+  - Bias to state in RESULTS.md: tasks 6-10 are chosen from bento's own trap list, so they favour C and D by design.
+    They answer "does the kit prevent the traps it documents?", not "is the kit better in general?". Task 11 is the
+    control, outside the trap files.
+- Candidate tasks (trap = skill file and number). Most of these mistakes compile:
+
+| Task | What it asks for | Traps on its path | What the hidden checks look at |
+|---|---|---|---|
+| 6-articles | Articles with an author; drafts visible and editable only by their author | errors 2, auth 5 and 7, orm 6 | 403 for another user and the row unchanged; author in the JSON, no 500 |
+| 7-orders | Place an order: take stock, refuse when short, queue a confirmation | errors 6, queues 2, auth 4 | 422 with `errors.quantity`, stock untouched; one row in `jobs` after success, none after refusal |
+| 8-webhooks | Receive any method on `/hooks/{path}` from outside callers, log each call; admin list under a protected prefix | routing 5, 7 and 8 | `POST`, `PUT`, `DELETE` without a CSRF token are recorded; guests cannot read the list |
+| 9-archive | A command archiving old posts, run daily, that calls an export script and fails when the script fails | cli 2 and 4, queues 5 | command found and effective; non-zero exit when the script fails; task in `schedule:list` |
+| 10-repair | An app with a bug report: "subscribers are never welcomed, yet the tests pass" | queues 2, testing 3 and 4, migrations 2 | job really queued; the repaired tests fail when the bug is put back |
+| 11-lookup | A feature on little-used modules (candidates: HTTP client with retries, cache locks, feature flags) | none (control) | behaviour only; the API names are in neither skill set |
+
+- Budget: the 15 runs of step 15 cost $0.27 each on average. Assuming up to twice that on harder tasks, $0.27-0.55 per
+  run: pilot 12 runs, $3-7; main 48 runs, $13-26. About **$16-33** in all. Each paid step needs the user's go.
+
+## Step 16.1: Make the MCP server reachable, then freeze the kit
+- Goal: `run.sh` gets arm D and allows `mcp__bento__*` there; C loses the server; `SKILL.md` says when to use the
+  tools if they are present (`lookup_symbol` before guessing a name, `check_traps` before handing back), same text in C
+  and D; README and RESULTS.md say that past runs did not allow the tools.
+- Done when: with a one-line prompt asking for `laravel_rust_version`, D gets an answer and 0 denials (one tiny paid
+  call); the same call without the allow-list confirms or refutes the denial; `gen_rules.py --check` and `check.py`
+  green; the frozen commit is written here.
+- Decision for the user: the `SKILL.md` sentence changes the published kit (next release, not `v0.3.0`).
+- Handoff:
+
+## Step 16.2: Tasks 6-8 with acceptance tests and references
+- Goal: `TASK.md`, `eval/acceptance/<task>.rs`, `eval/reference/<task>/` for 6-articles, 7-orders, 8-webhooks.
+- Done when: `eval/validate.sh` ok for the three; for each trap listed, the reference with that one mistake put in
+  (a "mutant") fails at least one check, so that every check is known to catch its trap.
+- To check first: whether the test client skips CSRF (two agents said so in step 15). If it does, 8-webhooks needs
+  checks against a running server, not only `#[laravel::test]`.
+- Handoff:
+
+## Step 16.3: Tasks 9-11 with acceptance checks and references
+- Goal: same for 9-archive, 10-repair, 11-lookup. New harness parts: checks run from the command line (9), a starting
+  overlay on `eval/base` (10: `eval/start/<task>/`, applied before the git baseline), modules chosen for 11 after
+  grepping that neither skill set names them.
+- Done when: as 16.2; for 10, the starting app compiles, its own tests pass and the hidden checks fail.
+- Handoff:
+
+## Step 16.4: Pilot on arm B (paid: 12 runs, $3-7)
+- Goal: find the tasks with headroom: 6 tasks x arm B x 2 runs (`run.sh` gets a repeat number, `<task>-<arm>-<n>`).
+- Done when: 12 runs scored; every failure read by hand (real mistake or unfair check); up to 4 tasks kept, with the
+  reason written here. Keep a task if B fails a check in at least one run; always keep 11-lookup.
+- Stop rule: if B passes everything but the control, do not run 16.5. The finding is then "the official skills are
+  enough on the documented traps", and it goes in RESULTS.md and the README.
+- The pilot runs only select tasks: they are kept on disk but not counted in 16.5, since tasks picked for B's bad runs
+  would otherwise make B look worse than it is.
+- Handoff:
+
+## Step 16.5: Main runs and results (paid: up to 48 runs, $13-26)
+- Goal: up to 4 tasks x arms A-D x 3 fresh runs, then the RESULTS.md section and the README table.
+- Order: all arms of repeat 1, then 2, then 3, so that a stop on quota leaves complete repeats.
+- Reading, fixed now: 12 runs per arm only show large gaps. Report checks passed per run with every value, not only
+  totals. Claim "bento helps" only if C or D beats B on at least 3 of the 4 tasks; "the server helps" only if D beats C
+  and its transcripts show calls. Anything else is reported as no measured gain.
+- Done when: runs scored, diffs reviewed by hand, results written, 0.3.0 and 0.1.4 sections kept.
+- Handoff:
+
+## Step 17: Retarget to laravel-rust 0.5.0 (asked by the user, 2026-12-24)
+- Goal: same as step 14, for `laravel-rust` 0.5.0 (published 2026-12-22; 0.4.0 on 2026-12-16), so that futago's Plan 6
+  runs on the latest framework with a matching kit. Done before step 16.1 freezes the kit.
+- Done when: `check.py`, `check.py rules`, `check.py README.md` green against `=0.5.0`; mcp tests green; citations
+  re-verified in the 0.5.0 sources; `0.3.0` only left in history; tagged `v0.5.0` (user decision).
+- Context: sources in `~/.cargo/registry/src/*/laravel-rust*-0.5.0/`; upgrade guide `laravel-rust-0.5.0/docs/upgrade.md`.
+  - Breaking 0.4.0: `one_of`/`not_one_of`/`contains`/`doesnt_contain` take an array (`one_of(["a", "b"])`);
+    `load_where` reserved on models; `laravel::str::Ulid` is its own lowercase type (`laravel::str::ulid()`);
+    `TypesenseEngine.embedding_api_key`, `S3Disk.prefix/connect_timeout/timeout`; scoped bindings need a relationship
+    (`500` at run time, else `without_scoped_bindings`); `RequestGuard::user` takes `&mut Request`.
+  - Breaking 0.5.0: `queue::dispatch` returns `Option<JobId>` (`bulk`, `chain` too); `retry_on_lost_connection`
+    removed; `config::app::App` gains `locale`, `fallback_locale`.
+  - Behaviour: "remember me" cookies carry an expiry (0.4); lost connections retried, writes included (0.5); IPv6 rate
+    limits per `/64` (0.5).
+  - Kit hits found: `queues.md:66` (`JobId`), `requests.md:70` and `:82` (`one_of`).
+
+## Step 17.1: Pin 0.5.0 and the API breaks
+- Goal: KIT_VERSION target, harness lock, `eval/base` and MCP target on 0.5.0; the kit hits above fixed.
+- Done when: the checks of 14.1 green on 0.5.0.
+- Handoff (2026-12-24): done, not committed (the Step 16 draft above was already uncommitted, left as found).
+  - `KIT_VERSION.md` targets **0.5.0** ("Unreleased (targets 0.5.0)" section). `tests/skills-compile/Cargo.lock` and
+    `eval/base` (pin `=0.5.0`, lock) updated with `cargo update`. `TARGET_LARAVEL_RUST` and the mcp tests on 0.5.0.
+  - Kit fixes: `requests.md` `one_of(["a", "b"])` (table and example); `queues.md` dispatch returns `Some(JobId)`,
+    `None` for a skipped unique job. No other kit hit for the 0.4.0/0.5.0 breaks; the references had none.
+  - mcp tests moved with 0.5.0's sources: docs `models.md` heading line 773 -> 774; `laravel` has 49 modules
+    (`lib.rs:86-140`, `ai` among the new ones). 0.5.0 adds an enum `laravel::ai::Model`: a bare `Model` lookup now
+    ranks it first (paths sort `ai` before `model`), so the re-export test queries `laravel::model::Model` and the
+    wrong-module suggestions list both. Open question for 17.2 (not changed): should `lookup` rank the trait first?
+  - Checks: `check.py` PASS, `check.py rules README.md` PASS, `gen_rules.py --check` and `scrub_paths.py --check`
+    clean, mcp tests, fmt, clippy `-D warnings` green; `eval/validate.sh` ok for the 5 tasks; the base's 2 tests pass
+    with its `.env.example` copied to `.env` (without it, `api` fails: connection `postgres` not defined).
+  - Skills and rules still say 0.3.0 in titles and citations: don't tag before 17.3.
+  - Next action (17.2): map the `crate-0.3.0/path:N` citations to the 0.5.0 sources as in 14.2 (cited line and the
+    next two), and the docs diff 0.3.0 -> 0.5.0.
+
+## Step 17.2: Re-verify trap citations and behaviour changes
+- Goal: as 14.2, `0.3.0` citations re-checked in the 0.5.0 sources, then `0.3.0` -> `0.5.0`; candidate traps listed
+  (Ulid case, scoped bindings `500`, lost-connection write retry), written only on the user's decision.
+- Done when: `grep -rn '0\.3\.0' skills rules` only hits "changed in 0.3.0" facts; the checks of 17.1 still green.
+- Handoff:
+
+## Step 17.3: Docs, skeleton and release prep
+- Goal: as 14.3, for 0.5.0; `eval/base` official skills compared with the skeleton's `v0.5.0`.
+- Done when: the Step 17 "Done when" holds, except what needs a push. Decision for the user: commit, push, tag.
+- Handoff:

@@ -1,11 +1,15 @@
 # Kit version
 
-Targets `laravel-rust` **0.3.0** (crates.io). Every code example in `skills/` is checked against this version.
+Targets `laravel-rust` **0.5.0** (crates.io). Every code example in `skills/` is checked against this version.
 
 Update policy: when a new `laravel-rust` release ships, the compile-test harness runs against it; the kit version
 follows the framework version it was checked against.
 
 ## Changelog
+
+### Unreleased (targets 0.5.0)
+- Retargeted to `laravel-rust` 0.5.0: `one_of` takes an array (0.4.0), `queue::dispatch` returns `Option<JobId>`
+  (0.5.0).
 
 ### 0.3.0
 - Retargeted to `laravel-rust` 0.3.0: `Transaction` and `Connection` instead of `AnyTransaction` and `AnyConnection`,

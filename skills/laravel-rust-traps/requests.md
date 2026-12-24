@@ -67,7 +67,7 @@ Right: the Rust names, and the field type for the rest.
 | `max:255` / `min:3` on a string | `max_length(255)` / `min_length(3)` |
 | `max` / `min` on a number | `max_value(..)` / `min_value(..)` |
 | `max` / `min` on an array | `max_items(..)` / `min_items(..)` |
-| `in:a,b` | `one_of("a", "b")`, or a fieldless enum deriving `laravel::Enum` |
+| `in:a,b` | `one_of(["a", "b"])`, or a fieldless enum deriving `laravel::Enum` |
 | `nullable` | an `Option<T>` field |
 | `sometimes` | a `Sometimes<T>` field (absent ≠ `null`) |
 | `integer`, `numeric`, `boolean`, `array` | the field type (`i64`, `f64`, `bool`, `Vec<T>`) |
@@ -79,7 +79,7 @@ Right: the Rust names, and the field type for the rest.
 pub struct StoreTag {
     #[validate(required, min_length(2), max_length(50))]
     name: String,
-    #[validate(one_of("red", "green", "blue"))]
+    #[validate(one_of(["red", "green", "blue"]))]
     color: Option<String>,
     #[validate(min_value(0), max_value(100))]
     weight: i64,
