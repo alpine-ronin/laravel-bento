@@ -1,8 +1,8 @@
-# Routing: routes, handlers, middleware, URLs (laravel-rust 0.3.0)
+# Routing: routes, handlers, middleware, URLs (laravel-rust 0.5.0)
 
 Read before writing a route file, a handler signature, a middleware or a link to a route. The official
 `writing-laravel-rust-apps` skill shows the layout; this file lists what agents get wrong. Every `rust` block below
-is compile-checked against 0.3.0; the wrong side of each pair is checked to fail.
+is compile-checked against 0.5.0; the wrong side of each pair is checked to fail.
 
 ## Traps: wrong → right
 
@@ -272,18 +272,18 @@ async fn forward(method: Method, Params(path): Params<String>) -> String {
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `Routing::web`/`api`/`routes`/`api_prefix`/`health`: `laravel-rust-http-0.3.0/src/routing/files.rs:26`, `:33`,
+- `Routing::web`/`api`/`routes`/`api_prefix`/`health`: `laravel-rust-http-0.5.0/src/routing/files.rs:26`, `:33`,
   `:39`, `:78`, `:72`; docs `routing.md:81`.
-- `Params<T>`: `laravel-rust-http-0.3.0/src/routing/params.rs:43`; docs `routing.md:197`.
-- Handler argument rule: `laravel-rust-http-0.3.0/src/routing/handler.rs:89`, `:70`; docs `handlers.md:119`.
-- No route names: `laravel-rust-http-0.3.0/src/routing/router.rs:542`; `route!`/`redirect!`:
-  `laravel-rust-http-0.3.0/src/url.rs:36`, `:91`; docs `urls.md:35`.
-- `RouteGroup` `#[must_use]`: `laravel-rust-http-0.3.0/src/routing/router.rs:412`, `:526`.
-- `#[middleware]` parser: `laravel-rust-http-macros-0.3.0/src/middleware.rs:8`; `Next::run`:
-  `laravel-rust-http-0.3.0/src/http/middleware/pipeline.rs:119`; docs `middleware.md:39`.
-- Global middleware and `MiddlewareConfig::remove`: `laravel-rust-http-0.3.0/src/http/middleware/pipeline.rs:1094`;
-  docs `middleware.md:207`, `csrf.md:118`.
-- `fallback`, `any`: `laravel-rust-http-0.3.0/src/routing/router.rs:299`, `:156`; docs `routing.md:634`, `upgrade.md`
+- `Params<T>`: `laravel-rust-http-0.5.0/src/routing/params.rs:43`; docs `routing.md:197`.
+- Handler argument rule: `laravel-rust-http-0.5.0/src/routing/handler.rs:154`, `:77`; docs `handlers.md:119`.
+- No route names: `laravel-rust-http-0.5.0/src/routing/router.rs:559`; `route!`/`redirect!`:
+  `laravel-rust-http-0.5.0/src/url.rs:36`, `:91`; docs `urls.md:35`.
+- `RouteGroup` `#[must_use]`: `laravel-rust-http-0.5.0/src/routing/router.rs:423`, `:543`.
+- `#[middleware]` parser: `laravel-rust-http-macros-0.5.0/src/middleware.rs:8`; `Next::run`:
+  `laravel-rust-http-0.5.0/src/http/middleware/pipeline.rs:119`; docs `middleware.md:39`.
+- Global middleware and `MiddlewareConfig::remove`: `laravel-rust-http-0.5.0/src/http/middleware/pipeline.rs:1101`;
+  docs `middleware.md:230`, `csrf.md:118`.
+- `fallback`, `any`: `laravel-rust-http-0.5.0/src/routing/router.rs:301`, `:158`; docs `routing.md:649`, `upgrade.md`
   (v0.3.0).
-- Prelude contents: `laravel-rust-0.3.0/src/prelude.rs:36`; `laravel::http` re-exports:
-  `laravel-rust-0.3.0/src/http.rs:32`.
+- Prelude contents: `laravel-rust-0.5.0/src/prelude.rs:38`; `laravel::http` re-exports:
+  `laravel-rust-0.5.0/src/http.rs:32`.

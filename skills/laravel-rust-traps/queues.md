@@ -1,7 +1,7 @@
-# Queues: jobs, dispatch, scheduling (laravel-rust 0.3.0)
+# Queues: jobs, dispatch, scheduling (laravel-rust 0.5.0)
 
 Read before writing a job, a dispatch, a scheduled task or background work. Every `rust` block below is
-compile-checked against 0.3.0; the wrong side of each pair is checked to fail. The queue tables come from a migration
+compile-checked against 0.5.0; the wrong side of each pair is checked to fail. The queue tables come from a migration
 holding only `laravel::queue::tables!();` (see [migrations.md](migrations.md)).
 
 ## Traps: wrong → right
@@ -212,15 +212,15 @@ async fn prune_recent_users() -> laravel::Result<()> {
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `#[job]`, options, `handle` arguments: `laravel-rust-queue-macros-0.3.0/src/job.rs:20`, `:87`, `:163`; `Job`
-  trait `laravel-rust-queue-0.3.0/src/queue/job.rs:22`; docs `queues.md:333`, `:361`, `:587`.
-- Defaults (1 try, 60 s): `laravel-rust-queue-0.3.0/src/queue/worker.rs:22`; job names
-  `laravel-rust-queue-0.3.0/src/queue/job.rs:437`; docs `queues.md:419`.
-- `PendingDispatch` (`#[must_use]`, `IntoFuture`), builders: `laravel-rust-queue-0.3.0/src/queue/dispatch.rs:51`,
-  `:79`; chain/batch/bulk `laravel-rust-queue-0.3.0/src/queue/chain.rs:341`,
-  `laravel-rust-queue-0.3.0/src/queue/batch.rs:829`, `laravel-rust-queue-0.3.0/src/queue/dispatch.rs:236`; docs
-  `queues.md:445`, `:492`.
-- `Attempt`: `laravel-rust-queue-0.3.0/src/queue/attempt.rs:86`, `:122`; docs `queues.md:663`, `:692`.
-- `task::background`: `laravel-rust-core-0.3.0/src/task.rs:283`; docs `tasks.md:170`.
+- `#[job]`, options, `handle` arguments: `laravel-rust-queue-macros-0.5.0/src/job.rs:23`, `:86`, `:164`; `Job`
+  trait `laravel-rust-queue-0.5.0/src/queue/job.rs:22`; docs `queues.md:334`, `:362`, `:641`.
+- Defaults (1 try, 60 s): `laravel-rust-queue-0.5.0/src/queue/worker.rs:22`; job names
+  `laravel-rust-queue-0.5.0/src/queue/job.rs:469`; docs `queues.md:420`.
+- `PendingDispatch` (`#[must_use]`, `IntoFuture`), builders: `laravel-rust-queue-0.5.0/src/queue/dispatch.rs:55`,
+  `:83`; chain/batch/bulk `laravel-rust-queue-0.5.0/src/queue/chain.rs:357`,
+  `laravel-rust-queue-0.5.0/src/queue/batch.rs:833`, `laravel-rust-queue-0.5.0/src/queue/dispatch.rs:256`; docs
+  `queues.md:446`, `:493`.
+- `Attempt`: `laravel-rust-queue-0.5.0/src/queue/attempt.rs:86`, `:122`; docs `queues.md:718`, `:747`.
+- `task::background`: `laravel-rust-core-0.5.0/src/task.rs:283`; docs `tasks.md:170`.
 - Scheduling: docs `scheduling.md:41`, `:156`, `:265`.
-- `queue::tables!`: `laravel-rust-0.3.0/src/queue.rs:117`; docs `queues.md:108`.
+- `queue::tables!`: `laravel-rust-0.5.0/src/queue.rs:117`; docs `queues.md:109`.

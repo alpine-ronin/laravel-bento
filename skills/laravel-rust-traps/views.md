@@ -1,7 +1,7 @@
-# Views, templates and Inertia (laravel-rust 0.3.0)
+# Views, templates and Inertia (laravel-rust 0.5.0)
 
 Read before writing a handler that renders a view or an Inertia page, a template, or the Inertia middleware. Every
-`rust` block below is compile-checked against 0.3.0; the wrong side of each pair is checked to fail. Template
+`rust` block below is compile-checked against 0.5.0; the wrong side of each pair is checked to fail. Template
 (`html`) blocks are not checked.
 
 ## Traps: wrong → right
@@ -190,12 +190,12 @@ Templates are Jinja (`{{ }}`, `{% if %}`, `{% extends "layouts.app" %}`, `{% blo
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `view`, `View`, `data!`: `laravel-rust-http-0.3.0/src/view/mod.rs:64`, `:323`; prelude
-  `laravel-rust-0.3.0/src/prelude.rs:46`; docs `views.md:44`, `:55`.
-- Helper names and shadowing: `laravel-rust-http-0.3.0/src/view/jinja.rs:134`, `:507`; docs `templates.md:60`.
-- Inertia `render`, `lazy`, `try_lazy`, `props!`: `laravel-rust-http-0.3.0/src/inertia/mod.rs:1056`;
+- `view`, `View`, `data!`: `laravel-rust-http-0.5.0/src/view/mod.rs:64`, `:371`; prelude
+  `laravel-rust-0.5.0/src/prelude.rs:48`; docs `views.md:45`, `:56`.
+- Helper names and shadowing: `laravel-rust-http-0.5.0/src/view/jinja.rs:134`, `:548`; docs `templates.md:60`.
+- Inertia `render`, `lazy`, `try_lazy`, `props!`: `laravel-rust-http-0.5.0/src/inertia/mod.rs:1064`;
   `inertia-laravel-rust-0.1.2/src/props/mod.rs:221`, `:239`, `:274`, `:297`; docs `inertia.md:105`, `:113`, `:198`,
   `:262`, `:387`, `:401`.
-- Templates: `laravel-rust-http-0.3.0/src/view/jinja.rs:153`, `:358`; docs `templates.md:65`, `:112`, `:293`,
+- Templates: `laravel-rust-http-0.5.0/src/view/jinja.rs:153`, `:399`; docs `templates.md:65`, `:112`, `:293`,
   `:656`; head `docs/head.md:64`.
-- Caching and embedding: docs `inertia.md:149`, `views.md:262`, `:340`.
+- Caching and embedding: docs `inertia.md:149`, `views.md:316`, `:394`.

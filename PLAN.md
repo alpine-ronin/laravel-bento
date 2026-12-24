@@ -978,7 +978,27 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
 - Goal: as 14.2, `0.3.0` citations re-checked in the 0.5.0 sources, then `0.3.0` -> `0.5.0`; candidate traps listed
   (Ulid case, scoped bindings `500`, lost-connection write retry), written only on the user's decision.
 - Done when: `grep -rn '0\.3\.0' skills rules` only hits "changed in 0.3.0" facts; the checks of 17.1 still green.
-- Handoff:
+- Handoff (2026-12-24): done.
+  - Method as 14.2: a script matched each cited line and the next two in the 0.5.0 file: 288 citations (docs
+    included), 144 unchanged, 128 moved, 16 checked by hand (first line kept but the next lines changed, or a reworded
+    docs paragraph, or several matches), none lost. A 12-line window around each moved citation was diffed: 27 changed
+    (refactors, new options or fields, `Precognition` notes), no claim changed. By hand: `job.rs` options -> `:86` (one
+    arm now); `Authenticate::via` -> `:127` (`const fn`); `console.md` `:630`, `:906`; `authentication.md:561`
+    (`logout_current_device` added, the `500` on `api` routes still holds). `inertia-laravel-rust-0.1.2` still locked,
+    left as is. Then `-0.3.0/` -> `-0.5.0/` and the titles and "compile-checked against" lines; rules regenerated.
+  - Remaining `0.3.0` in `skills`/`rules`: the three "changed in 0.3.0" trap titles and two `upgrade.md` (v0.3.0)
+    references, all history.
+  - Upgrade guide v0.4.0/v0.5.0 read (not the full 46-file docs diff). Candidate new traps, not written (user
+    decision): `laravel::str::Ulid` is lowercase, old uppercase keys no longer match on PostgreSQL/SQLite; a nested
+    `{child:key}` under a parent without a relationship is a `500` at run time (`without_scoped_bindings`); lost
+    connections now rerun the query once, writes included (non-idempotent writes may run twice); `queue::dispatch`
+    returns `None` for a skipped unique job (already in `queues.md`). No trap states the old behaviour, so none changed.
+  - After the step (user decision): committed; no new traps; `lookup` ranking kept as is (`laravel::ai::Model` first
+    for a bare `Model`).
+  - Checks: `check.py` PASS, `check.py rules README.md` PASS, `gen_rules.py --check` and `scrub_paths.py --check`
+    clean, mcp tests, fmt, clippy `-D warnings` green.
+  - Next action (17.3): `grep -rIn --exclude-dir={target,.git,runs,research,work} '0\.3\.0' .` and walk the hits as in
+    14.3, then compare `eval/base`'s official skills with the skeleton's `v0.5.0`; in a new session.
 
 ## Step 17.3: Docs, skeleton and release prep
 - Goal: as 14.3, for 0.5.0; `eval/base` official skills compared with the skeleton's `v0.5.0`.

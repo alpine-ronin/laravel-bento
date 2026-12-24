@@ -1,6 +1,6 @@
-# Migrations and schema (laravel-rust 0.3.0)
+# Migrations and schema (laravel-rust 0.5.0)
 
-Read before creating or changing a table. Every `rust` block below is compile-checked against 0.3.0; the wrong side
+Read before creating or changing a table. Every `rust` block below is compile-checked against 0.5.0; the wrong side
 of each pair is checked to fail.
 
 ## Traps: wrong → right
@@ -222,14 +222,14 @@ Right: `laravel::db::Transaction` (trap 1). Likewise `Connection`, `Query`, `Row
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `migrate` signature, no `up`/`down`: `laravel-rust-database-macros-0.3.0/src/migrations.rs:182`, `:190`, `:216`.
-- Registration: `laravel-rust-0.3.0/src/foundation/mod.rs:757`; docs `migrations.md:253`.
-- Module-level form and its error: `laravel-rust-database-macros-0.3.0/src/migrations.rs:25`; docs `upgrade.md`
+- `migrate` signature, no `up`/`down`: `laravel-rust-database-macros-0.5.0/src/migrations.rs:182`, `:190`, `:216`.
+- Registration: `laravel-rust-0.5.0/src/foundation/mod.rs:797`; docs `migrations.md:253`.
+- Module-level form and its error: `laravel-rust-database-macros-0.5.0/src/migrations.rs:25`; docs `upgrade.md`
   (v0.2.0).
-- Names without `Any`: `laravel-rust-database-0.3.0/src/db/transaction.rs:129`; docs `upgrade.md` (v0.3.0).
-- `build.rs`: `laravel-rust-0.3.0/src/db/mod.rs:107`; docs `migrations.md:265`.
-- Lazy `Change`: `laravel-rust-database-0.3.0/src/db/schema.rs:314`.
-- Foreign keys: `laravel-rust-database-0.3.0/src/db/schema/blueprint.rs:1041`, `:1056`.
-- `timestamps`, `enumeration`: `laravel-rust-database-0.3.0/src/db/schema/blueprint.rs:318`, `:227`.
-- Table macros: `laravel-rust-database-macros-0.3.0/src/lib.rs:63`; `laravel-rust-0.3.0/src/queue.rs:117`.
+- Names without `Any`: `laravel-rust-database-0.5.0/src/db/transaction.rs:147`; docs `upgrade.md` (v0.3.0).
+- `build.rs`: `laravel-rust-0.5.0/src/db/mod.rs:108`; docs `migrations.md:265`.
+- Lazy `Change`: `laravel-rust-database-0.5.0/src/db/schema.rs:314`.
+- Foreign keys: `laravel-rust-database-0.5.0/src/db/schema/blueprint.rs:1072`, `:1087`.
+- `timestamps`, `enumeration`: `laravel-rust-database-0.5.0/src/db/schema/blueprint.rs:332`, `:227`.
+- Table macros: `laravel-rust-database-macros-0.5.0/src/lib.rs:63`; `laravel-rust-0.5.0/src/queue.rs:117`.
 - Canonical migration: docs `schema.md:34`.

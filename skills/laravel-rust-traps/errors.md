@@ -1,7 +1,7 @@
-# Errors: `laravel::Result`, abort, status codes (laravel-rust 0.3.0)
+# Errors: `laravel::Result`, abort, status codes (laravel-rust 0.5.0)
 
 Read before writing a handler that can fail, an early exit (`abort`), or error mapping in `with_errors`. Every
-`rust` block below is compile-checked against 0.3.0; the wrong side of each pair is checked to fail.
+`rust` block below is compile-checked against 0.5.0; the wrong side of each pair is checked to fail.
 
 ## Traps: wrong → right
 
@@ -206,15 +206,15 @@ pub fn configure() -> ApplicationBuilder {
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `laravel::Result`, `Error`: `laravel-rust-core-0.3.0/src/error.rs:17`, `:59`; prelude contents
-  `laravel-rust-0.3.0/src/prelude.rs:47`.
-- `abort`, `abort!`, `abort_with`, `abort_if`: `laravel-rust-core-0.3.0/src/error.rs:683`, `:644`, `:705`, `:727`;
-  docs `errors.md:189`, `:222`.
-- `OrAbort`, `ErrorContext`: `laravel-rust-core-0.3.0/src/error.rs:863`; docs `errors.md:195`.
-- `Error::msg` hidden outside debug: `laravel-rust-core-0.3.0/src/error.rs:114`; docs `errors.md:39`, `:71`.
-- `IntoStatusCode`: `laravel-rust-core-0.3.0/src/http/status.rs:5`.
-- `invalid!`: `laravel-rust-http-0.3.0/src/validation/invalid_input.rs:287`; docs `errors.md:258`.
-- `Errors::status`/`render`: `laravel-rust-http-0.3.0/src/errors/mod.rs:176`, `:220`; docs `errors.md:148`, `:420`.
-- `TokenMismatch`: `laravel-rust-http-0.3.0/src/session/forgery.rs:26`, `:165`,
-  `laravel-rust-http-0.3.0/src/errors/mod.rs:137`; docs `inertia.md:865`, `upgrade.md` (v0.3.0).
-- `laravel::task::spawn`: `laravel-rust-core-0.3.0/src/task.rs:204`; docs `tracing.md:156`.
+- `laravel::Result`, `Error`: `laravel-rust-core-0.5.0/src/error.rs:17`, `:59`; prelude contents
+  `laravel-rust-0.5.0/src/prelude.rs:49`.
+- `abort`, `abort!`, `abort_with`, `abort_if`: `laravel-rust-core-0.5.0/src/error.rs:986`, `:947`, `:1008`, `:1030`;
+  docs `errors.md:190`, `:223`.
+- `OrAbort`, `ErrorContext`: `laravel-rust-core-0.5.0/src/error.rs:1166`; docs `errors.md:196`.
+- `Error::msg` hidden outside debug: `laravel-rust-core-0.5.0/src/error.rs:156`; docs `errors.md:40`, `:72`.
+- `IntoStatusCode`: `laravel-rust-core-0.5.0/src/http/status.rs:5`.
+- `invalid!`: `laravel-rust-http-0.5.0/src/validation/invalid_input.rs:282`; docs `errors.md:259`.
+- `Errors::status`/`render`: `laravel-rust-http-0.5.0/src/errors/mod.rs:180`, `:224`; docs `errors.md:149`, `:433`.
+- `TokenMismatch`: `laravel-rust-http-0.5.0/src/session/forgery.rs:25`, `:165`,
+  `laravel-rust-http-0.5.0/src/errors/mod.rs:141`; docs `inertia.md:865`, `upgrade.md` (v0.3.0).
+- `laravel::task::spawn`: `laravel-rust-core-0.5.0/src/task.rs:204`; docs `tracing.md:156`.
