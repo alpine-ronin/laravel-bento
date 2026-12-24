@@ -1003,4 +1003,17 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
 ## Step 17.3: Docs, skeleton and release prep
 - Goal: as 14.3, for 0.5.0; `eval/base` official skills compared with the skeleton's `v0.5.0`.
 - Done when: the Step 17 "Done when" holds, except what needs a push. Decision for the user: commit, push, tag.
-- Handoff:
+- Handoff: (2026-12-24): done.
+  - `bento-mcp` 0.5.0 (Cargo.toml, lock); README (badge, Versions, checks), CONTRIBUTING, `docs/INSTALL.md`, installers,
+    workflows, issue templates and `main.rs` say 0.5.0. Left at 0.3.0, history: the three "changed in 0.3.0" traps,
+    `traps.rs:108`, `upgrade.md` (v0.3.0) references, the README and RESULTS eval sections (runs on 0.3.0), and
+    unrelated lock entries (`fallible-iterator`, `emoji-regex`).
+  - Skeleton: `eval/base` was exactly `v0.3.0` for skills and `AGENTS.md`. Synced with `v0.5.0` (`2b82562`, user
+    decision): 7 skills changed, new `ai-sdk`, `AGENTS.md` (one line), sessions table split into
+    `0001_01_01_000001_create_sessions_table.rs` (`laravel::session::table!()`), cache and jobs renumbered. Front-end,
+    `.editorconfig`, `CONTRIBUTING.md` and the other skeleton files not synced, as in 14.3.
+  - Checks: `check.py` PASS, `check.py rules README.md` PASS, `gen_rules.py --check`, `scrub_paths.py --check`, mcp
+    tests, fmt, clippy `-D warnings` green; `eval/validate.sh` ok for the 5 tasks; the base's 2 tests pass; release
+    binary prints `bento-mcp 0.5.0 (laravel-rust 0.5.0)`.
+  - Release (user decision): changelog section renamed `0.5.0`, committed, pushed, tagged `v0.5.0`.
+  - Next action: none in bento; back to futago Plan 6 Step 2 (laravel-rust 0.5, Kekkai 0.2.0, `cargo update`).

@@ -11,7 +11,7 @@ A compile-tested traps skill, condensed rules, and an MCP server that answers fr
 <p align="center">
   <a href="https://github.com/alpine-ronin/laravel-bento/actions/workflows/ci.yml"><img src="https://github.com/alpine-ronin/laravel-bento/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/alpine-ronin/laravel-bento/releases/latest"><img src="https://img.shields.io/github/v/release/alpine-ronin/laravel-bento?color=12161C&label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/laravel--rust-0.3.0-12161C" alt="Checked against laravel-rust 0.3.0">
+  <img src="https://img.shields.io/badge/laravel--rust-0.5.0-12161C" alt="Checked against laravel-rust 0.5.0">
   <img src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20any%20MCP%20client-AD2E54" alt="Agents: Claude Code, Cursor, any MCP client">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12161C" alt="MIT license"></a>
 </p>
@@ -150,7 +150,7 @@ Full table, analysis per task and raw logs: [eval/RESULTS.md](eval/RESULTS.md).
 
 ## Versions
 
-bento is checked against `laravel-rust` **0.3.0**, and its version follows the release it was checked against. A
+bento is checked against `laravel-rust` **0.5.0**, and its version follows the release it was checked against. A
 weekly job compiles every block of the skill against the latest release and opens an issue when one breaks. Changes:
 [KIT_VERSION.md](KIT_VERSION.md).
 
@@ -170,7 +170,7 @@ weekly job compiles every block of the skill against the latest release and open
 
 ```sh
 git clone https://github.com/alpine-ronin/laravel-bento && cd laravel-bento
-python3 tests/skills-compile/check.py               # every Rust block of the skill against laravel-rust 0.3.0
+python3 tests/skills-compile/check.py               # every Rust block of the skill against laravel-rust 0.5.0
 python3 scripts/gen_rules.py --check                # rules/ is up to date with the skill
 cargo test --manifest-path mcp/Cargo.toml           # the server (run `cargo fetch` in eval/base first)
 cargo build --release --manifest-path mcp/Cargo.toml

@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use bento_mcp::{Bento, init, lock::default_cargo_home};
 use rmcp::ServiceExt;
 
-/// Set by the release workflow from the tag (`v0.3.0` → `0.3.0`), `dev-main` for edge builds.
+/// Set by the release workflow from the tag (`v0.5.0` → `0.5.0`), `dev-main` for edge builds.
 const VERSION: &str = match option_env!("BENTO_BUILD_VERSION") {
     Some(version) => version,
     None => env!("CARGO_PKG_VERSION"),

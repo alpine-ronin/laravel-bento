@@ -7,9 +7,12 @@ follows the framework version it was checked against.
 
 ## Changelog
 
-### Unreleased (targets 0.5.0)
+### 0.5.0
 - Retargeted to `laravel-rust` 0.5.0: `one_of` takes an array (0.4.0), `queue::dispatch` returns `Option<JobId>`
   (0.5.0).
+- Every trap citation re-checked in the 0.5.0 sources (288 citations, 128 moved, no claim changed).
+- `bento-mcp` 0.5.0; `eval/base` pinned to 0.5.0, with the official skills, `AGENTS.md` and migrations of the
+  skeleton's `v0.5.0`.
 
 ### 0.3.0
 - Retargeted to `laravel-rust` 0.3.0: `Transaction` and `Connection` instead of `AnyTransaction` and `AnyConnection`,
