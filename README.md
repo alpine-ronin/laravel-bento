@@ -11,6 +11,7 @@ A compile-tested traps skill, condensed rules, and an MCP server that answers fr
 <p align="center">
   <a href="https://github.com/alpine-ronin/laravel-bento/actions/workflows/ci.yml"><img src="https://github.com/alpine-ronin/laravel-bento/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/alpine-ronin/laravel-bento/releases/latest"><img src="https://img.shields.io/github/v/release/alpine-ronin/laravel-bento?color=12161C&label=release" alt="Latest release"></a>
+  <a href="https://github.com/alpine-ronin/laravel-bento/releases"><img src="https://img.shields.io/github/downloads/alpine-ronin/laravel-bento/total" alt="Release downloads"></a>
   <img src="https://img.shields.io/badge/laravel--rust-0.5.0-12161C" alt="Checked against laravel-rust 0.5.0">
   <img src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20any%20MCP%20client-AD2E54" alt="Agents: Claude Code, Cursor, any MCP client">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12161C" alt="MIT license"></a>
