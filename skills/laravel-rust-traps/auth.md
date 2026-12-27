@@ -294,7 +294,8 @@ A form can authorize itself: `#[validate(authorize(PostPolicy::update, route("po
 - [ ] `Passwords::reset` does not log the user in; reset and verification emails need `impl From<&User> for
       Address`, a queue worker and (reset) a shared cache store.
 - [ ] Policies: `&User` abilities never run for guests; `before` is a plain fn returning `Option<bool>`.
-- [ ] Throttle login with `laravel::rate_limit::{check, hit, clear}` (`ValidRequest<Login>` gives the IP).
+- [ ] `attempt` and `validate` are throttled by default (5 per minute per login and client network): no
+      `laravel::rate_limit` calls around them. `attempt(..).throttle(Limit::per_minute(3))` changes the limit.
 - [ ] Tests: `app.get(..).acting_as(&user)`, `assert_authenticated_as(&user)` (see [testing.md](testing.md)).
 
 ## Sources

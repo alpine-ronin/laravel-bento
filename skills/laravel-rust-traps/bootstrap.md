@@ -179,8 +179,8 @@ pub async fn team_size(team: String) -> laravel::Result<usize> {
 ## Other run-time traps
 
 - A forgotten `mod x;` silently disables every route file, command, job, section and `#[singleton]` in `x`.
-- `APP_BASE_PATH` in `.env` is ignored (the `.env` is found from the base path); set it in the process environment.
-  An unset `APP_ENV` means production.
+- `APP_BASE_PATH` in `.env` does not help an app started from another directory (`.env` is read from the start
+  directory, so it is not found); set it in the process environment. An unset `APP_ENV` means production.
 - `Application::resolve` returns `Inject<T>` and panics on failure; `Container::resolve` returns
   `laravel::Result<Arc<T>>`: use `?`.
 - `laravel::config()` panics outside the application context (providers' `register`, a plain `tokio::spawn`): use

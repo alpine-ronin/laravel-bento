@@ -1049,7 +1049,20 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   perhaps the `models.md` line (`docs.rs:33`), `model/mod.rs:109` (`index.rs:54`) and the module count (`index.rs:220`).
 - Done when: `check.py`, `check.py rules README.md`, `gen_rules.py --check`, `scrub_paths.py --check`, mcp tests, fmt,
   clippy `-D warnings` green; `eval/validate.sh` ok for the 5 tasks; the base's 2 tests pass.
-- Handoff:
+- Handoff (2026-12-27): done, committed on `main`, not pushed.
+  - `KIT_VERSION.md` targets **0.7.0** ("Unreleased (targets 0.7.0)" section). `tests/skills-compile/Cargo.lock` and
+    `eval/base` (pin `=0.7.0`, lock) updated with `cargo update`. `TARGET_LARAVEL_RUST` and the mcp tests on 0.7.0:
+    only version literals and the `lib.rs:76-130` range changed.
+  - `auth.md` checklist: `attempt` and `validate` throttled by default, no `rate_limit` calls around them.
+    `.throttle(..)` exists on `attempt` only (`validate` has a fixed limit, `http-0.7.0/src/auth/guard.rs:694`).
+  - `bootstrap.md` "Other run-time traps": advice on `APP_BASE_PATH` kept, reason corrected. `.env` is read from the
+    start directory, not the base path (`core-0.7.0/src/config/env.rs:66`; same code in 0.5.0).
+  - `migrations.md:117`, `:214`: still hold, unchanged (`constrained` pluralises the name without `_id`,
+    `database-0.7.0/src/db/schema/blueprint.rs:1090`). Rules needed no regeneration.
+  - Checks: all of "Done when" green (5 eval tasks, base's 2 tests with `.env.example` copied to `.env`).
+  - Skills and rules still say 0.5.0 in titles and citations: don't tag before 18.3.
+  - Pending user decision for 18.2: which candidate traps to write (recommended 1, 2 and 3).
+  - Next action (18.2): script the mapping of the `0.5.0` citations, short forms included, to the 0.7.0 sources.
 
 ## Step 18.2: Re-verify trap citations and behaviour changes
 - Goal: as 17.2, `0.5.0` citations re-checked in the 0.7.0 sources, then `-0.5.0/` -> `-0.7.0/`, titles and
