@@ -1078,7 +1078,21 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   5. `isolation_lock_expires_at` ignored silently (expires after the default hour).
 - Recommended: 1, 2 and 3 (they compile and fail at run time); leave 4 and 5 out (rare).
 - Done when: `grep -rn '0\.5\.0' skills rules` only hits facts about 0.5.0; the checks of 18.1 still green.
-- Handoff:
+- Handoff (2026-12-27): done, committed on `main`, not pushed.
+  - Script as 17.2, short forms and `src/..` included: 286 citations, 195 unchanged, 85 moved, 6 by hand, none lost.
+    By hand: `prelude.rs:34`; `auth/mod.rs` -> `:68`; `authentication.md` -> `:641`; `Cargo.toml:15`; `routing.md` ->
+    `:83` (the `/api` prefix paragraph was split); `testing.md:888`. The 26 changed 12-line windows read.
+  - One claim corrected: the `auth.md` checklist sent API tokens to a `RequestGuard`; it now names the built-in
+    `auth.tokens()`, `RequestGuard` stays for your own credentials.
+  - New traps (user decision: 1, 2 and 3; 4 and 5 left out): `auth.md` trap 8 (double throttle), `migrations.md`
+    "Other run-time traps" (`ip_address`), `orm.md` trap 11 (irregular names; cross-reference in `migrations.md` trap 4).
+  - Run-time checks, in a scratch copy of `eval/base`: hand-made limit of 10 around `attempt` -> `429` from the 6th
+    try, `.throttle(10)` -> from the 11th; `String` on `ip_address` reads on SQLite, fails on PostgreSQL 17, `IpAddr`
+    works on both; the 6 table names listed in trap 11 seen in inserts or SQL errors.
+  - Titles, "compile-checked against" lines and rules on 0.7.0; no `0.5.0` left in `skills` or `rules`.
+  - Checks: all of 18.1 green (skills, rules, README, generators, mcp tests, fmt, clippy, 5 eval tasks, base's 2 tests).
+  - Next action (18.3): `grep -rIn --exclude-dir={target,.git,runs,research,work} '0\.5\.0' .` and walk the hits as in
+    17.3; the changelog section must list the three traps and the token correction. In a new session.
 
 ## Step 18.3: Docs, skeleton and release prep
 - Goal: as 17.3, for 0.7.0: `bento-mcp` 0.7.0, README, CONTRIBUTING, `docs/INSTALL.md`, installers, workflows, issue

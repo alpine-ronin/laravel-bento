@@ -1,7 +1,7 @@
-# ORM: models, queries, relations (laravel-rust 0.5.0)
+# ORM: models, queries, relations (laravel-rust 0.7.0)
 
 Read before writing a model, a query, a relation or a create/update. The official `database-and-models` skill shows
-the conventions; this file lists what agents get wrong. Every `rust` block below is compile-checked against 0.5.0;
+the conventions; this file lists what agents get wrong. Every `rust` block below is compile-checked against 0.7.0;
 the wrong side of each pair is checked to fail.
 
 ## Traps: wrong → right
@@ -339,9 +339,28 @@ impl Hooks for Post {
 }
 ```
 
+### 11. Irregular and uncountable names: check the default table (changed in 0.6.0)
+
+Wrong: a `feedbacks` migration for `Feedback`. It compiles, then every query fails at run time: the table is
+`feedback`. Others: `Medium` → `media`, `Travel` → `travel`, `Energy` → `energies`, `Schema` → `schemas`,
+`CameraLens` → `camera_lenses`. `.constrained()` and `resource!` parameters use the same rules.
+
+Right: create the table under that name, or name an existing one on the model.
+
+```rust
+use laravel::model::model;
+
+#[model(table = "feedbacks")]
+pub struct Feedback {
+    pub id: i64,
+    pub message: String,
+}
+```
+
 ## Checklist
 
 - [ ] `#[model]` alone; no `derive(Clone, Debug, Serialize, Model, sqlx::FromRow)`; no `sqlx` dependency.
+- [ ] Irregular or uncountable model name: the migration's table matches the default, or `#[model(table = "..")]`.
 - [ ] Primary key is a field named `id` or marked `#[key]`.
 - [ ] Nullable columns are `Option<_>`; columns with a database default are `#[default]`.
 - [ ] `PasswordHash`, `RememberToken`, `Encrypted<T>` fields carry `#[serde(skip)]`.
@@ -358,13 +377,14 @@ impl Hooks for Post {
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `#[model]` derives and arguments: `laravel-rust-model-macros-0.5.0/src/model.rs:1444`, `:55`; docs `models.md:91`.
-- Reserved field names: `laravel-rust-model-macros-0.5.0/src/model.rs:66`, `:1367`.
-- Hooks: `laravel-rust-model-macros-0.5.0/src/model.rs:218`; `laravel-rust-database-0.5.0/src/model/lifecycle.rs:60`.
-- `filter`, columns: `laravel-rust-database-0.5.0/src/db/builder.rs:306`, `src/model/column.rs:102`; docs `models.md:492`.
-- `create!`, `update!`: `laravel-rust-0.5.0/src/model/mod.rs:168`, `:634`; docs `models.md:901`, `models.md:1237`.
-- Relations and loading: `laravel-rust-model-macros-0.5.0/src/relation.rs:101`;
-  `laravel-rust-database-0.5.0/src/model/loaded.rs:441`; docs `model-relationships.md:880`.
-- Route model binding: `laravel-rust-0.5.0/src/model/route.rs:1`; `laravel-rust-http-0.5.0/src/routing/request.rs:188`;
+- `#[model]` derives and arguments: `laravel-rust-model-macros-0.7.0/src/model.rs:1459`, `:56`; docs `models.md:91`.
+- Reserved field names: `laravel-rust-model-macros-0.7.0/src/model.rs:67`, `:1382`.
+- Hooks: `laravel-rust-model-macros-0.7.0/src/model.rs:217`; `laravel-rust-database-0.7.0/src/model/lifecycle.rs:60`.
+- `filter`, columns: `laravel-rust-database-0.7.0/src/db/builder.rs:321`, `src/model/column.rs:102`; docs `models.md:492`.
+- `create!`, `update!`: `laravel-rust-0.7.0/src/model/mod.rs:168`, `:634`; docs `models.md:901`, `models.md:1237`.
+- Relations and loading: `laravel-rust-model-macros-0.7.0/src/relation.rs:101`;
+  `laravel-rust-database-0.7.0/src/model/loaded.rs:437`; docs `model-relationships.md:895`.
+- Route model binding: `laravel-rust-0.7.0/src/model/route.rs:1`; `laravel-rust-http-0.7.0/src/routing/request.rs:188`;
   docs `models.md:774`.
-- `DB_CONNECTION`: `laravel-rust-core-0.5.0/src/config/database.rs:115`.
+- `DB_CONNECTION`: `laravel-rust-core-0.7.0/src/config/database.rs:115`.
+- Default table names: `laravel-rust-model-macros-0.7.0/src/model.rs:203`; docs `models.md:118`, `upgrade.md:46`.

@@ -1,7 +1,7 @@
-# Auth: users, login, guards, hashing, policies (laravel-rust 0.5.0)
+# Auth: users, login, guards, hashing, policies (laravel-rust 0.7.0)
 
 Read before writing a user model, a login or logout handler, a protected route, a password hash or check, or a
-policy. Every `rust` block below is compile-checked against 0.5.0; the wrong side of each pair is checked to fail.
+policy. Every `rust` block below is compile-checked against 0.7.0; the wrong side of each pair is checked to fail.
 
 ## Traps: wrong → right
 
@@ -276,11 +276,54 @@ pub async fn edit(Authenticated(user): Authenticated<User>, post: Post) -> larav
 A form can authorize itself: `#[validate(authorize(PostPolicy::update, route("post")))]` instead of
 `#[validate(anyone)]` (see [requests.md](requests.md)).
 
+### 8. Login is already throttled: no `rate_limit` calls around `attempt` (changed in 0.6.0)
+
+Wrong: counting attempts by hand, as before 0.6.0 or in PHP's starter kits. It compiles, but `attempt` keeps its own
+limit of 5 per minute per login and client network: a hand-made limit of 10 still answers `429` from the sixth try.
+
+Right: `attempt` alone, with `.throttle(..)` for another limit. A throttled login is a `429` for JSON clients (a wrong
+password stays a `422`). `validate` has the same default, which can't be changed.
+
+```rust
+use laravel::auth::{Auth, Authenticatable, RememberToken};
+use laravel::hash::{Password, PasswordHash};
+use laravel::model::model;
+use laravel::prelude::*;
+use laravel::rate_limit::Limit;
+
+#[model]
+#[derive(Authenticatable)]
+pub struct User {
+    pub id: i64,
+    pub email: String,
+    #[serde(skip)]
+    pub password: PasswordHash,
+    #[serde(skip)]
+    pub remember_token: Option<RememberToken>,
+}
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct Login {
+    #[transform(lowercase)]
+    #[validate(required, email)]
+    email: String,
+    #[validate(required)]
+    password: Password,
+}
+
+pub async fn login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Result<Redirect> {
+    auth.attempt(&form.email, &form.password).throttle(Limit::per_minute(3)).await?;
+    Ok(Redirect::to("/dashboard"))
+}
+```
+
 ## Checklist
 
 - [ ] One session guard, registered in `with_auth` with `model::Users<User>`; a second `auth.session::<..>()` panics
-      at startup. API keys or tokens: a `RequestGuard` with `.middleware(Authenticate::via::<G>())` (then
-      `login`/`attempt`/`logout` on those routes return `500`).
+      at startup. API tokens: the built-in `auth.tokens()` with a `laravel::auth::tokens_table!();` migration. Your own
+      credentials: a `RequestGuard` with `.middleware(Authenticate::via::<G>())` (then `login`/`attempt`/`logout` on
+      those routes return `500`).
 - [ ] User model: `#[model] #[derive(Authenticatable)]`, `#[serde(skip)]` on `PasswordHash` and `RememberToken`;
       migration with `table.string("password")` and `table.remember_token()`.
 - [ ] Imports: `laravel::auth::{Auth, Authenticate, policy, ..}`; only `Authenticated` and `Authorizable` are in the
@@ -302,20 +345,23 @@ A form can authorize itself: `#[validate(authorize(PostPolicy::update, route("po
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- Prelude (`Authenticated`, `Authorizable` only): `laravel-rust-0.5.0/src/prelude.rs:34`; `laravel::auth`
-  re-exports `laravel-rust-0.5.0/src/auth/mod.rs:64`.
+- Prelude (`Authenticated`, `Authorizable` only): `laravel-rust-0.7.0/src/prelude.rs:34`; `laravel::auth`
+  re-exports `laravel-rust-0.7.0/src/auth/mod.rs:68`.
 - `Auth::attempt`, `login`, `logout`, lazy `PendingLogin`/`PendingAttempt`:
-  `laravel-rust-http-0.5.0/src/auth/guard.rs:650`, `:624`, `:672`, `:1030`, `:1067`; docs `authentication.md:160`.
-- `Authenticatable` derive and fields: `laravel-rust-http-macros-0.5.0/src/authenticatable.rs:85`; `PasswordHash`,
-  `RememberToken` without `Serialize`: `laravel-rust-http-0.5.0/src/auth/mod.rs:929`; docs `authentication.md:46`.
-- `with_auth`, one session guard: `laravel-rust-0.5.0/src/foundation/mod.rs:580`,
-  `laravel-rust-http-0.5.0/src/auth/mod.rs:563`; docs `authentication.md:100`.
-- `Authenticated`, `Authenticate`, `401` without a login page: `laravel-rust-http-0.5.0/src/auth/guard.rs:399`,
-  `laravel-rust-http-0.5.0/src/auth/middleware.rs:29`, `laravel-rust-http-0.5.0/src/auth/pages.rs:37`; docs
-  `authentication.md:127`, `:310`, `:388`.
-- `hash::make`, `check`, `needs_rehash`, `Password`: `laravel-rust-core-0.5.0/src/hash/mod.rs:58`, `:90`, `:122`,
+  `laravel-rust-http-0.7.0/src/auth/guard.rs:756`, `:726`, `:778`, `:1243`, `:1321`; docs `authentication.md:165`.
+- `Authenticatable` derive and fields: `laravel-rust-http-macros-0.7.0/src/authenticatable.rs:89`; `PasswordHash`,
+  `RememberToken` without `Serialize`: `laravel-rust-http-0.7.0/src/auth/mod.rs:1093`; docs `authentication.md:49`.
+- `with_auth`, one session guard: `laravel-rust-0.7.0/src/foundation/mod.rs:580`,
+  `laravel-rust-http-0.7.0/src/auth/mod.rs:646`; docs `authentication.md:103`.
+- `Authenticated`, `Authenticate`, `401` without a login page: `laravel-rust-http-0.7.0/src/auth/guard.rs:450`,
+  `laravel-rust-http-0.7.0/src/auth/middleware.rs:91`, `laravel-rust-http-0.7.0/src/auth/pages.rs:41`; docs
+  `authentication.md:130`, `:319`, `:397`.
+- `hash::make`, `check`, `needs_rehash`, `Password`: `laravel-rust-core-0.7.0/src/hash/mod.rs:58`, `:90`, `:122`,
   `:266`; docs `hashing.md:55`.
-- `#[policy]`, `Authorizable`: `laravel-rust-http-macros-0.5.0/src/policy.rs:10`, `:140`,
-  `laravel-rust-http-0.5.0/src/auth/policy.rs:309`; docs `authorization.md:34`, `:180`, `:282`, `:359`.
-- Request guards: `laravel-rust-http-0.5.0/src/auth/mod.rs:523`, `laravel-rust-http-0.5.0/src/auth/middleware.rs:127`;
-  docs `authentication.md:522`, `:561`.
+- `#[policy]`, `Authorizable`: `laravel-rust-http-macros-0.7.0/src/policy.rs:10`, `:140`,
+  `laravel-rust-http-0.7.0/src/auth/policy.rs:309`; docs `authorization.md:34`, `:180`, `:282`, `:359`.
+- Request guards: `laravel-rust-http-0.7.0/src/auth/mod.rs:603`, `laravel-rust-http-0.7.0/src/auth/middleware.rs:223`;
+  docs `authentication.md:602`, `:641`.
+- Default login throttle: `laravel-rust-http-0.7.0/src/auth/guard.rs:42`, `:696`, `:762`; docs
+  `authentication.md:183`, `upgrade.md:135`.
+- Personal access tokens: docs `api-authentication.md:33`, `:59`.

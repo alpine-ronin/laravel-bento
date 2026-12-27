@@ -1,6 +1,6 @@
-# Migrations and schema (laravel-rust 0.5.0)
+# Migrations and schema (laravel-rust 0.7.0)
 
-Read before creating or changing a table. Every `rust` block below is compile-checked against 0.5.0; the wrong side
+Read before creating or changing a table. Every `rust` block below is compile-checked against 0.7.0; the wrong side
 of each pair is checked to fail.
 
 ## Traps: wrong → right
@@ -115,7 +115,8 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 ```
 
 Right: `table.foreign_id("editor_id").nullable().constrained();`. `.constrained()` guesses the table by pluralising
-the column (`editor_id` → `editors`); for anything else use `.references("users")`.
+the column (`editor_id` → `editors`); for anything else use `.references("users")`. Irregular names follow the model
+rule: `feedback_id` → `feedback` (see [orm.md](orm.md), trap 11).
 
 ### 5. `timestamps()` takes no column modifiers; enum columns are `enumeration`
 
@@ -163,6 +164,8 @@ nothing else.
 
 ## Other run-time traps
 
+- `table.ip_address(..)` is `inet` on PostgreSQL since 0.6.0 (text elsewhere): a `String` field passes on SQLite and
+  fails to decode on PostgreSQL. Make the field `std::net::IpAddr`, or the column `table.string("ip").length(45)`.
 - `.change()` redefines the whole column: repeat `.nullable()`, `.default(..)`, ... or they are dropped.
 - `&Connection` migrations are recorded only after `Ok`; a failure half-way leaves earlier statements applied.
   MySQL/MariaDB DDL commits implicitly even inside a transaction migration.
@@ -216,20 +219,23 @@ Right: `laravel::db::Transaction` (trap 1). Likewise `Connection`, `Query`, `Row
   registered once.
 - [ ] `build.rs` has `cargo::rerun-if-changed=database/migrations`.
 - [ ] Framework tables (`jobs`, `cache`, `sessions`, ...) through their `tables!`/`table!` macro.
-- [ ] Model fields match the columns: `nullable()` ↔ `Option<_>`, a database default ↔ `#[default]`.
+- [ ] Model fields match the columns: `nullable()` ↔ `Option<_>`, a database default ↔ `#[default]`, `ip_address` ↔
+  `std::net::IpAddr`.
 
 ## Sources
 
 Relative to `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 
-- `migrate` signature, no `up`/`down`: `laravel-rust-database-macros-0.5.0/src/migrations.rs:182`, `:190`, `:216`.
-- Registration: `laravel-rust-0.5.0/src/foundation/mod.rs:797`; docs `migrations.md:253`.
-- Module-level form and its error: `laravel-rust-database-macros-0.5.0/src/migrations.rs:25`; docs `upgrade.md`
+- `migrate` signature, no `up`/`down`: `laravel-rust-database-macros-0.7.0/src/migrations.rs:167`, `:175`, `:201`.
+- Registration: `laravel-rust-0.7.0/src/foundation/mod.rs:797`; docs `migrations.md:254`.
+- Module-level form and its error: `laravel-rust-database-macros-0.7.0/src/migrations.rs:25`; docs `upgrade.md`
   (v0.2.0).
-- Names without `Any`: `laravel-rust-database-0.5.0/src/db/transaction.rs:147`; docs `upgrade.md` (v0.3.0).
-- `build.rs`: `laravel-rust-0.5.0/src/db/mod.rs:108`; docs `migrations.md:265`.
-- Lazy `Change`: `laravel-rust-database-0.5.0/src/db/schema.rs:314`.
-- Foreign keys: `laravel-rust-database-0.5.0/src/db/schema/blueprint.rs:1072`, `:1087`.
-- `timestamps`, `enumeration`: `laravel-rust-database-0.5.0/src/db/schema/blueprint.rs:332`, `:227`.
-- Table macros: `laravel-rust-database-macros-0.5.0/src/lib.rs:63`; `laravel-rust-0.5.0/src/queue.rs:117`.
+- Names without `Any`: `laravel-rust-database-0.7.0/src/db/transaction.rs:147`; docs `upgrade.md` (v0.3.0).
+- `build.rs`: `laravel-rust-0.7.0/src/db/mod.rs:108`; docs `migrations.md:266`.
+- Lazy `Change`: `laravel-rust-database-0.7.0/src/db/schema.rs:314`.
+- Foreign keys: `laravel-rust-database-0.7.0/src/db/schema/blueprint.rs:1090`, `:1105`.
+- `timestamps`, `enumeration`: `laravel-rust-database-0.7.0/src/db/schema/blueprint.rs:332`, `:227`.
+- Table macros: `laravel-rust-database-macros-0.7.0/src/lib.rs:63`; `laravel-rust-0.7.0/src/queue.rs:122`.
+- `ip_address`: `laravel-rust-database-0.7.0/src/db/schema/blueprint.rs:414`,
+  `laravel-rust-database-0.7.0/src/db/schema/compile.rs:826`; docs `upgrade.md:136`.
 - Canonical migration: docs `schema.md:34`.
