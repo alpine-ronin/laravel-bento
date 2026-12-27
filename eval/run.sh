@@ -72,7 +72,7 @@ export CARGO_TARGET_DIR=$eval_dir/.target/$arm CARGO_BUILD_BUILD_DIR=$eval_dir/.
 export EVAL_CALLS_DIR=$run/calls EVAL_PROJECT_DIR=$project EVAL_REAL_CARGO=$HOME/.cargo/bin/cargo
 export PATH=$eval_dir/bin:$HOME/.cargo/bin:$PATH
 
-command=(claude -p --model sonnet --max-turns 60 --output-format stream-json --verbose
+command=(claude -p --model claude-sonnet-5-6 --max-turns 60 --output-format stream-json --verbose
     --setting-sources project --strict-mcp-config --mcp-config "$run/mcp.json"
     --disallowedTools WebFetch,WebSearch
     --permission-mode acceptEdits --add-dir "$HOME/.cargo/registry"

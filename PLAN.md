@@ -903,7 +903,7 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   call); the same call without the allow-list confirms or refutes the denial; `gen_rules.py --check` and `check.py`
   green; the frozen commit is written here.
 - Decision for the user: the `SKILL.md` sentence changes the published kit (next release, not `v0.3.0`).
-- Handoff: (2026-12-27): done, committed on `main`, not pushed.
+- Handoff: (2026-12-27): done, pushed.
   - **Frozen kit: `c06e236`** (laravel-rust 0.7.0). No change to `skills/`, `rules/` or `mcp/` until 16.5 is over.
   - `run.sh`: arm D = C + server + `mcp__bento__*` allowed; C no longer has the server. Dry runs of C and D on 1-crud
     pass; their projects differ only by the SQLite files.
@@ -914,9 +914,9 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
     to a `mcp.json` whose home path was already scrubbed to `~` (never reuse the one of a finished run).
   - Checks: `selftest.sh`, `check.py` (skills, rules, README), `gen_rules.py --check`, `scrub_paths.py --check`, mcp
     tests, fmt, clippy green.
-  - Pending user decisions: when to push and release the `SKILL.md` paragraph (changelog: "Unreleased"); before 16.4,
-    whether to pin the model: `--model sonnet` now gives `claude-sonnet-5-6`, past runs used `claude-sonnet-5-5`
-    (recommended: pin `claude-sonnet-5-6` in `run.sh`, so that the alias cannot move between runs).
+  - Model pinned to `claude-sonnet-5-6` in `run.sh` (user decision): the `sonnet` alias had moved from the
+    `claude-sonnet-5-5` of past runs. Pushed (user decision).
+  - Pending user decision: when to release the `SKILL.md` paragraph (changelog: "Unreleased").
   - Next action (16.2): find out whether the `#[laravel::test]` client skips CSRF, before writing 8-webhooks. In a new
     session.
 
