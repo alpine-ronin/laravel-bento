@@ -1017,3 +1017,61 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
     binary prints `bento-mcp 0.5.0 (laravel-rust 0.5.0)`.
   - Release (user decision): changelog section renamed `0.5.0`, committed, pushed, tagged `v0.5.0`.
   - Next action: none in bento; back to futago Plan 6 Step 2 (laravel-rust 0.5, Kekkai 0.2.0, `cargo update`).
+
+## Step 18: Retarget to laravel-rust 0.7.0 (asked by the user, 2026-12-27)
+- Goal: same as step 17, for `laravel-rust` 0.7.0 (0.6.0 and 0.7.0 both published 2026-12-26). Done before step 16.1
+  freezes the kit.
+- Done when: `check.py`, `check.py rules`, `check.py README.md` green against `=0.7.0`; mcp tests green; citations
+  re-verified in the 0.7.0 sources; `0.5.0` only left in history; tagged `v0.7.0` (user decision).
+- Context: sources in `~/.cargo/registry/src/*/laravel-rust*-0.7.0/`; upgrade guide `laravel-rust-0.7.0/docs/upgrade.md`.
+  - Already green on 0.7.0 with the kit unchanged (weekly run 52069301195, 2026-12-27, rustc 1.101.0): 63 + 16 blocks
+    compile, 47 fail as expected. No API break hits a code block. Not checked there: `README.md`, prose, `eval/`, mcp.
+  - Breaking 0.6.0: new English inflection rules (default table names, `.constrained()`, `resource!` parameters);
+    `isolation_lock_expires_at` -> `isolated_for`; `RelationCount` -> `RelationAggregate<u64>`; new fields on `S3Disk`,
+    `Mail`, `Anthropic`, `Cloud` and AI types; `Authenticatable` takes the names `token_can` and `two_factor`;
+    `distinct` needs a list. Breaking 0.7.0: `config::app::App` gains `asset_url`.
+  - Behaviour 0.6.0: `attempt`/`validate` throttled by default (5 per minute per login and client network, `429` for
+    JSON clients); `ip_address` is `inet` on PostgreSQL (a `String` field can't read it); MySQL `upsert` conflicts on
+    another unique index fail. 0.7.0: `.env` loaded into the process environment before the application is built;
+    `ASSET_URL` read at run time; `workflow:recover` waits 15 minutes.
+  - Kit hits found (grep of `skills`, `mcp/src`, `eval`):
+    - `auth.md:297` tells the agent to throttle login by hand with `rate_limit::{check, hit, clear}`: wrong since
+      0.6.0, the upgrade guide says to remove such code. The only advice found that must change.
+    - To check, may still hold: `bootstrap.md:182` (`APP_BASE_PATH` in `.env` ignored) against the new `.env` loading;
+      `migrations.md:117` and `:214` (table guessed by pluralising) against the new inflection.
+    - Models used in the kit and eval (`Author`, `Book`, `Post`, `Subscriber`, `Task`, `User`) have regular plurals.
+
+## Step 18.1: Pin 0.7.0 and fix the outdated advice
+- Goal: KIT_VERSION target ("Unreleased (targets 0.7.0)"), harness lock, `eval/base` (pin and lock), `TARGET_LARAVEL_RUST`
+  and the mcp tests on 0.7.0; `auth.md:297` rewritten (throttled by default, `.throttle(Limit::per_minute(..))` to
+  change the limit); the "to check" hits above settled in the sources; rules regenerated.
+- Expected mcp test changes: version literals (`common.rs`, `docs.rs`, `index.rs`, `stdio.rs`, `version.rs`), and
+  perhaps the `models.md` line (`docs.rs:33`), `model/mod.rs:109` (`index.rs:54`) and the module count (`index.rs:220`).
+- Done when: `check.py`, `check.py rules README.md`, `gen_rules.py --check`, `scrub_paths.py --check`, mcp tests, fmt,
+  clippy `-D warnings` green; `eval/validate.sh` ok for the 5 tasks; the base's 2 tests pass.
+- Handoff:
+
+## Step 18.2: Re-verify trap citations and behaviour changes
+- Goal: as 17.2, `0.5.0` citations re-checked in the 0.7.0 sources, then `-0.5.0/` -> `-0.7.0/`, titles and
+  "compile-checked against" lines; rules regenerated.
+- Size, measured 2026-12-27 on the 113 citations written with their full crate path (cited line and the next two): 75
+  unchanged, 35 moved, 3 by hand (`auth.md:304`, `auth.md:305`, `bootstrap.md:202`), no file gone. The short forms
+  (`:624`, `src/..`, `docs.md:N`, about 176) were not measured: the script must resolve them too.
+- Candidate new traps, written only on the user's decision:
+  1. Counting login attempts by hand on top of the default throttle.
+  2. `String` field on an `ip_address` column: fails on PostgreSQL only, on a database migrated from scratch.
+  3. Irregular model names: a different default table with no compile error (`Feedback`, `Medium`, `Energy`..).
+  4. A user field named `two_factor`, or a method named `token_can`, on an `Authenticatable`.
+  5. `isolation_lock_expires_at` ignored silently (expires after the default hour).
+- Recommended: 1, 2 and 3 (they compile and fail at run time); leave 4 and 5 out (rare).
+- Done when: `grep -rn '0\.5\.0' skills rules` only hits facts about 0.5.0; the checks of 18.1 still green.
+- Handoff:
+
+## Step 18.3: Docs, skeleton and release prep
+- Goal: as 17.3, for 0.7.0: `bento-mcp` 0.7.0, README, CONTRIBUTING, `docs/INSTALL.md`, installers, workflows, issue
+  templates, `main.rs`, `init.rs`; changelog section `0.7.0`.
+- Skeleton: `eval/base`'s `.agents` and `AGENTS.md` are exactly `v0.5.0`. `v0.5.0` -> `v0.7.0` (`6f13e0f`) changes 3
+  skills (`auth-and-authorization` mostly: 2FA, tokens, password confirmation), one line of `AGENTS.md` and the pin.
+- Eval results stay labelled 0.3.0: no rerun here (paid, step 16 covers the next runs).
+- Done when: the Step 18 "Done when" holds, except what needs a push. Decision for the user: commit, push, tag.
+- Handoff:
