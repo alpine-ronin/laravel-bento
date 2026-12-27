@@ -903,7 +903,22 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   call); the same call without the allow-list confirms or refutes the denial; `gen_rules.py --check` and `check.py`
   green; the frozen commit is written here.
 - Decision for the user: the `SKILL.md` sentence changes the published kit (next release, not `v0.3.0`).
-- Handoff:
+- Handoff: (2026-12-27): done, committed on `main`, not pushed.
+  - **Frozen kit: `c06e236`** (laravel-rust 0.7.0). No change to `skills/`, `rules/` or `mcp/` until 16.5 is over.
+  - `run.sh`: arm D = C + server + `mcp__bento__*` allowed; C no longer has the server. Dry runs of C and D on 1-crud
+    pass; their projects differ only by the SQLite files.
+  - `SKILL.md`: one paragraph on when to use the server's tools "if available", same text in C and D. Not in `rules/`
+    (the eval does not use them).
+  - Probe (`laravel_rust_version`, Sonnet): allowed, `0.7.0` and 0 denials; same call without the allow-list, denied. So
+    past C runs could not have used the server: said in README and RESULTS.md. 4 calls, $0.13: the first two were lost
+    to a `mcp.json` whose home path was already scrubbed to `~` (never reuse the one of a finished run).
+  - Checks: `selftest.sh`, `check.py` (skills, rules, README), `gen_rules.py --check`, `scrub_paths.py --check`, mcp
+    tests, fmt, clippy green.
+  - Pending user decisions: when to push and release the `SKILL.md` paragraph (changelog: "Unreleased"); before 16.4,
+    whether to pin the model: `--model sonnet` now gives `claude-sonnet-5-6`, past runs used `claude-sonnet-5-5`
+    (recommended: pin `claude-sonnet-5-6` in `run.sh`, so that the alias cannot move between runs).
+  - Next action (16.2): find out whether the `#[laravel::test]` client skips CSRF, before writing 8-webhooks. In a new
+    session.
 
 ## Step 16.2: Tasks 6-8 with acceptance tests and references
 - Goal: `TASK.md`, `eval/acceptance/<task>.rs`, `eval/reference/<task>/` for 6-articles, 7-orders, 8-webhooks.
