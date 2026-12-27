@@ -7,9 +7,15 @@ follows the framework version it was checked against.
 
 ## Changelog
 
-### Unreleased (targets 0.7.0)
+### 0.7.0
 - Retargeted to `laravel-rust` 0.7.0: login attempts are throttled by default (0.6.0), so the auth checklist no longer
   tells to count them by hand.
+- New traps for 0.6.0 behaviour: auth 8 (`rate_limit` calls on top of the default login throttle), ORM 11 (irregular
+  and uncountable names: check the default table) and, in the migrations run-time traps, a `String` field on an
+  `ip_address` column (fails on PostgreSQL only).
+- Corrected: API tokens use the built-in `auth.tokens()`; `RequestGuard` is for your own credentials.
+- Every trap citation re-checked in the 0.7.0 sources (286 citations, 91 moved).
+- `bento-mcp` 0.7.0; `eval/base` pinned to 0.7.0, with the official skills and `AGENTS.md` of the skeleton's `v0.7.0`.
 
 ### 0.5.0
 - Retargeted to `laravel-rust` 0.5.0: `one_of` takes an array (0.4.0), `queue::dispatch` returns `Option<JobId>`

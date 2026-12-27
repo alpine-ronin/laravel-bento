@@ -1101,4 +1101,15 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   skills (`auth-and-authorization` mostly: 2FA, tokens, password confirmation), one line of `AGENTS.md` and the pin.
 - Eval results stay labelled 0.3.0: no rerun here (paid, step 16 covers the next runs).
 - Done when: the Step 18 "Done when" holds, except what needs a push. Decision for the user: commit, push, tag.
-- Handoff:
+- Handoff (2026-12-27): done.
+  - `bento-mcp` 0.7.0 (Cargo.toml, lock); README, CONTRIBUTING, `docs/INSTALL.md`, installers, workflows, issue
+    templates and `main.rs` say 0.7.0; README trap count 74 -> 76. `0.5.0` left only in history and in unrelated lock
+    entries.
+  - Changelog section `0.7.0` written (three new traps, API token correction, citations).
+  - Skeleton: the 3 skills and `AGENTS.md` copied from `v0.7.0`; `.agents` identical to the tag. Front-end and the
+    other skeleton files not synced, as in 17.3.
+  - Checks: `selftest.sh`, `check.py` (skills, rules, README), `gen_rules.py --check`, `scrub_paths.py --check`, mcp
+    tests, fmt, clippy green; `eval/validate.sh` ok for the 5 tasks; the base's 2 tests pass; release binary prints
+    `bento-mcp 0.7.0 (laravel-rust 0.7.0)`.
+  - Release (user decision): committed, pushed, tagged `v0.7.0`.
+  - Next action: step 16.1 (freeze the kit).
