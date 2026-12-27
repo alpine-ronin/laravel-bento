@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Run one eval cell: a fresh copy of eval/base prepared for the arm, the agent on the task, then scoring.
-# Usage: eval/run.sh <task> <A|B|C> [--dry-run] [--force]
+# Usage: eval/run.sh <task> <A|B|C|D> [--dry-run] [--force]
 #   A: no kit (AGENTS.md, CLAUDE.md, .agents removed)
 #   B: official skills (.agents/skills copied to .claude/skills)
-#   C: B + skills/laravel-rust-traps in .claude/skills + the bento MCP server
+#   C: B + skills/laravel-rust-traps in .claude/skills
+#   D: C + the bento MCP server, its tools allowed
+#   (up to laravel-rust 0.3.0, C had the server too, without its tools in --allowedTools)
 #   --dry-run: everything but the agent; instead, through the cargo wrapper, one `cargo check` on the bare copy and,
 #              when eval/reference/<task> exists, the reference overlaid and `cargo test`.
 #   --force:   replace an existing run directory.
@@ -23,7 +25,7 @@ done
 eval_dir=$(cd "$(dirname "$0")" && pwd)
 repo=$(dirname "$eval_dir")
 [[ -f $eval_dir/tasks/$task/TASK.md ]] || { echo "unknown task $task" >&2; exit 2; }
-[[ $arm =~ ^[ABC]$ ]] || { echo "arm must be A, B or C" >&2; exit 2; }
+[[ $arm =~ ^[ABCD]$ ]] || { echo "arm must be A, B, C or D" >&2; exit 2; }
 
 version=$(sed -n '/^name = "laravel-rust"$/{n;s/^version = "\(.*\)"$/\1/p}' "$eval_dir/base/Cargo.lock")
 [[ -n $version ]] || { echo "no laravel-rust version in eval/base/Cargo.lock" >&2; exit 1; }
@@ -40,13 +42,15 @@ cp -r "$eval_dir/base" "$project"
 cp "$project/.env.example" "$project/.env"
 case $arm in
     A) rm -rf "$project/AGENTS.md" "$project/CLAUDE.md" "$project/.agents" ;;
-    B | C)
+    B | C | D)
         mkdir -p "$project/.claude/skills"
         cp -r "$project/.agents/skills/." "$project/.claude/skills/"
-        [[ $arm == C ]] && cp -r "$repo/skills/laravel-rust-traps" "$project/.claude/skills/"
+        [[ $arm == B ]] || cp -r "$repo/skills/laravel-rust-traps" "$project/.claude/skills/"
         ;;
 esac
-if [[ $arm == C ]]; then
+mcp_tools=()
+if [[ $arm == D ]]; then
+    mcp_tools=('mcp__bento__*')
     mcp_bin=$repo/mcp/target/release/bento-mcp
     [[ -x $mcp_bin ]] || { echo "build $mcp_bin first" >&2; exit 1; }
     printf '{"mcpServers":{"bento":{"command":"%s","args":["--project","%s"]}}}\n' "$mcp_bin" "$project" >"$run/mcp.json"
@@ -73,7 +77,7 @@ command=(claude -p --model sonnet --max-turns 60 --output-format stream-json --v
     --disallowedTools WebFetch,WebSearch
     --permission-mode acceptEdits --add-dir "$HOME/.cargo/registry"
     --allowedTools 'Bash(cargo *)' 'Bash(ls *)' 'Bash(find *)' 'Bash(grep *)' 'Bash(cat *)' 'Bash(head *)'
-    'Bash(tail *)' 'Bash(wc *)' 'Bash(node .agents/skills/*/scripts/docs-path.mjs)')
+    'Bash(tail *)' 'Bash(wc *)' 'Bash(node .agents/skills/*/scripts/docs-path.mjs)' "${mcp_tools[@]}")
 printf '%q ' "${command[@]}" >"$run/command.txt"
 echo '< prompt.txt' >>"$run/command.txt"
 

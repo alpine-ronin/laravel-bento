@@ -13,6 +13,10 @@ conventions; this skill lists what goes wrong and the code that is right. Every 
 When unsure of a name, check the source before inventing one: the crate ships its docs at
 `~/.cargo/registry/src/*/laravel-rust-0.7.0/docs/`, and the code is next to it.
 
+If the bento MCP server's tools are available (`mcp__bento__*`), use them: `lookup_symbol` before writing a name you
+are not sure of, `search_docs` for how a feature works, and `check_traps` on the code you wrote before handing it
+back. They answer from the version the project's `Cargo.lock` pins.
+
 ## Top 10
 
 | # | Wrong (PHP or other-framework reflex) | Right |

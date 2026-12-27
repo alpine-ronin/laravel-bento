@@ -7,6 +7,9 @@ follows the framework version it was checked against.
 
 ## Changelog
 
+### Unreleased
+- `SKILL.md` says when to use the bento MCP server's tools, when they are available.
+
 ### 0.7.0
 - Retargeted to `laravel-rust` 0.7.0: login attempts are throttled by default (0.6.0), so the auth checklist no longer
   tells to count them by hand.

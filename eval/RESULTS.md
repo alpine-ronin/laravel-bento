@@ -5,7 +5,8 @@ below) and on [0.1.4](#laravel-rust-014-2026-12-02) (2026-12-02).
 
 - **A**: skeleton without `AGENTS.md`, `CLAUDE.md` or `.agents/` (no kit).
 - **B**: skeleton as shipped: `AGENTS.md` + the official skills (copied to `.claude/skills` so Claude Code finds them).
-- **C**: B + the `laravel-rust-traps` skill + the bento MCP server.
+- **C**: B + the `laravel-rust-traps` skill + the bento MCP server, connected but unusable: `eval/run.sh` did not allow
+  its tools, so a call would have been denied (checked on 2026-12-27; no run tried one).
 
 Agent: `claude -p --model sonnet` (`claude-sonnet-5-5` both times), web tools off, Bash limited to `cargo` and
 read-only commands, crate registry readable in every arm. Full protocol: `PLAN.md`, step 9.1; harness: `eval/run.sh`,
@@ -57,7 +58,8 @@ tests = the agent's own tests (passed/failed). Acceptance = hidden HTTP tests co
 - **Invented APIs: two, both in B, both fixed at the next compile**: `UserFactory::new()` (2-auth) and
   `#[job(connection = "database")]` (4-job). The other "not found" errors are real items not imported (`Created`,
   `resource!`, `Action`, `create!`).
-- **The MCP server was again never called** (0 calls in the 5 C runs). C measures the skills, not the server.
+- **The MCP server was again never called** (0 calls in the 5 C runs), and a call would have been denied. C measures the
+  skills, not the server.
 
 Hand review of the 15 `final.diff`: apart from the prefix, no silent bug. Every foreign key cascades. The three jobs
 use `tries = 3`, which counts attempts. 4-job A stores the model in the job (the framework reloads it) and relies on
@@ -158,8 +160,9 @@ arms (7 tests each).
   right. Tasks aimed at the documented traps (where PHP habits do not compile or silently misbehave) would be needed
   to measure what the traps skill prevents.
 - **One run per cell**, noise not measured. User decision (step 9.4): no repeat, the 5-test difference is one mistake.
-- **MCP not exercised.** No task needed a symbol lookup the agent could not get from the skills or the registry
-  source, which every arm could read.
+- **MCP not exercised, and not a fair test of it.** The harness did not allow the server's tools and the skill did not
+  mention them. No task needed a symbol lookup the agent could not get from the skills or the registry source, which
+  every arm could read. Since 2026-12-27 `eval/run.sh` has a separate arm D (C + the server, tools allowed).
 - **Same handicap in every arm:** 1-9 permission denials per run, mostly smoke-test attempts outside the allowed
   Bash list (`cd .. &&`, `curl`, `git`, `sed`). Every agent fell back on `cargo test`.
 - Acceptance tests run with `QUEUE_CONNECTION=sync`; queue behaviour was checked by hand and by the agents' own tests.

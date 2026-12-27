@@ -137,7 +137,8 @@ skills and bento.
   their routes under `/api` instead of the requested path, and the agent's own tests did not notice.
 - **C needed the fewest turns and cost the least** on tasks 2-5, as in the previous eval on 0.1.4. One run per cell: a
   tendency, not a measured effect.
-- **The MCP server was never called** in either eval, so its value is not measured yet.
+- **The MCP server was never called** in either eval, and the harness did not allow its tools: a call would have been
+  denied. Its value is not measured yet.
 
 Full table, analysis per task and raw logs: [eval/RESULTS.md](eval/RESULTS.md).
 
@@ -147,7 +148,7 @@ Full table, analysis per task and raw logs: [eval/RESULTS.md](eval/RESULTS.md).
   spread across files or at the type level. The compiler and your tests stay the judge.
 - It targets one `laravel-rust` release at a time (below). On another one, `init` warns, and the server still answers
   from the version you lock, but the skill's examples may be out of date.
-- It does not make the agent call the server: the agent decides. In the eval above, it never did.
+- It does not make the agent call the server: the agent decides. In the eval above, it never tried.
 
 ## Versions
 
