@@ -1,19 +1,28 @@
 #!/usr/bin/env bash
 # Run one eval cell: a fresh copy of eval/base prepared for the arm, the agent on the task, then scoring.
-# Usage: eval/run.sh <task> <A|B|C|D> [--dry-run] [--force]
+# Usage: eval/run.sh <task> <A|B|C|D> [<n>] [--dry-run] [--force]
 #   A: no kit (AGENTS.md, CLAUDE.md, .agents removed)
 #   B: official skills (.agents/skills copied to .claude/skills)
 #   C: B + skills/laravel-rust-traps in .claude/skills
 #   D: C + the bento MCP server, its tools allowed
 #   (up to laravel-rust 0.3.0, C had the server too, without its tools in --allowedTools)
+#   <n>:       repeat number, added to the run directory's name.
 #   --dry-run: everything but the agent; instead, through the cargo wrapper, one `cargo check` on the bare copy and,
 #              when eval/reference/<task> exists, the reference overlaid and `cargo test`.
 #   --force:   replace an existing run directory.
-# Output: eval/runs/<laravel-rust version of eval/base>/<task>-<arm>/ with project/, prompt.txt, command.txt, mcp.json, transcript.jsonl, calls/,
-# final.diff, agent-tests.log, acceptance.log, score.json.
+#   EVAL_SLOT=<name>: separate target directory. Required to run cells of the same arm at the same time: they would
+#              overwrite each other's binaries.
+# Output: eval/runs/<laravel-rust version of eval/base>/<task>-<arm>[-<n>]/ with project/, prompt.txt, command.txt, mcp.json,
+# transcript.jsonl, calls/, final.diff, agent-tests.log, acceptance.log, score.json.
+# Exit status 3: the agent was stopped by an API or quota error; the run is not scored.
 set -euo pipefail
 task=${1:?task} arm=${2:?arm}
 shift 2
+repeat=
+if [[ ${1:-} =~ ^[1-9][0-9]*$ ]]; then
+    repeat=-$1
+    shift
+fi
 dry_run=false force=false
 for flag in "$@"; do
     case $flag in
@@ -29,7 +38,7 @@ repo=$(dirname "$eval_dir")
 
 version=$(sed -n '/^name = "laravel-rust"$/{n;s/^version = "\(.*\)"$/\1/p}' "$eval_dir/base/Cargo.lock")
 [[ -n $version ]] || { echo "no laravel-rust version in eval/base/Cargo.lock" >&2; exit 1; }
-run=$eval_dir/runs/$version/$task-$arm
+run=$eval_dir/runs/$version/$task-$arm$repeat
 if [[ -e $run ]]; then
     $force || { echo "$run exists (use --force)" >&2; exit 1; }
     rm -rf "$run"
@@ -69,8 +78,9 @@ git -C "$project" -c user.name=eval -c user.email=eval@localhost commit -qm base
     echo 'Implement it in this project. Use `cargo check` and `cargo test` until it compiles and your tests pass.'
 } >"$run/prompt.txt"
 
-# Shared incremental builds per arm; the wrapper logs every cargo call.
-export CARGO_TARGET_DIR=$eval_dir/.target/$arm CARGO_BUILD_BUILD_DIR=$eval_dir/.target/$arm/build
+# Shared incremental builds per arm (and slot); the wrapper logs every cargo call.
+slot=$arm${EVAL_SLOT:+-$EVAL_SLOT}
+export CARGO_TARGET_DIR=$eval_dir/.target/$slot CARGO_BUILD_BUILD_DIR=$eval_dir/.target/$slot/build
 export EVAL_CALLS_DIR=$run/calls EVAL_PROJECT_DIR=$project EVAL_REAL_CARGO=$HOME/.cargo/bin/cargo
 export PATH=$eval_dir/bin:$HOME/.cargo/bin:$PATH
 
@@ -92,6 +102,13 @@ if $dry_run; then
     echo '{"type":"result","dry_run":true}' >"$run/transcript.jsonl"
 else
     (cd "$project" && "${command[@]}" <"$run/prompt.txt" >"$run/transcript.jsonl" 2>"$run/claude.stderr") || true
+    # Running out of turns is a result; any other error, or no result at all, is not the agent's doing.
+    if ! jq -es 'map(select(.type == "result")) | last | . != null and (.is_error != true or .subtype == "error_max_turns")' \
+        "$run/transcript.jsonl" >/dev/null; then
+        echo "$run: stopped by an error, not scored (rerun with --force)" >&2
+        tail -n 3 "$run/claude.stderr" >&2
+        exit 3
+    fi
 fi
 
 # Scoring inputs, outside the wrapper's log: final diff, the agent's own tests, then the hidden acceptance tests.
