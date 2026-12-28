@@ -1,0 +1,29 @@
+fails: old_posts_are_archived
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -1,7 +1,6 @@
+ use laravel::foundation::ApplicationBuilder;
+ use laravel::{Application, inertia, model};
+ 
+-use crate::console::ArchivePosts;
+ use crate::http::middleware::{HandleInertiaRequests, example_middleware};
+ use crate::models::User;
+ use crate::routes;
+@@ -22,9 +21,6 @@
+                 .channels(routes::channels::routes)
+                 .health("/up");
+         })
+-        .with_commands(|commands, _| {
+-            commands.add::<ArchivePosts>();
+-        })
+         .with_middleware(|middleware, _| {
+             middleware.web(|web| {
+                 web.append(inertia::middleware(HandleInertiaRequests))
+--- a/src/console/mod.rs
++++ b/src/console/mod.rs
+@@ -7,5 +7,4 @@
+ #[schedule::tasks]
+ fn schedule(schedule: &mut Schedule) {
+     schedule.command("inspire").hourly();
+-    schedule.command("posts:archive").daily_at("02:30");
+ }

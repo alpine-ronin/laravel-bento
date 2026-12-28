@@ -1,0 +1,12 @@
+fails: a_failed_export_fails_the_command
+--- a/src/console/archive_posts.rs
++++ b/src/console/archive_posts.rs
+@@ -29,7 +29,7 @@
+ 
+         let mut export = vec!["scripts/export-posts.sh".to_string()];
+         export.extend(ids.iter().map(ToString::to_string));
+-        process::run(export).await?.ensure_successful()?;
++        process::run(export).await?;
+ 
+         update!(Post::query().filter(Post::id.is_in(&ids)) { archived_at: laravel::now() }).await?;
+         console.success(format!("{} posts archived.", ids.len()));

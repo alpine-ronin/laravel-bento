@@ -1,0 +1,11 @@
+fails: subscribing_queues_one_welcome
+--- a/src/http/handlers/subscribers.rs
++++ b/src/http/handlers/subscribers.rs
+@@ -14,6 +14,6 @@
+ 
+ pub async fn store(Valid(form): Valid<Subscribe>) -> laravel::Result<(StatusCode, Json<Subscriber>)> {
+     let subscriber = create!(Subscriber { email: form.email }).await?;
+-    SendWelcome { subscriber_id: subscriber.id }.dispatch().await?;
++    let _ = SendWelcome { subscriber_id: subscriber.id }.dispatch();
+     Ok((StatusCode::CREATED, Json(subscriber)))
+ }

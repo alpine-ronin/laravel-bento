@@ -1,0 +1,12 @@
+fails: a_link_stops_after_thirty_minutes
+--- a/src/http/handlers/rates.rs
++++ b/src/http/handlers/rates.rs
+@@ -36,7 +36,7 @@
+ }
+ 
+ pub async fn share(Params(currency): Params<String>) -> laravel::Result<(StatusCode, Json<Value>)> {
+-    let url = url::temporary_signed_route(shared, 30.minutes(), currency)?;
++    let url = url::signed_route(shared, currency)?;
+     Ok((StatusCode::CREATED, Json(json!({ "url": url }))))
+ }
+ 

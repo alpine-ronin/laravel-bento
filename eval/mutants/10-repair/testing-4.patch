@@ -1,0 +1,15 @@
+fails: the_projects_tests_catch_the_missing_table
+--- a/tests/subscribe.rs
++++ b/tests/subscribe.rs
+@@ -17,9 +17,9 @@
+ async fn the_welcome_is_recorded(app: Application) -> laravel::Result<()> {
+     let subscriber = create!(Subscriber { email: "ada@example.com" }).await?;
+ 
+-    app.job(SendWelcome { subscriber_id: subscriber.id }).await.assert_succeeded();
++    let _ = app.job(SendWelcome { subscriber_id: subscriber.id }).await;
+ 
+-    app.assert_database_has("welcomes", json!({ "subscriber_id": subscriber.id })).await;
++    let _ = app.assert_database_has("welcomes", json!({ "subscriber_id": subscriber.id }));
+     Ok(())
+ }
+ 

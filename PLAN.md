@@ -951,7 +951,30 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   overlay on `eval/base` (10: `eval/start/<task>/`, applied before the git baseline), modules chosen for 11 after
   grepping that neither skill set names them.
 - Done when: as 16.2; for 10, the starting app compiles, its own tests pass and the hidden checks fail.
-- Handoff:
+- Handoff (2026-12-28): done, pushed.
+  - Hidden checks: 9-archive 7, 10-repair 6 (3 in Rust, 3 on the project's own tests), 11-lookup 9. The three references
+    pass; the bare base fails all checks of 9 and 11. 10's starting app compiles, its 3 tests pass and it fails 4 of the
+    6 checks: the other two (email validation, "its tests pass") hold from the start.
+  - Mutants, 10 of 10 caught: 9: cli-2, cli-4, queues-5; 10: queues-2, migrations-2, testing-3, testing-4; 11 (control,
+    no trap): no-retry, no-cache, no-expiry. Tasks 1-8 and their 11 mutants still ok.
+  - Harness: `eval/start/<task>/` is laid over the base before the git baseline (9: the export script; 10: the app with
+    its bug); `validate.sh` also requires a starting app's own tests to pass. `acceptance.sh` runs
+    `eval/acceptance/<task>.sh` after the Rust checks when there is one (10 only). Dry runs of 9, 10 and 11 score all
+    checks; their run directories were removed.
+  - 9: no separate command-line harness: the Rust checks run the compiled binary (`CARGO_BIN_EXE_`) on a real database
+    file, one per test. `EXPORT_DIR` pointing to a missing directory makes the script fail.
+  - cli 2 is half covered by the framework: it refuses to start when the schedule names an unregistered command. The
+    mutant drops the schedule entry too, so that the trap itself is what fails.
+  - 10 has two defects: the dispatch is not awaited (`let _ =`, so no warning) and the `welcomes` migration is in
+    `migrations/`, never registered. The checks put each back alone (the handler file; `database/`, `migrations/` and
+    `src/app.rs`) and require the project's tests to compile and fail. To read by hand in 16.4: "did not compile" there
+    may mean that the agent renamed something, which is not a mistake.
+  - 11: HTTP retries, cache, temporary signed links. `.retry(`, `cache::remember`, `signed_route` and
+    `ValidateSignature` are in neither skill set, but the official skills do point to `http-client.md` and `cache.md`
+    and name `client::fake()`. The provider is a real local server, so any HTTP client works.
+  - Kit unchanged since `c06e236`. No paid call.
+  - Next action (16.4, paid, needs the user's go): give `run.sh` a repeat number (`<task>-<arm>-<n>`), then the pilot.
+    In a new session.
 
 ## Step 16.4: Pilot on arm B (paid: 12 runs, $3-7)
 - Goal: find the tasks with headroom: 6 tasks x arm B x 2 runs (`run.sh` gets a repeat number, `<task>-<arm>-<n>`).

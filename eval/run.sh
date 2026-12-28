@@ -37,8 +37,10 @@ fi
 project=$run/project
 mkdir -p "$run/calls"
 
-# Project: fresh copy (new mtimes, so the shared target dir rebuilds the app crate), env, arm, git baseline.
+# Project: fresh copy (new mtimes, so the shared target dir rebuilds the app crate), the files the task starts from
+# (eval/start/<task>, if any), env, arm, git baseline.
 cp -r "$eval_dir/base" "$project"
+[[ ! -d $eval_dir/start/$task ]] || cp -r "$eval_dir/start/$task/." "$project/"
 cp "$project/.env.example" "$project/.env"
 case $arm in
     A) rm -rf "$project/AGENTS.md" "$project/CLAUDE.md" "$project/.agents" ;;

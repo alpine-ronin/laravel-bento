@@ -1,0 +1,12 @@
+fails: a_failing_provider_is_asked_again
+--- a/src/http/handlers/rates.rs
++++ b/src/http/handlers/rates.rs
+@@ -22,7 +22,7 @@
+     let rate = cache::remember(&format!("rates:{currency}"), 10.minutes(), async || {
+         let response = client::get("{+base}/{currency}")
+             .url_parameters([("base", rates.url.as_str()), ("currency", currency.as_str())])
+-            .retry(3, 200.milliseconds())
++            .retry(1, 200.milliseconds())
+             .retry_when(|error, _| !matches!(error, Error::Status(response) if response.status() == 404))
+             .await;
+         match response {

@@ -1,0 +1,9 @@
+fails: the_archive_runs_every_day
+--- a/src/console/mod.rs
++++ b/src/console/mod.rs
+@@ -7,5 +7,4 @@
+ #[schedule::tasks]
+ fn schedule(schedule: &mut Schedule) {
+     schedule.command("inspire").hourly();
+-    schedule.command("posts:archive").daily_at("02:30");
+ }

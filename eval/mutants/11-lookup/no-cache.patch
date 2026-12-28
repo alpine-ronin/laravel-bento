@@ -1,0 +1,12 @@
+fails: a_rate_is_kept_for_ten_minutes
+--- a/src/http/handlers/rates.rs
++++ b/src/http/handlers/rates.rs
+@@ -19,7 +19,7 @@
+ }
+ 
+ pub async fn show(Params(currency): Params<String>, rates: Section<Rates>) -> laravel::Result<Json<Rate>> {
+-    let rate = cache::remember(&format!("rates:{currency}"), 10.minutes(), async || {
++    let rate = cache::remember(&format!("rates:{currency}"), 0.minutes(), async || {
+         let response = client::get("{+base}/{currency}")
+             .url_parameters([("base", rates.url.as_str()), ("currency", currency.as_str())])
+             .retry(3, 200.milliseconds())
