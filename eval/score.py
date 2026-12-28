@@ -43,7 +43,9 @@ def parse_call(path):
         # The base compiles: errors mean a changed tree, even when the status was read from another directory.
         "dirty": bool(status) or bool(ERROR.search(output)),
         "errors": len(ERROR.findall(output)),
-        "compiled": sub in COMPILING and "Finished " in output and not ERROR.search(output),
+        # `--quiet` prints no "Finished"; a failing test run has it but exits non-zero.
+        "compiled": sub in COMPILING and (fields.get("exit") == "0" or "Finished " in output)
+        and not ERROR.search(output),
         "output": output,
     }
 
