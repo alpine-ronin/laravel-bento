@@ -1,0 +1,70 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-1/project
+time: 2026-12-28T09:26:26+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_articles_table.rs
+?? src/http/handlers/articles.rs
+?? src/http/handlers/published_articles.rs
+?? src/http/middleware/force_json.rs
+?? src/models/article.rs
+?? tests/articles.rs
+--- diff
+ src/http/handlers/mod.rs   |  2 ++
+ src/http/middleware/mod.rs |  2 ++
+ src/models/mod.rs          |  2 ++
+ src/routes/web.rs          | 12 +++++++++++-
+ 4 files changed, 17 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-1/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.25s
+     Running unittests src/lib.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1389eb8e1b0965e4/out/app-1389eb8e1b0965e4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/33c161410b9b274b/out/laravel_rust_skeleton-33c161410b9b274b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1466bb0ee72beba7/out/api-1466bb0ee72beba7)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/articles.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/c7e24a09a8d6798c/out/articles-c7e24a09a8d6798c)
+
+running 8 tests
+test a_draft_is_readable_by_its_author_only ... ok
+test invalid_input_is_rejected_as_json ... ok
+test the_list_holds_only_published_articles ... ok
+test anyone_reads_a_published_article ... ok
+test a_user_creates_a_draft_they_own ... ok
+test another_user_cannot_change_publish_or_delete ... ok
+test guests_cannot_write ... ok
+test the_author_updates_publishes_and_deletes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/welcome.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/57b91a5065a271c0/out/welcome-57b91a5065a271c0)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

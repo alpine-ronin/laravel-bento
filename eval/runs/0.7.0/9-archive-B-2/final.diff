@@ -1,0 +1,233 @@
+diff --git a/database/migrations/2026_12_28_000000_create_posts_table.rs b/database/migrations/2026_12_28_000000_create_posts_table.rs
+new file mode 100644
+index 0000000..23c01f1
+--- /dev/null
++++ b/database/migrations/2026_12_28_000000_create_posts_table.rs
+@@ -0,0 +1,13 @@
++use laravel::db::Transaction;
++
++pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("posts", |table| {
++            table.id();
++            table.string("title");
++            table.timestamp("published_at").nullable();
++            table.timestamp("archived_at").nullable();
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/src/console/archive_posts.rs b/src/console/archive_posts.rs
+new file mode 100644
+index 0000000..66177b3
+--- /dev/null
++++ b/src/console/archive_posts.rs
+@@ -0,0 +1,56 @@
++use laravel::console::{Console, command};
++use laravel::db;
++use laravel::model::update;
++use laravel::prelude::*;
++use laravel::process::Process;
++
++use crate::models::Post;
++
++/// Export and archive old published posts.
++#[command("posts:archive")]
++async fn archive_posts(
++    /// Archive posts published more than this many days ago.
++    #[arg(long, default_value_t = 365)]
++    days: u32,
++    console: &mut Console,
++) -> laravel::Result<()> {
++    let ids = Post::query()
++        .filter(Post::published_at.lt(laravel::now().minus(i64::from(days).days())))
++        .filter(Post::archived_at.is_null())
++        .order_by(Post::id)
++        .pluck(Post::id)
++        .await?;
++
++    if ids.is_empty() {
++        console.info("No posts to archive.");
++
++        return Ok(());
++    }
++
++    let mut export = vec!["scripts/export-posts.sh".to_owned()];
++    export.extend(ids.iter().map(ToString::to_string));
++    Process::new(export).run().await?.ensure_successful()?;
++
++    mark_archived(&ids).await?;
++
++    console.success(format!("Archived {} posts.", ids.len()));
++
++    Ok(())
++}
++
++async fn mark_archived(ids: &[u64]) -> laravel::Result<()> {
++    let archived_at = laravel::now();
++
++    db::transaction(async |_| {
++        // SQLite caps the number of bound parameters in one statement...
++        for chunk in ids.chunks(10_000) {
++            update!(Post::query().filter(Post::id.is_in(chunk)) {
++                archived_at: archived_at.clone(),
++            })
++            .await?;
++        }
++
++        Ok(())
++    })
++    .await
++}
+diff --git a/src/console/mod.rs b/src/console/mod.rs
+index 302acab..f50c403 100644
+--- a/src/console/mod.rs
++++ b/src/console/mod.rs
+@@ -1,3 +1,4 @@
++mod archive_posts;
+ mod inspire;
+ 
+ use laravel::schedule::{self, Schedule};
+@@ -5,4 +6,5 @@ use laravel::schedule::{self, Schedule};
+ #[schedule::tasks]
+ fn schedule(schedule: &mut Schedule) {
+     schedule.command("inspire").hourly();
++    schedule.command("posts:archive").daily_at("02:30");
+ }
+diff --git a/src/models/mod.rs b/src/models/mod.rs
+index 4cea044..8e2b63e 100644
+--- a/src/models/mod.rs
++++ b/src/models/mod.rs
+@@ -1,3 +1,5 @@
++mod post;
+ mod user;
+ 
++pub use post::Post;
+ pub use user::{User, UserFactory};
+diff --git a/src/models/post.rs b/src/models/post.rs
+new file mode 100644
+index 0000000..eb7c002
+--- /dev/null
++++ b/src/models/post.rs
+@@ -0,0 +1,12 @@
++use laravel::model::model;
++use laravel::time::Timestamp;
++
++#[model]
++pub struct Post {
++    pub id: u64,
++    pub title: String,
++    pub published_at: Option<Timestamp>,
++    pub archived_at: Option<Timestamp>,
++    pub created_at: Timestamp,
++    pub updated_at: Timestamp,
++}
+diff --git a/tests/archive_posts.rs b/tests/archive_posts.rs
+new file mode 100644
+index 0000000..8b60dc4
+--- /dev/null
++++ b/tests/archive_posts.rs
+@@ -0,0 +1,103 @@
++use app::models::Post;
++use laravel::db::{self, values};
++use laravel::model::create;
++use laravel::prelude::*;
++use laravel::process;
++use laravel::testing::prelude::*;
++
++async fn published_days_ago(days: i64) -> laravel::Result<Post> {
++    create!(Post {
++        title: "A post",
++        published_at: laravel::now().minus(days.days()),
++    })
++    .await
++}
++
++async fn is_archived(post: &Post) -> laravel::Result<bool> {
++    Ok(Post::find_or_fail(post.id).await?.archived_at.is_some())
++}
++
++#[laravel::test]
++async fn it_exports_then_archives_posts_older_than_a_year(app: Application) -> laravel::Result<()> {
++    let processes = process::fake();
++    let first = published_days_ago(366).await?;
++    let second = published_days_ago(500).await?;
++    let recent = published_days_ago(364).await?;
++    let draft = create!(Post { title: "Draft" }).await?;
++    let archived = create!(Post {
++        title: "Archived",
++        published_at: laravel::now().minus(900.days()),
++        archived_at: laravel::now().minus(10.days()),
++    })
++    .await?;
++    let archived = Post::find_or_fail(archived.id).await?;
++
++    app.command("posts:archive").await.assert_successful();
++
++    processes.assert_ran_in_order([format!("scripts/export-posts.sh {} {}", first.id, second.id)]);
++    assert!(is_archived(&first).await?);
++    assert!(is_archived(&second).await?);
++    assert!(!is_archived(&recent).await?);
++    assert!(!is_archived(&draft).await?);
++    let untouched = Post::find_or_fail(archived.id).await?;
++    assert_eq!(untouched.archived_at, archived.archived_at);
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn the_days_option_changes_the_limit(app: Application) -> laravel::Result<()> {
++    let _processes = process::fake();
++    let old = published_days_ago(31).await?;
++    let recent = published_days_ago(29).await?;
++
++    app.command("posts:archive --days=30").await.assert_successful();
++
++    assert!(is_archived(&old).await?);
++    assert!(!is_archived(&recent).await?);
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn a_failed_export_marks_nothing(app: Application) -> laravel::Result<()> {
++    let _processes = process::fake().with("scripts/export-posts.sh *", process::result().exit_code(1));
++    let post = published_days_ago(400).await?;
++
++    app.command("posts:archive").await.assert_failed();
++
++    assert!(!is_archived(&post).await?);
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn the_export_is_skipped_when_there_is_nothing_to_archive(app: Application) -> laravel::Result<()> {
++    let processes = process::fake();
++    published_days_ago(1).await?;
++
++    app.command("posts:archive").await.assert_successful();
++
++    processes.assert_nothing_ran();
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn a_backlog_beyond_sqlites_parameter_limit_is_archived(app: Application) -> laravel::Result<()> {
++    let _processes = process::fake();
++    let old = laravel::now().minus(400.days()).timestamp();
++    for _ in 0..34 {
++        let rows: Vec<_> = (0..1_000)
++            .map(|_| values! { title: "Old", published_at: old, created_at: old, updated_at: old })
++            .collect();
++        db::table("posts").insert(rows).await?;
++    }
++
++    app.command("posts:archive").await.assert_successful();
++
++    let left = Post::query().filter(Post::archived_at.is_null()).count().await?;
++    assert_eq!(left, 0);
++
++    Ok(())
++}

@@ -1,0 +1,74 @@
+args: clippy --all-targets
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-1/project
+time: 2026-12-28T09:30:55+01:00
+exit: 0
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_hook_calls_table.rs
+?? src/http/handlers/hook_calls.rs
+?? src/http/middleware/spoof_methods_outside_hooks.rs
+?? src/models/hook_call.rs
+?? src/routes/hooks.rs
+?? tests/hooks.rs
+--- diff
+ src/app.rs                 | 6 +++++-
+ src/http/handlers/mod.rs   | 1 +
+ src/http/middleware/mod.rs | 2 ++
+ src/models/mod.rs          | 2 ++
+ src/routes/mod.rs          | 1 +
+ src/routes/web.rs          | 8 +++++++-
+ 6 files changed, 18 insertions(+), 2 deletions(-)
+--- output
+    Blocking waiting for file lock on package cache
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-1/project)
+warning: enclosing `Ok` and `?` operator are unneeded
+ --> tests/hooks.rs:6:5
+  |
+6 |     Ok(HookCall::query().oldest(HookCall::id).get().await?)
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_question_mark
+  = note: `#[warn(clippy::needless_question_mark)]` on by default
+help: remove the enclosing `Ok` and `?` operator
+  |
+6 -     Ok(HookCall::query().oldest(HookCall::id).get().await?)
+6 +     HookCall::query().oldest(HookCall::id).get().await
+  |
+
+warning: enclosing `Ok` and `?` operator are unneeded
+  --> tests/hooks.rs:10:5
+   |
+10 | /     Ok(create!(HookCall {
+11 | |         method: method,
+12 | |         path: path,
+13 | |         body: body.as_bytes().to_vec(),
+14 | |     })
+15 | |     .await?)
+   | |____________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_question_mark
+help: remove the enclosing `Ok` and `?` operator
+   |
+10 ~     create!(HookCall {
+11 |         method: method,
+...
+14 |     })
+15 ~     .await
+   |
+
+warning: the borrowed expression implements the required traits
+   --> tests/hooks.rs:116:16
+    |
+116 |     app.delete(&format!("/admin/hooks/{}", call.id))
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/admin/hooks/{}", call.id)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+    = note: `#[warn(clippy::needless_borrows_for_generic_args)]` on by default
+
+warning: `laravel-rust-skeleton` (test "hooks") generated 3 warnings (run `cargo clippy --fix --test "hooks" -p laravel-rust-skeleton -- ` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.51s

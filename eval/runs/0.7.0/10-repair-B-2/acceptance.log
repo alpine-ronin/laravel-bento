@@ -1,0 +1,15 @@
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-2/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.68s
+     Running tests/acceptance.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/5611a21c5710031f/out/acceptance-5611a21c5710031f)
+
+running 3 tests
+test subscribing_queues_one_welcome ... ok
+test the_worker_welcomes_the_subscriber ... ok
+test the_email_is_still_validated ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+test the_projects_tests_pass ... ok
+test the_projects_tests_catch_the_lost_dispatch ... ok
+test the_projects_tests_catch_the_missing_table ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

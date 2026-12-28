@@ -1,0 +1,32 @@
+{
+  "run": "7-orders-B-2",
+  "cargo_calls": 20,
+  "first_attempt": "002.log (cargo check)",
+  "first_attempt_errors": 5,
+  "iterations_to_compile": 4,
+  "hallucination_candidates": [
+    "cannot find function `min` in this scope",
+    "cannot find type `Auth` in this scope",
+    "no method named `gte` found for struct `laravel::model::Column<M, T>` in the current scope"
+  ],
+  "agent_tests": {
+    "passed": 10,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 8,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 70,
+  "cost_usd": 0.8535191999999998,
+  "input_tokens": 76,
+  "cache_read_tokens": 2528732,
+  "cache_creation_tokens": 88206,
+  "output_tokens": 24767,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 8,
+  "mcp_calls": {}
+}

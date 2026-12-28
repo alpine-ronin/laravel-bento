@@ -1,0 +1,32 @@
+args: clippy --all-targets --quiet
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project
+time: 2026-12-28T09:30:17+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_products_table.rs
+?? database/migrations/2026_12_28_000001_create_orders_table.rs
+?? src/http/handlers/orders.rs
+?? src/http/handlers/users.rs
+?? src/jobs/
+?? src/models/order.rs
+?? src/models/product.rs
+?? tests/orders.rs
+?? tests/register.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+error: expected `app = path::to::factory`
+  --> tests/orders.rs:47:17
+   |
+47 | #[laravel::test(app_with_database_queue)]
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `laravel-rust-skeleton` (test "orders") due to 1 previous error

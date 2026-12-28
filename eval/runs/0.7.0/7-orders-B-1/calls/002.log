@@ -1,0 +1,114 @@
+args: check --all-targets --quiet
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project
+time: 2026-12-28T09:29:28+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_products_table.rs
+?? database/migrations/2026_12_28_000001_create_orders_table.rs
+?? src/http/handlers/orders.rs
+?? src/http/handlers/users.rs
+?? src/jobs/
+?? src/models/order.rs
+?? src/models/product.rs
+?? tests/orders.rs
+?? tests/register.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+error: expected a model and its fields, such as `Post { title: "Hello" }`, or a relationship and its fields, such as `user.posts() { title: "Hello" }`
+  --> tests/orders.rs:21:24
+   |
+21 |     let user = create!(User::factory()).await?;
+   |                        ^^^^
+
+error: expected a model and its fields, such as `Post { title: "Hello" }`, or a relationship and its fields, such as `user.posts() { title: "Hello" }`
+  --> tests/orders.rs:49:24
+   |
+49 |     let user = create!(User::factory()).await?;
+   |                        ^^^^
+
+error: expected a model and its fields, such as `Post { title: "Hello" }`, or a relationship and its fields, such as `user.posts() { title: "Hello" }`
+  --> tests/orders.rs:79:24
+   |
+79 |     let user = create!(User::factory()).await?;
+   |                        ^^^^
+
+error: expected a model and its fields, such as `Post { title: "Hello" }`, or a relationship and its fields, such as `user.posts() { title: "Hello" }`
+   --> tests/orders.rs:106:24
+    |
+106 |     let user = create!(User::factory()).await?;
+    |                        ^^^^
+
+warning: unused import: `User`
+ --> tests/orders.rs:2:35
+  |
+2 | use app::models::{Order, Product, User};
+  |                                   ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0061]: this method takes 0 arguments but 1 argument was supplied
+   --> tests/register.rs:24:14
+    |
+ 24 |     response.assert_redirect("/");
+    |              ^^^^^^^^^^^^^^^ --- unexpected argument of type `&'static str`
+    |
+note: method defined here
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/src/testing/response.rs:452:12
+    |
+452 |     pub fn assert_redirect(&self) -> &Self {
+    |            ^^^^^^^^^^^^^^^
+help: remove the extra argument
+    |
+ 24 -     response.assert_redirect("/");
+ 24 +     response.assert_redirect();
+    |
+
+error[E0061]: this method takes 0 arguments but 1 argument was supplied
+   --> tests/orders.rs:32:10
+    |
+ 32 |         .assert_redirect("/products");
+    |          ^^^^^^^^^^^^^^^ ----------- unexpected argument of type `&'static str`
+    |
+note: method defined here
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/src/testing/response.rs:452:12
+    |
+452 |     pub fn assert_redirect(&self) -> &Self {
+    |            ^^^^^^^^^^^^^^^
+help: remove the extra argument
+    |
+ 32 -         .assert_redirect("/products");
+ 32 +         .assert_redirect();
+    |
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `laravel-rust-skeleton` (test "register") due to 1 previous error
+error[E0277]: can't compare `&str` with `std::option::Option<&str>`
+  --> tests/orders.rs:41:79
+   |
+41 |     queue.assert_pushed_where::<SendOrderConfirmation>(|job| job.connection() == Some("database"));
+   |                                                                               ^^ no implementation for `&str == std::option::Option<&str>`
+   |
+   = help: the trait `PartialEq<std::option::Option<&str>>` is not implemented for `&str`
+   = help: the following other types implement trait `PartialEq<Rhs>`:
+             `&str` implements `PartialEq<Authority>`
+             `&str` implements `PartialEq<ByteStr>`
+             `&str` implements `PartialEq<ByteString>`
+             `&str` implements `PartialEq<Cow<'_, str>>`
+             `&str` implements `PartialEq<HeaderName>`
+             `&str` implements `PartialEq<HeaderValue>`
+             `&str` implements `PartialEq<Id>`
+             `&str` implements `PartialEq<Method>`
+           and 37 others
+
+Some errors have detailed explanations: E0061, E0277.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `laravel-rust-skeleton` (test "orders") due to 6 previous errors; 1 warning emitted

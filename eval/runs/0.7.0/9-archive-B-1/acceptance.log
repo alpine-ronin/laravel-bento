@@ -1,0 +1,17 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/9-archive-B-1/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.48s
+     Running tests/acceptance.rs (~/workspace/alpine-ronin/bento/eval/.target/B-2/build/debug/build/laravel-rust-skeleton/5611a21c5710031f/out/acceptance-5611a21c5710031f)
+
+running 7 tests
+test the_archive_runs_every_day ... ok
+test nothing_to_archive_is_a_success ... ok
+test the_limit_can_be_changed ... ok
+test the_script_receives_the_ids ... ok
+test old_posts_are_archived ... ok
+test drafts_and_archived_posts_stay_as_they_are ... ok
+test a_failed_export_fails_the_command ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+

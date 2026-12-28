@@ -1,0 +1,61 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/9-archive-B-2/project
+time: 2026-12-28T09:36:55+01:00
+exit: 0
+--- status
+ M src/console/mod.rs
+ M src/models/mod.rs
+?? database/migrations/2026_12_28_000000_create_posts_table.rs
+?? src/console/archive_posts.rs
+?? src/models/post.rs
+?? tests/archive_posts.rs
+--- diff
+ src/console/mod.rs | 2 ++
+ src/models/mod.rs  | 2 ++
+ 2 files changed, 4 insertions(+)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/9-archive-B-2/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.06s
+     Running unittests src/lib.rs (~/workspace/alpine-ronin/bento/eval/.target/B-1/build/debug/build/laravel-rust-skeleton/1389eb8e1b0965e4/out/app-1389eb8e1b0965e4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/alpine-ronin/bento/eval/.target/B-1/build/debug/build/laravel-rust-skeleton/33c161410b9b274b/out/laravel_rust_skeleton-33c161410b9b274b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/alpine-ronin/bento/eval/.target/B-1/build/debug/build/laravel-rust-skeleton/1466bb0ee72beba7/out/api-1466bb0ee72beba7)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/archive_posts.rs (~/workspace/alpine-ronin/bento/eval/.target/B-1/build/debug/build/laravel-rust-skeleton/68cfd239eb462add/out/archive_posts-68cfd239eb462add)
+
+running 5 tests
+test a_failed_export_marks_nothing ... ok
+test the_days_option_changes_the_limit ... ok
+test the_export_is_skipped_when_there_is_nothing_to_archive ... ok
+test it_exports_then_archives_posts_older_than_a_year ... ok
+test a_backlog_beyond_sqlites_parameter_limit_is_archived ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running tests/welcome.rs (~/workspace/alpine-ronin/bento/eval/.target/B-1/build/debug/build/laravel-rust-skeleton/57b91a5065a271c0/out/welcome-57b91a5065a271c0)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,103 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-2/project
+time: 2026-12-28T09:36:00+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_products_table.rs
+?? database/migrations/2026_12_28_000001_create_orders_table.rs
+?? src/http/handlers/orders.rs
+?? src/http/handlers/registrations.rs
+?? src/jobs/
+?? src/models/order.rs
+?? src/models/product.rs
+?? tests/orders.rs
+?? tests/registrations.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-2/project)
+error[E0599]: no method named `assert_authenticated_as` found for struct `laravel::Application` in the current scope
+  --> tests/registrations.rs:15:9
+   |
+15 |     app.assert_authenticated_as(&user).await;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ method not found in `laravel::Application`
+
+error[E0599]: no method named `assert_json_validation_errors` found for reference `&TestResponse` in the current scope
+   --> tests/orders.rs:43:10
+    |
+ 38 |     app.post("/orders")
+ 39 |         .acting_as(&user)
+ 40 |         .json(input.clone())
+ 41 |         .await
+ 42 |         .assert_unprocessable()
+ 43 |         .assert_json_validation_errors(["quantity"]);
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `assert_client_error` with a similar name, but with different arguments
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/src/testing/response.rs:418:5
+    |
+418 |     pub fn assert_client_error(&self) -> &Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `assert_json_validation_errors` found for reference `&TestResponse` in the current scope
+   --> tests/registrations.rs:26:10
+    |
+ 22 |     app.post("/register")
+ 23 |         .json(json!({ "name": "", "email": "nope", "password": "short" }))
+ 24 |         .await
+ 25 |         .assert_unprocessable()
+ 26 |         .assert_json_validation_errors(["name", "email", "password"]);
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `assert_client_error` with a similar name, but with different arguments
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/src/testing/response.rs:418:5
+    |
+418 |     pub fn assert_client_error(&self) -> &Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error[E0599]: no method named `assert_session_has_errors` found for reference `&TestResponse` in the current scope
+    --> tests/orders.rs:50:10
+     |
+  45 |     app.post("/orders")
+  46 |         .acting_as(&user)
+  47 |         .form(input)
+  48 |         .await
+  49 |         .assert_redirect()
+  50 |         .assert_session_has_errors(["quantity"]);
+     |          ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `assert_session_has` with a similar name, but with different arguments
+    --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/src/testing/response.rs:1714:5
+     |
+1714 |     pub fn assert_session_has(&self, key: &str, expected: impl Serialize) -> &Self {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `laravel-rust-skeleton` (test "registrations") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error[E0599]: no method named `assert_json_validation_errors` found for reference `&TestResponse` in the current scope
+   --> tests/orders.rs:69:10
+    |
+ 64 |     app.post("/orders")
+ 65 |         .acting_as(&user)
+ 66 |         .json(json!({ "product_id": 999, "quantity": 0 }))
+ 67 |         .await
+ 68 |         .assert_unprocessable()
+ 69 |         .assert_json_validation_errors(["product_id", "quantity"]);
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `assert_client_error` with a similar name, but with different arguments
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/src/testing/response.rs:418:5
+    |
+418 |     pub fn assert_client_error(&self) -> &Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `laravel-rust-skeleton` (test "orders") due to 3 previous errors

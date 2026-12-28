@@ -1,0 +1,39 @@
+args: test --test subscribe
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-1/project
+time: 2026-12-28T09:32:30+01:00
+exit: 101
+--- status
+ M src/jobs/send_welcome.rs
+ M tests/subscribe.rs
+?? database/migrations/2026_01_02_000000_create_welcomes_table.rs
+--- diff
+ src/jobs/send_welcome.rs |  6 +++++-
+ tests/subscribe.rs       | 34 +++++++++++++++++++++++++++-------
+ 2 files changed, 32 insertions(+), 8 deletions(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-1/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.22s
+     Running tests/subscribe.rs (~/workspace/alpine-ronin/bento/eval/.target/B-2/build/debug/build/laravel-rust-skeleton/75e4328ecf8bf515/out/subscribe-75e4328ecf8bf515)
+
+running 3 tests
+test the_welcome_is_recorded ... ok
+test the_email_must_be_valid ... ok
+test subscribing_queues_the_welcome ... FAILED
+
+failures:
+
+---- subscribing_queues_the_welcome stdout ----
+
+thread 'subscribing_queues_the_welcome' (239697) panicked at tests/subscribe.rs:17:11:
+assertion `left == right` failed: expected job `app::jobs::send_welcome::SendWelcome` to be pushed 1 time(s), but recorded 0
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    subscribing_queues_the_welcome
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `--test subscribe`

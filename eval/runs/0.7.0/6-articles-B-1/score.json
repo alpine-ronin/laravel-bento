@@ -1,0 +1,30 @@
+{
+  "run": "6-articles-B-1",
+  "cargo_calls": 11,
+  "first_attempt": "001.log (cargo test)",
+  "first_attempt_errors": 2,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [
+    "cannot find type `Auth` in this scope"
+  ],
+  "agent_tests": {
+    "passed": 10,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 10,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 44,
+  "cost_usd": 0.6791958,
+  "input_tokens": 48,
+  "cache_read_tokens": 1452198,
+  "cache_creation_tokens": 80585,
+  "output_tokens": 21154,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 5,
+  "mcp_calls": {}
+}

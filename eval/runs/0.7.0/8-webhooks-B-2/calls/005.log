@@ -1,0 +1,53 @@
+args: clippy --all-targets
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-2/project
+time: 2026-12-28T09:36:45+01:00
+exit: 0
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_hook_calls_table.rs
+?? src/http/handlers/admin/
+?? src/http/handlers/hook_calls.rs
+?? src/models/hook_call.rs
+?? src/routes/hooks.rs
+?? tests/hooks.rs
+--- diff
+ src/app.rs                 |  5 ++++-
+ src/http/handlers/mod.rs   |  2 ++
+ src/http/middleware/mod.rs | 13 ++++++++++++-
+ src/models/mod.rs          |  2 ++
+ src/routes/mod.rs          |  1 +
+ src/routes/web.rs          |  8 +++++++-
+ 6 files changed, 28 insertions(+), 3 deletions(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-2/project)
+warning: unused import: `Middleware`
+ --> src/http/middleware/mod.rs:4:21
+  |
+4 | use laravel::http::{Middleware, Next, middleware};
+  |                     ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `laravel-rust-skeleton` (lib test) generated 1 warning (1 duplicate)
+warning: `laravel-rust-skeleton` (lib) generated 1 warning
+warning: enclosing `Ok` and `?` operator are unneeded
+ --> tests/hooks.rs:6:5
+  |
+6 |     Ok(HookCall::query().latest(HookCall::id).first_or_fail().await?)
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_question_mark
+  = note: `#[warn(clippy::needless_question_mark)]` on by default
+help: remove the enclosing `Ok` and `?` operator
+  |
+6 -     Ok(HookCall::query().latest(HookCall::id).first_or_fail().await?)
+6 +     HookCall::query().latest(HookCall::id).first_or_fail().await
+  |
+
+warning: `laravel-rust-skeleton` (test "hooks") generated 1 warning (run `cargo clippy --fix --test "hooks" -p laravel-rust-skeleton -- ` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.14s

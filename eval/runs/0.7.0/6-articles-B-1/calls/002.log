@@ -1,0 +1,70 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-1/project
+time: 2026-12-28T09:25:42+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_articles_table.rs
+?? src/http/handlers/articles.rs
+?? src/http/handlers/published_articles.rs
+?? src/http/middleware/force_json.rs
+?? src/models/article.rs
+?? tests/articles.rs
+--- diff
+ src/http/handlers/mod.rs   |  2 ++
+ src/http/middleware/mod.rs |  2 ++
+ src/models/mod.rs          |  2 ++
+ src/routes/web.rs          | 12 +++++++++++-
+ 4 files changed, 17 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-1/project)
+error[E0599]: no method named `order_by_desc` found for struct `laravel::db::Builder<M>` in the current scope
+  --> src/http/handlers/articles.rs:65:10
+   |
+62 |     let articles = Article::query()
+63 |         .filter(Article::published_at.is_not_null())
+64 |         .with(Article::author)
+65 |         .order_by_desc(Article::published_at)
+   |          ^^^^^^^^^^^^^
+   |
+help: there is a method `order_by` with a similar name
+   |
+65 -         .order_by_desc(Article::published_at)
+65 +         .order_by(Article::published_at)
+   |
+
+warning: method call on a diverging inference variable
+  --> src/http/handlers/articles.rs:72:14
+   |
+72 |             .into_iter()
+   |              ^^^^^^^^^
+   |
+   = help: consider providing a type annotation
+   = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+   = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+   = note: `#[warn(method_call_on_diverging_infer_var)]` (part of `#[warn(future_incompatible)]`) on by default
+
+error[E0599]: `!` is not an iterator
+  --> src/http/handlers/articles.rs:72:14
+   |
+71 |         articles
+72 |             .into_iter()
+   |              ^^^^^^^^^ `!` is not an iterator
+   |
+   = note: the following trait bounds were not satisfied:
+           `!: Iterator`
+           which is required by `!: IntoIterator`
+           `&!: Iterator`
+           which is required by `&!: IntoIterator`
+           `&mut !: Iterator`
+           which is required by `&mut !: IntoIterator`
+
+For more information about this error, try `rustc --explain E0599`.
+warning: `laravel-rust-skeleton` (lib) generated 1 warning
+error: could not compile `laravel-rust-skeleton` (lib) due to 2 previous errors; 2 warnings emitted
+warning: build failed, waiting for other jobs to finish...
+warning: `laravel-rust-skeleton` (lib test) generated 1 warning (1 duplicate)
+error: could not compile `laravel-rust-skeleton` (lib test) due to 2 previous errors; 2 warnings emitted

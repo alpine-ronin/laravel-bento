@@ -1,0 +1,116 @@
+args: fmt --check
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project
+time: 2026-12-28T09:30:05+01:00
+exit: 1
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_products_table.rs
+?? database/migrations/2026_12_28_000001_create_orders_table.rs
+?? src/http/handlers/orders.rs
+?? src/http/handlers/users.rs
+?? src/jobs/
+?? src/models/order.rs
+?? src/models/product.rs
+?? tests/orders.rs
+?? tests/register.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+Diff in ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/src/http/handlers/orders.rs:51:
+         })
+         .await?;
+ 
+[31m-        SendOrderConfirmation {
+(B[m[31m-            order: order.clone(),
+(B[m[31m-        }
+(B[m[31m-        .dispatch()
+(B[m[31m-        .on_connection("database")
+(B[m[31m-        .await?;
+(B[m[32m+        SendOrderConfirmation { order: order.clone() }
+(B[m[32m+            .dispatch()
+(B[m[32m+            .on_connection("database")
+(B[m[32m+            .await?;
+(B[m 
+         Ok(order)
+     })
+Diff in ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/src/http/handlers/users.rs:17:
+     password: String,
+ }
+ 
+[31m-pub async fn store(
+(B[m[31m-    auth: Auth<User>,
+(B[m[31m-    input: ValidRequest<Registration>,
+(B[m[31m-) -> laravel::Result<Response> {
+(B[m[32m+pub async fn store(auth: Auth<User>, input: ValidRequest<Registration>) -> laravel::Result<Response> {
+(B[m     let (form, request) = input.into_parts();
+ 
+     let user = create!(User {
+Diff in ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/src/jobs/send_order_confirmation.rs:15:
+ 
+         tracing::info!(order_id = order.id, user_id = order.user_id, "Order confirmation");
+ 
+[31m-        update!(order { confirmed_at: laravel::now() }).await?;
+(B[m[32m+        update!(order {
+(B[m[32m+            confirmed_at: laravel::now()
+(B[m[32m+        })
+(B[m[32m+        .await?;
+(B[m 
+         Ok(())
+     }
+Diff in ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/tests/orders.rs:14:
+ }
+ 
+ #[laravel::test]
+[31m-async fn ordering_takes_stock_and_queues_the_confirmation(
+(B[m[31m-    app: Application,
+(B[m[31m-) -> laravel::Result<()> {
+(B[m[32m+async fn ordering_takes_stock_and_queues_the_confirmation(app: Application) -> laravel::Result<()> {
+(B[m     let queue = queue::fake();
+     let user = User::factory().create().await?;
+     let product = mug(3).await?;
+Diff in ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/tests/orders.rs:24:
+     app.post("/orders")
+         .acting_as(&user)
+         .from("/products")
+[31m-        .form([
+(B[m[31m-            ("product_id", product.id.to_string()),
+(B[m[31m-            ("quantity", "3".to_string()),
+(B[m[31m-        ])
+(B[m[32m+        .form([("product_id", product.id.to_string()), ("quantity", "3".to_string())])
+(B[m         .await
+         .assert_redirect_to("/products");
+ 
+Diff in ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/tests/orders.rs:59:
+     app.post("/orders")
+         .acting_as(&user)
+         .from("/products")
+[31m-        .form([
+(B[m[31m-            ("product_id", product.id.to_string()),
+(B[m[31m-            ("quantity", "3".to_string()),
+(B[m[31m-        ])
+(B[m[32m+        .form([("product_id", product.id.to_string()), ("quantity", "3".to_string())])
+(B[m         .await
+         .assert_redirect_back_with_errors(&["quantity"]);
+ 
+Diff in ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/tests/orders.rs:112:
+     })
+     .await?;
+ 
+[31m-    app.job(SendOrderConfirmation {
+(B[m[31m-        order: order.clone(),
+(B[m[31m-    })
+(B[m[31m-    .await
+(B[m[31m-    .assert_succeeded();
+(B[m[32m+    app.job(SendOrderConfirmation { order: order.clone() })
+(B[m[32m+        .await
+(B[m[32m+        .assert_succeeded();
+(B[m 
+     assert!(Order::find_or_fail(order.id).await?.confirmed_at.is_some());
+ 

@@ -1,0 +1,28 @@
+{
+  "run": "6-articles-B-2",
+  "cargo_calls": 10,
+  "first_attempt": "002.log (cargo test)",
+  "first_attempt_errors": 1,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 10,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 10,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 47,
+  "cost_usd": 0.6712305,
+  "input_tokens": 52,
+  "cache_read_tokens": 1500105,
+  "cache_creation_tokens": 77779,
+  "output_tokens": 21000,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 5,
+  "mcp_calls": {}
+}

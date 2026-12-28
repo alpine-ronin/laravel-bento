@@ -1,0 +1,302 @@
+diff --git a/.env.example b/.env.example
+index b92f6d9..3d30852 100644
+--- a/.env.example
++++ b/.env.example
+@@ -78,3 +78,5 @@ SQS_QUEUE=default
+ SQS_SUFFIX=
+ 
+ INERTIA_SSR=false
++
++RATES_URL=http://127.0.0.1:9900
+diff --git a/src/config/services.rs b/src/config/services.rs
+index 87f5f26..4b2c516 100644
+--- a/src/config/services.rs
++++ b/src/config/services.rs
+@@ -5,3 +5,9 @@ pub struct Sentry {
+     #[env("SENTRY_DSN")]
+     pub dsn: Option<String>,
+ }
++
++#[derive(Debug, Clone, Section)]
++pub struct Rates {
++    #[env("RATES_URL", required)]
++    pub url: String,
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..ce76260 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,4 @@
++pub mod rate_links;
++pub mod rates;
++pub mod shared_rates;
+ pub mod welcome;
+diff --git a/src/http/handlers/rate_links.rs b/src/http/handlers/rate_links.rs
+new file mode 100644
+index 0000000..e0481d8
+--- /dev/null
++++ b/src/http/handlers/rate_links.rs
+@@ -0,0 +1,11 @@
++use laravel::prelude::*;
++use laravel::url;
++use serde_json::{Value, json};
++
++use crate::http::handlers::shared_rates;
++
++pub async fn store(Params(currency): Params<String>) -> laravel::Result<(StatusCode, Json<Value>)> {
++    let url = url::temporary_signed_route(shared_rates::show, 30.minutes(), currency)?;
++
++    Ok((StatusCode::CREATED, Json(json!({ "url": url }))))
++}
+diff --git a/src/http/handlers/rates.rs b/src/http/handlers/rates.rs
+new file mode 100644
+index 0000000..26afee5
+--- /dev/null
++++ b/src/http/handlers/rates.rs
+@@ -0,0 +1,9 @@
++use laravel::config::Section;
++use laravel::prelude::*;
++
++use crate::config::services::Rates;
++use crate::services::rates::{self, Rate};
++
++pub async fn show(provider: Section<Rates>, Params(currency): Params<String>) -> laravel::Result<Json<Rate>> {
++    Ok(Json(rates::current(&provider, currency).await?))
++}
+diff --git a/src/http/handlers/shared_rates.rs b/src/http/handlers/shared_rates.rs
+new file mode 100644
+index 0000000..26afee5
+--- /dev/null
++++ b/src/http/handlers/shared_rates.rs
+@@ -0,0 +1,9 @@
++use laravel::config::Section;
++use laravel::prelude::*;
++
++use crate::config::services::Rates;
++use crate::services::rates::{self, Rate};
++
++pub async fn show(provider: Section<Rates>, Params(currency): Params<String>) -> laravel::Result<Json<Rate>> {
++    Ok(Json(rates::current(&provider, currency).await?))
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index bee57ef..5751459 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -8,6 +8,7 @@ pub mod models;
+ pub mod routes;
+ #[path = "../database/seeders/mod.rs"]
+ pub mod seeders;
++pub mod services;
+ pub mod testing;
+ 
+ pub use app::{configure, create};
+diff --git a/src/routes/api.rs b/src/routes/api.rs
+index 621c202..ebe7d07 100644
+--- a/src/routes/api.rs
++++ b/src/routes/api.rs
+@@ -1,6 +1,10 @@
+ use laravel::prelude::*;
+ use serde_json::json;
+ 
++use crate::http::handlers::{rate_links, rates};
++
+ pub fn routes(route: &mut Router) {
+     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
++    route.get("/rates/{currency}", rates::show);
++    route.post("/rates/{currency}/links", rate_links::store);
+ }
+diff --git a/src/routes/web.rs b/src/routes/web.rs
+index 872a8bd..0e34030 100644
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,9 +1,13 @@
++use laravel::http::middleware::ValidateSignature;
+ use laravel::prelude::*;
+ 
+-use crate::http::handlers::welcome;
++use crate::http::handlers::{shared_rates, welcome};
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
++    route
++        .get("/shared/rates/{currency}", shared_rates::show)
++        .middleware(ValidateSignature);
+ 
+     route.fallback(async || laravel::abort(404));
+ }
+diff --git a/src/services/mod.rs b/src/services/mod.rs
+new file mode 100644
+index 0000000..dee8f11
+--- /dev/null
++++ b/src/services/mod.rs
+@@ -0,0 +1 @@
++pub mod rates;
+diff --git a/src/services/rates.rs b/src/services/rates.rs
+new file mode 100644
+index 0000000..b0e5465
+--- /dev/null
++++ b/src/services/rates.rs
+@@ -0,0 +1,60 @@
++use laravel::http::client::{self, Response};
++use laravel::prelude::*;
++use laravel::{cache, task};
++use serde::{Deserialize, Serialize};
++
++use crate::config::services::Rates;
++
++const ATTEMPTS: u32 = 3;
++
++#[derive(Serialize)]
++pub struct Rate {
++    pub currency: String,
++    pub rate: f64,
++}
++
++#[derive(Deserialize)]
++struct Quote {
++    rate: f64,
++}
++
++pub async fn current(provider: &Rates, currency: String) -> laravel::Result<Rate> {
++    // Anything else, such as `..`, could reach another path on the provider...
++    laravel::abort_unless(currency.chars().all(|c| c.is_ascii_alphanumeric()), 404)?;
++
++    let rate = cache::remember(&format!("rates:{currency}"), 10.minutes(), async || {
++        fetch(provider, &currency).await
++    })
++    .await?;
++
++    Ok(Rate { currency, rate })
++}
++
++async fn fetch(provider: &Rates, currency: &str) -> laravel::Result<f64> {
++    let response = ask(provider, currency).await?;
++    laravel::abort_if(response.status() == 404, 404)?;
++
++    Ok(response.ensure_successful()?.json::<Quote>()?.rate)
++}
++
++// Not the client's `retry`, which waits as long as a `Retry-After` header asks...
++async fn ask(provider: &Rates, currency: &str) -> laravel::Result<Response> {
++    for attempt in 1..=ATTEMPTS {
++        let answer = client::get("{+base}/{currency}")
++            .url_parameters([("base", provider.url.trim_end_matches('/')), ("currency", currency)])
++            .timeout(5.seconds())
++            .await;
++
++        match answer {
++            Ok(response) if !response.server_error() => return Ok(response),
++            Ok(response) => tracing::warn!(status = %response.status(), "rates provider failed"),
++            Err(error) => tracing::warn!(%error, "rates provider unreachable"),
++        }
++
++        if attempt < ATTEMPTS {
++            task::sleep(200.milliseconds()).await;
++        }
++    }
++
++    Err(laravel::abort(503))
++}
+diff --git a/src/testing.rs b/src/testing.rs
+index 0b183f1..3c97807 100644
+--- a/src/testing.rs
++++ b/src/testing.rs
+@@ -20,6 +20,7 @@ pub fn configure() -> ApplicationBuilder {
+             ("MAIL_MAILER", "log"),
+             ("OTEL_SDK_DISABLED", "true"),
+             ("QUEUE_CONNECTION", "sync"),
++            ("RATES_URL", "http://rates.test"),
+             ("SEARCH_ENGINE", "database"),
+             ("SESSION_DRIVER", "memory"),
+             ("SMS_SENDER", "log"),
+diff --git a/tests/rates.rs b/tests/rates.rs
+new file mode 100644
+index 0000000..bbd4c30
+--- /dev/null
++++ b/tests/rates.rs
+@@ -0,0 +1,85 @@
++use laravel::http::client;
++use laravel::task;
++use laravel::testing::prelude::*;
++
++#[laravel::test]
++async fn a_rate_is_asked_for_once_every_ten_minutes(app: Application) {
++    let http = client::fake()
++        .with("rates.test/EUR", json!({ "rate": 1.08 }))
++        .prevent_stray_requests();
++
++    for _ in 0..2 {
++        app.get("/api/rates/EUR")
++            .await
++            .assert_ok()
++            .assert_json(json!({ "currency": "EUR", "rate": 1.08 }));
++    }
++    http.assert_sent_count(1);
++
++    app.travel(11.minutes());
++    app.get("/api/rates/EUR").await.assert_ok();
++    http.assert_sent_count(2);
++}
++
++#[laravel::test]
++async fn an_unknown_currency_is_not_found(app: Application) {
++    let http = client::fake().with("rates.test/XXX", 404);
++
++    app.get("/api/rates/XXX").await.assert_status(404);
++    http.assert_sent_count(1);
++}
++
++#[laravel::test]
++async fn a_momentary_failure_is_retried(app: Application) {
++    let sleeps = task::fake_sleep();
++    let http = client::fake().with(
++        "rates.test/EUR",
++        client::sequence()
++            .push(500)
++            .push(client::response().status(503).header("Retry-After", "30"))
++            .push(json!({ "rate": 1.08 })),
++    );
++
++    app.get("/api/rates/EUR").await.assert_ok();
++
++    http.assert_sent_count(3);
++    assert_eq!(sleeps.slept(), [200.milliseconds(), 200.milliseconds()]);
++}
++
++#[laravel::test]
++async fn gives_up_after_three_failures_and_does_not_keep_them(app: Application) {
++    let _sleeps = task::fake_sleep();
++    let http = client::fake().with(
++        "rates.test/EUR",
++        client::sequence()
++            .push(500)
++            .push(502)
++            .push(503)
++            .push(json!({ "rate": 1.08 })),
++    );
++
++    app.get("/api/rates/EUR").await.assert_status(503);
++    http.assert_sent_count(3);
++
++    app.get("/api/rates/EUR").await.assert_ok();
++    http.assert_sent_count(4);
++}
++
++#[laravel::test]
++async fn a_shared_link_opens_for_thirty_minutes(app: Application) {
++    let _http = client::fake().with("rates.test/EUR", json!({ "rate": 1.08 }));
++
++    let response = app.post("/api/rates/EUR/links").await;
++    response.assert_status(201);
++    let url = response.json()["url"].as_str().unwrap().to_owned();
++
++    app.get(&url)
++        .await
++        .assert_ok()
++        .assert_json(json!({ "currency": "EUR", "rate": 1.08 }));
++    app.get("/shared/rates/EUR").await.assert_status(403);
++    app.get(url.replace("/EUR", "/USD")).await.assert_status(403);
++
++    app.travel(31.minutes());
++    app.get(&url).await.assert_status(403);
++}

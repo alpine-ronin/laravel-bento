@@ -1,0 +1,35 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-2/project
+time: 2026-12-28T09:36:11+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_products_table.rs
+?? database/migrations/2026_12_28_000001_create_orders_table.rs
+?? src/http/handlers/orders.rs
+?? src/http/handlers/registrations.rs
+?? src/jobs/
+?? src/models/order.rs
+?? src/models/product.rs
+?? tests/orders.rs
+?? tests/registrations.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-2/project)
+error[E0599]: no method named `assert_authenticated_as` found for struct `laravel::Application` in the current scope
+  --> tests/registrations.rs:15:9
+   |
+15 |     app.assert_authenticated_as(&user).await;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ method not found in `laravel::Application`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `laravel-rust-skeleton` (test "registrations") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

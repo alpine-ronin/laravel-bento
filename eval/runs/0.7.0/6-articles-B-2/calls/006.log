@@ -1,0 +1,106 @@
+args: clippy --all-targets
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-2/project
+time: 2026-12-28T09:33:55+01:00
+exit: 0
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_articles_table.rs
+?? src/http/handlers/articles.rs
+?? src/http/handlers/published_articles.rs
+?? src/models/article.rs
+?? tests/articles.rs
+--- diff
+ src/app.rs                 |  3 ++-
+ src/http/handlers/mod.rs   |  2 ++
+ src/http/middleware/mod.rs | 15 +++++++++++++++
+ src/models/mod.rs          |  2 ++
+ src/routes/web.rs          | 13 ++++++++++++-
+ 5 files changed, 33 insertions(+), 2 deletions(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-2/project)
+warning: the borrowed expression implements the required traits
+  --> tests/articles.rs:23:15
+   |
+23 |           .json(&json!({
+   |  _______________^
+24 | |             "title": "Hello",
+25 | |             "body": "World",
+26 | |             "user_id": 999,
+27 | |             "published_at": "2020-01-01T00:00:00Z",
+28 | |         }))
+   | |__________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+   = note: `#[warn(clippy::needless_borrows_for_generic_args)]` on by default
+help: change this to
+   |
+23 ~         .json(json!({
+24 +             "title": "Hello",
+25 +             "body": "World",
+26 +             "user_id": 999,
+27 +             "published_at": "2020-01-01T00:00:00Z",
+28 ~         }))
+   |
+
+warning: the borrowed expression implements the required traits
+  --> tests/articles.rs:51:13
+   |
+51 |     app.put(&format!("/articles/{}", article.id))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/articles/{}", article.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+  --> tests/articles.rs:53:15
+   |
+53 |         .json(&json!({ "title": "a".repeat(256), "body": "World" }))
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `json!({ "title": "a".repeat(256), "body": "World" })`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+  --> tests/articles.rs:99:13
+   |
+99 |     app.get(&format!("/articles/{}", article.id))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("/articles/{}", article.id)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+   --> tests/articles.rs:115:15
+    |
+115 |         .json(&json!({ "title": "New", "body": "Text" }))
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `json!({ "title": "New", "body": "Text" })`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+   --> tests/articles.rs:121:14
+    |
+121 |     app.post(&format!("{url}/publish"))
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("{url}/publish")`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+   --> tests/articles.rs:131:14
+    |
+131 |     app.post(&format!("{url}/publish")).acting_as(&author).await.assert_ok();
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^ help: change this to: `format!("{url}/publish")`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: the borrowed expression implements the required traits
+   --> tests/articles.rs:152:15
+    |
+152 |         .json(&json!({}))
+    |               ^^^^^^^^^^ help: change this to: `json!({})`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrows_for_generic_args
+
+warning: `laravel-rust-skeleton` (test "articles") generated 8 warnings (run `cargo clippy --fix --test "articles" -p laravel-rust-skeleton -- ` to apply 8 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.87s

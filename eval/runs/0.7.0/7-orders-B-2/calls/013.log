@@ -1,0 +1,105 @@
+args: run -q -- list
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-2/project
+time: 2026-12-28T09:36:33+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_products_table.rs
+?? database/migrations/2026_12_28_000001_create_orders_table.rs
+?? src/http/handlers/orders.rs
+?? src/http/handlers/registrations.rs
+?? src/jobs/
+?? src/models/order.rs
+?? src/models/product.rs
+?? tests/orders.rs
+?? tests/registrations.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+Laravel for Rust 0.7.0
+
+Usage: laravel-rust-skeleton [OPTIONS] <COMMAND>
+
+Options:
+  -q, --quiet           Show errors only
+  -v, --verbose...      Increase output detail (-v, -vv, -vvv)
+  -n, --no-interaction  Use prompt defaults without asking questions
+  -h, --help            Print help
+  -V, --version         Print version
+
+Commands:
+  help                  Display help for a command
+  inspire               Display an inspiring quote...
+  list                  List the available commands
+  migrate               Run the pending migrations
+  serve                 Serve the application
+
+ auth
+  auth:prune-tokens     Delete expired personal access tokens
+
+ cache
+  cache:clear           Clear the application cache
+  cache:prune           Prune expired cache entries
+
+ db
+  db:seed               Seed the database
+
+ event
+  event:list            List the application's events and their listeners
+
+ feature
+  feature:purge         Delete stored feature values
+
+ key
+  key:generate          Generate an application key
+
+ lang
+  lang:publish          Add Laravel's messages to a language file to translate
+
+ make
+  make:migration        Create a migration
+
+ migrate
+  migrate:fresh         Drop all tables and run every migration
+  migrate:status        List migrations and their status
+
+ queue
+  queue:clear           Delete all jobs on a queue
+  queue:continue        Continue a paused queue
+  queue:failed          List failed queue jobs
+  queue:flush           Delete failed queue jobs
+  queue:forget          Delete a failed queue job
+  queue:pause           Pause a queue
+  queue:prune-batches   Delete old batches
+  queue:restart         Restart the queue workers
+  queue:retry           Retry failed queue jobs
+  queue:retry-batch     Retry the failed jobs of batches
+  queue:work            Process jobs on the queue
+
+ route
+  route:list            List registered routes
+
+ schedule
+  schedule:clear-cache  Clear scheduled task overlap locks
+  schedule:interrupt    Interrupt the current scheduler run
+  schedule:list         List scheduled tasks
+  schedule:run          Run due scheduled tasks
+  schedule:work         Run the scheduler every minute
+
+ schema
+  schema:dump           Dump the database schema to a file
+
+ workflow
+  workflow:cancel       Cancel workflow runs, by ID or by a filter
+  workflow:list         List workflow runs, newest first
+  workflow:prune        Delete old workflow runs
+  workflow:recover      Wake overdue workflow runs
+  workflow:retry        Continue failed workflow runs from the step that failed
+  workflow:show         Show a workflow run with its steps

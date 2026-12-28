@@ -1,0 +1,30 @@
+{
+  "run": "9-archive-B-1",
+  "cargo_calls": 15,
+  "first_attempt": "002.log (cargo test)",
+  "first_attempt_errors": 1,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [
+    "unresolved import `app::models::Post`"
+  ],
+  "agent_tests": {
+    "passed": 8,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 50,
+  "cost_usd": 0.6557554,
+  "input_tokens": 60,
+  "cache_read_tokens": 1672334,
+  "cache_creation_tokens": 73913,
+  "output_tokens": 19275,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 7,
+  "mcp_calls": {}
+}

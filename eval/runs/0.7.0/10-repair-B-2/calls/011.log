@@ -1,0 +1,22 @@
+args: run -- migrate
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-2/project
+time: 2026-12-28T11:00:48+01:00
+exit: 0
+--- status
+ M src/http/handlers/subscribers.rs
+ M tests/subscribe.rs
+?? database/migrations/2026_01_02_000000_create_welcomes_table.rs
+--- diff
+ src/http/handlers/subscribers.rs |  2 +-
+ tests/subscribe.rs               | 18 +++++++++++++++---
+ 2 files changed, 16 insertions(+), 4 deletions(-)
+--- output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s
+     Running `~/workspace/alpine-ronin/bento/eval/.target/B/debug/laravel-rust-skeleton migrate`
+Migrating `0001_01_01_000000_create_users_table`...
+Migrating `0001_01_01_000001_create_sessions_table`...
+Migrating `0001_01_01_000002_create_cache_table`...
+Migrating `0001_01_01_000003_create_jobs_table`...
+Migrating `2026_01_01_000000_create_subscribers_table`...
+Migrating `2026_01_02_000000_create_welcomes_table`...
+6 migrations ran.

@@ -1,0 +1,466 @@
+diff --git a/database/migrations/2026_12_28_000000_create_products_table.rs b/database/migrations/2026_12_28_000000_create_products_table.rs
+new file mode 100644
+index 0000000..89e12df
+--- /dev/null
++++ b/database/migrations/2026_12_28_000000_create_products_table.rs
+@@ -0,0 +1,13 @@
++use laravel::db::Transaction;
++
++pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("products", |table| {
++            table.id();
++            table.string("name");
++            table.big_integer("price");
++            table.big_integer("stock");
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/database/migrations/2026_12_28_000001_create_orders_table.rs b/database/migrations/2026_12_28_000001_create_orders_table.rs
+new file mode 100644
+index 0000000..1a88acc
+--- /dev/null
++++ b/database/migrations/2026_12_28_000001_create_orders_table.rs
+@@ -0,0 +1,14 @@
++use laravel::db::Transaction;
++
++pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("orders", |table| {
++            table.id();
++            table.foreign_id("user_id").constrained().cascade_on_delete();
++            table.foreign_id("product_id").constrained();
++            table.big_integer("quantity");
++            table.timestamp("confirmed_at").nullable();
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..ab682b7 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,3 @@
++pub mod orders;
++pub mod registrations;
+ pub mod welcome;
+diff --git a/src/http/handlers/orders.rs b/src/http/handlers/orders.rs
+new file mode 100644
+index 0000000..bf28020
+--- /dev/null
++++ b/src/http/handlers/orders.rs
+@@ -0,0 +1,63 @@
++use laravel::db;
++use laravel::model::create;
++use laravel::prelude::*;
++use laravel::validation::{ValidRequest, invalid};
++
++use crate::jobs::SendOrderConfirmation;
++use crate::models::{Order, Product, User};
++
++#[laravel::input]
++#[validate(authenticated)]
++pub struct NewOrder {
++    #[validate(required, exists(Product::id))]
++    product_id: u64,
++    #[validate(required, min_value(1))]
++    quantity: i64,
++}
++
++pub async fn store(
++    Authenticated(user): Authenticated<User>,
++    input: ValidRequest<NewOrder>,
++) -> laravel::Result<Response> {
++    let (form, request) = input.into_parts();
++    let Some(order) = place(&user, &form).await? else {
++        invalid!(quantity => "There is not enough stock for this quantity.");
++    };
++
++    if request.wants_json() {
++        return Ok((StatusCode::CREATED, Json(order)).into_response());
++    }
++
++    Ok(Redirect::back().into_response())
++}
++
++/// Returns `None`, having written nothing, when the stock is too short.
++async fn place(user: &User, form: &NewOrder) -> laravel::Result<Option<Order>> {
++    db::transaction(async |_| {
++        // Checking and taking the stock in one statement keeps concurrent orders from overselling...
++        let taken = Product::query()
++            .filter(Product::id.eq(form.product_id))
++            .filter(Product::stock.ge(form.quantity))
++            .decrement(Product::stock, form.quantity)
++            .await?;
++
++        if taken == 0 {
++            return Ok(None);
++        }
++
++        let order = create!(Order {
++            user_id: user.id,
++            product_id: form.product_id,
++            quantity: form.quantity,
++        })
++        .await?;
++
++        SendOrderConfirmation { order_id: order.id }
++            .dispatch()
++            .on_connection("database")
++            .await?;
++
++        Ok(Some(order))
++    })
++    .await
++}
+diff --git a/src/http/handlers/registrations.rs b/src/http/handlers/registrations.rs
+new file mode 100644
+index 0000000..f62f424
+--- /dev/null
++++ b/src/http/handlers/registrations.rs
+@@ -0,0 +1,37 @@
++use laravel::auth::Auth;
++use laravel::hash::Password;
++use laravel::model::create;
++use laravel::prelude::*;
++use laravel::validation::ValidRequest;
++
++use crate::models::User;
++
++#[laravel::input]
++#[validate(anyone)]
++pub struct Registration {
++    #[validate(required, max_length(255))]
++    name: String,
++    #[transform(lowercase)]
++    #[validate(required, email, max_length(255), unique(User::email))]
++    email: String,
++    #[validate(required, password(min = 8))]
++    password: Password,
++}
++
++pub async fn store(auth: Auth<User>, input: ValidRequest<Registration>) -> laravel::Result<Response> {
++    let (form, request) = input.into_parts();
++    let user = create!(User {
++        name: &form.name,
++        email: &form.email,
++        password: &form.password,
++    })
++    .await?;
++
++    auth.login(&user).await?;
++
++    if request.wants_json() {
++        return Ok((StatusCode::CREATED, Json(user)).into_response());
++    }
++
++    Ok(Redirect::to("/").into_response())
++}
+diff --git a/src/jobs/mod.rs b/src/jobs/mod.rs
+new file mode 100644
+index 0000000..ed522a6
+--- /dev/null
++++ b/src/jobs/mod.rs
+@@ -0,0 +1,3 @@
++mod send_order_confirmation;
++
++pub use send_order_confirmation::SendOrderConfirmation;
+diff --git a/src/jobs/send_order_confirmation.rs b/src/jobs/send_order_confirmation.rs
+new file mode 100644
+index 0000000..a3a6ff4
+--- /dev/null
++++ b/src/jobs/send_order_confirmation.rs
+@@ -0,0 +1,30 @@
++use laravel::model::update;
++use laravel::queue::{Queueable, job};
++
++use crate::models::Order;
++
++#[derive(Queueable)]
++pub struct SendOrderConfirmation {
++    pub order_id: u64,
++}
++
++#[job]
++impl SendOrderConfirmation {
++    async fn handle(self) -> laravel::Result<()> {
++        let mut order = Order::find_or_fail(self.order_id).await?;
++
++        // The queue may deliver a job more than once...
++        if order.confirmed_at.is_some() {
++            return Ok(());
++        }
++
++        tracing::info!(order_id = order.id, user_id = order.user_id, "Order confirmed");
++
++        update!(order {
++            confirmed_at: laravel::now()
++        })
++        .await?;
++
++        Ok(())
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index bee57ef..1da9b6b 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -3,6 +3,7 @@ pub mod config;
+ mod console;
+ pub mod events;
+ pub mod http;
++pub mod jobs;
+ pub mod listeners;
+ pub mod models;
+ pub mod routes;
+diff --git a/src/models/mod.rs b/src/models/mod.rs
+index 4cea044..f4e85d9 100644
+--- a/src/models/mod.rs
++++ b/src/models/mod.rs
+@@ -1,3 +1,7 @@
++mod order;
++mod product;
+ mod user;
+ 
++pub use order::Order;
++pub use product::Product;
+ pub use user::{User, UserFactory};
+diff --git a/src/models/order.rs b/src/models/order.rs
+new file mode 100644
+index 0000000..2696023
+--- /dev/null
++++ b/src/models/order.rs
+@@ -0,0 +1,13 @@
++use laravel::model::model;
++use laravel::time::Timestamp;
++
++#[model]
++pub struct Order {
++    pub id: u64,
++    pub user_id: u64,
++    pub product_id: u64,
++    pub quantity: i64,
++    pub confirmed_at: Option<Timestamp>,
++    pub created_at: Timestamp,
++    pub updated_at: Timestamp,
++}
+diff --git a/src/models/product.rs b/src/models/product.rs
+new file mode 100644
+index 0000000..5034d19
+--- /dev/null
++++ b/src/models/product.rs
+@@ -0,0 +1,13 @@
++use laravel::model::model;
++use laravel::time::Timestamp;
++
++#[model]
++pub struct Product {
++    pub id: u64,
++    pub name: String,
++    /// In cents.
++    pub price: i64,
++    pub stock: i64,
++    pub created_at: Timestamp,
++    pub updated_at: Timestamp,
++}
+diff --git a/src/routes/web.rs b/src/routes/web.rs
+index 872a8bd..19507c0 100644
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,9 +1,11 @@
+ use laravel::prelude::*;
+ 
+-use crate::http::handlers::welcome;
++use crate::http::handlers::{orders, registrations, welcome};
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
++    route.post("/register", registrations::store);
++    route.post("/orders", orders::store);
+ 
+     route.fallback(async || laravel::abort(404));
+ }
+diff --git a/tests/orders.rs b/tests/orders.rs
+new file mode 100644
+index 0000000..09cd038
+--- /dev/null
++++ b/tests/orders.rs
+@@ -0,0 +1,142 @@
++use app::jobs::SendOrderConfirmation;
++use app::models::{Order, Product, User};
++use laravel::model::create;
++use laravel::queue;
++use laravel::testing::prelude::*;
++
++#[laravel::test]
++async fn an_order_takes_stock_and_queues_its_confirmation(app: Application) -> laravel::Result<()> {
++    let queue = queue::fake();
++    let user = User::factory().create().await?;
++    let product = product(3).await?;
++
++    app.post("/orders")
++        .acting_as(&user)
++        .json(json!({ "product_id": product.id, "quantity": 3 }))
++        .await
++        .assert_created();
++
++    app.assert_database_has("products", json!({ "id": product.id, "stock": 0 }))
++        .await;
++    app.assert_database_has(
++        "orders",
++        json!({ "user_id": user.id, "product_id": product.id, "quantity": 3, "confirmed_at": null }),
++    )
++    .await;
++    queue.assert_pushed_where::<SendOrderConfirmation>(|job| job.connection() == "database");
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn a_short_stock_refuses_the_order(app: Application) -> laravel::Result<()> {
++    let queue = queue::fake();
++    let user = User::factory().create().await?;
++    let product = product(2).await?;
++    let input = json!({ "product_id": product.id, "quantity": 3 });
++
++    app.post("/orders")
++        .acting_as(&user)
++        .json(input.clone())
++        .await
++        .assert_unprocessable()
++        .assert_invalid(&["quantity"]);
++
++    app.post("/orders")
++        .acting_as(&user)
++        .form(input)
++        .await
++        .assert_redirect()
++        .assert_invalid(&["quantity"]);
++
++    app.assert_database_has("products", json!({ "id": product.id, "stock": 2 }))
++        .await;
++    app.assert_database_empty("orders").await;
++    queue.assert_nothing_pushed();
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn order_input_is_validated(app: Application) -> laravel::Result<()> {
++    let user = User::factory().create().await?;
++
++    app.post("/orders")
++        .acting_as(&user)
++        .json(json!({ "product_id": 999, "quantity": 0 }))
++        .await
++        .assert_unprocessable()
++        .assert_invalid(&["product_id", "quantity"]);
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn guests_cannot_order(app: Application) -> laravel::Result<()> {
++    let product = product(1).await?;
++
++    app.post("/orders")
++        .json(json!({ "product_id": product.id, "quantity": 1 }))
++        .await
++        .assert_unauthorized();
++
++    app.assert_database_empty("orders").await;
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn the_job_confirms_the_order(app: Application) -> laravel::Result<()> {
++    let user = User::factory().create().await?;
++    let product = product(1).await?;
++    let order = create!(Order {
++        user_id: user.id,
++        product_id: product.id,
++        quantity: 1,
++    })
++    .await?;
++
++    app.job(SendOrderConfirmation { order_id: order.id })
++        .await
++        .assert_succeeded();
++
++    assert!(Order::find_or_fail(order.id).await?.confirmed_at.is_some());
++
++    Ok(())
++}
++
++#[laravel::test(app = app_with_database_queue)]
++async fn the_worker_confirms_a_queued_order(app: Application) -> laravel::Result<()> {
++    let user = User::factory().create().await?;
++    let product = product(1).await?;
++
++    app.post("/orders")
++        .acting_as(&user)
++        .json(json!({ "product_id": product.id, "quantity": 1 }))
++        .await
++        .assert_created();
++
++    app.assert_database_count("jobs", 1).await;
++    app.command("queue:work --stop-when-empty").await.assert_successful();
++
++    app.assert_database_empty("jobs").await;
++    app.assert_database_missing("orders", json!({ "confirmed_at": null }))
++        .await;
++
++    Ok(())
++}
++
++fn app_with_database_queue() -> Application {
++    app::testing::configure()
++        .with_env("QUEUE_CONNECTION", "database")
++        .create()
++}
++
++async fn product(stock: i64) -> laravel::Result<Product> {
++    create!(Product {
++        name: "Mug",
++        price: 1_200,
++        stock: stock,
++    })
++    .await
++}
+diff --git a/tests/registrations.rs b/tests/registrations.rs
+new file mode 100644
+index 0000000..9ee064c
+--- /dev/null
++++ b/tests/registrations.rs
+@@ -0,0 +1,29 @@
++use app::models::User;
++use laravel::testing::prelude::*;
++
++#[laravel::test]
++async fn registering_logs_the_new_user_in(app: Application) -> laravel::Result<()> {
++    let response = app
++        .post("/register")
++        .json(json!({ "name": "Ada", "email": "Ada@Example.com", "password": "secret-password" }))
++        .await;
++
++    let user = User::query()
++        .filter(User::email.eq("ada@example.com"))
++        .first_or_fail()
++        .await?;
++    response.assert_created().assert_authenticated_as(&user);
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn registration_input_is_validated(app: Application) {
++    app.post("/register")
++        .json(json!({ "name": "", "email": "nope", "password": "short" }))
++        .await
++        .assert_unprocessable()
++        .assert_invalid(&["name", "email", "password"]);
++
++    app.assert_database_empty("users").await;
++}

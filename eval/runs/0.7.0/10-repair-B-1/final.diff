@@ -1,0 +1,111 @@
+diff --git a/database/migrations/2026_01_02_000000_create_welcomes_table.rs b/database/migrations/2026_01_02_000000_create_welcomes_table.rs
+new file mode 100644
+index 0000000..1850086
+--- /dev/null
++++ b/database/migrations/2026_01_02_000000_create_welcomes_table.rs
+@@ -0,0 +1,12 @@
++use laravel::db::Transaction;
++
++pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("welcomes", |table| {
++            table.id();
++            table.foreign_id("subscriber_id").constrained().cascade_on_delete();
++            table.timestamp("sent_at");
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/src/http/handlers/subscribers.rs b/src/http/handlers/subscribers.rs
+index 893ac1f..00ff0f0 100644
+--- a/src/http/handlers/subscribers.rs
++++ b/src/http/handlers/subscribers.rs
+@@ -14,6 +14,10 @@ pub struct Subscribe {
+ 
+ pub async fn store(Valid(form): Valid<Subscribe>) -> laravel::Result<(StatusCode, Json<Subscriber>)> {
+     let subscriber = create!(Subscriber { email: form.email }).await?;
+-    let _ = SendWelcome { subscriber_id: subscriber.id }.dispatch();
++    SendWelcome {
++        subscriber_id: subscriber.id,
++    }
++    .dispatch()
++    .await?;
+     Ok((StatusCode::CREATED, Json(subscriber)))
+ }
+diff --git a/tests/subscribe.rs b/tests/subscribe.rs
+index 70dd718..68a2d4f 100644
+--- a/tests/subscribe.rs
++++ b/tests/subscribe.rs
+@@ -4,24 +4,65 @@ use laravel::model::create;
+ use laravel::queue;
+ use laravel::testing::prelude::*;
+ 
++fn app_with_database_queue() -> Application {
++    app::testing::configure()
++        .with_env("QUEUE_CONNECTION", "database")
++        .create()
++}
++
++#[laravel::test(app = app_with_database_queue)]
++async fn a_queue_worker_welcomes_a_new_subscriber(app: Application) -> laravel::Result<()> {
++    app.post("/subscribe")
++        .json(json!({ "email": "ada@example.com" }))
++        .await
++        .assert_created();
++
++    app.command("queue:work --stop-when-empty").await.assert_successful();
++
++    let subscriber = Subscriber::query().first_or_fail().await?;
++    app.assert_database_has("welcomes", json!({ "subscriber_id": subscriber.id }))
++        .await;
++    Ok(())
++}
++
+ #[laravel::test]
+-async fn subscribing_queues_the_welcome(app: Application) {
+-    let _ = queue::fake().only::<SendWelcome>();
++async fn subscribing_queues_the_welcome(app: Application) -> laravel::Result<()> {
++    let queue = queue::fake();
+ 
+-    app.post("/subscribe").json(json!({ "email": "ada@example.com" })).await.assert_created();
++    app.post("/subscribe")
++        .json(json!({ "email": "ada@example.com" }))
++        .await
++        .assert_created();
++
++    let subscriber = Subscriber::query().first_or_fail().await?;
++    queue.assert_pushed_times::<SendWelcome>(1);
++    queue.assert_pushed_where::<SendWelcome>(|job| job.subscriber_id == subscriber.id);
++    Ok(())
+ }
+ 
+ #[laravel::test]
+ async fn the_welcome_is_recorded(app: Application) -> laravel::Result<()> {
+-    let subscriber = create!(Subscriber { email: "ada@example.com" }).await?;
++    let subscriber = create!(Subscriber {
++        email: "ada@example.com"
++    })
++    .await?;
+ 
+-    let _ = app.job(SendWelcome { subscriber_id: subscriber.id }).await;
++    app.job(SendWelcome {
++        subscriber_id: subscriber.id,
++    })
++    .await
++    .assert_succeeded();
+ 
+-    let _ = app.assert_database_has("welcomes", json!({ "subscriber_id": subscriber.id }));
++    app.assert_database_has("welcomes", json!({ "subscriber_id": subscriber.id }))
++        .await;
+     Ok(())
+ }
+ 
+ #[laravel::test]
+ async fn the_email_must_be_valid(app: Application) {
+-    app.post("/subscribe").json(json!({ "email": "ada" })).await.assert_unprocessable().assert_invalid(&["email"]);
++    app.post("/subscribe")
++        .json(json!({ "email": "ada" }))
++        .await
++        .assert_unprocessable()
++        .assert_invalid(&["email"]);
+ }

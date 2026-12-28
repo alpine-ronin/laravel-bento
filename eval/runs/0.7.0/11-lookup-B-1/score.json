@@ -1,0 +1,28 @@
+{
+  "run": "11-lookup-B-1",
+  "cargo_calls": 10,
+  "first_attempt": "001.log (cargo test --manifest-path ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/11-lookup-B-1/project/Cargo.toml)",
+  "first_attempt_errors": 1,
+  "iterations_to_compile": 4,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 9,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 65,
+  "cost_usd": 0.6345446,
+  "input_tokens": 62,
+  "cache_read_tokens": 1641986,
+  "cache_creation_tokens": 68283,
+  "output_tokens": 19709,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 12,
+  "mcp_calls": {}
+}

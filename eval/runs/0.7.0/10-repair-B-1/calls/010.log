@@ -1,0 +1,26 @@
+args: fmt --check
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-1/project
+time: 2026-12-28T09:32:55+01:00
+exit: 1
+--- status
+ M src/http/handlers/subscribers.rs
+ M src/jobs/send_welcome.rs
+ M tests/subscribe.rs
+?? database/migrations/2026_01_02_000000_create_welcomes_table.rs
+--- diff
+ src/http/handlers/subscribers.rs |  6 ++++-
+ src/jobs/send_welcome.rs         |  6 ++++-
+ tests/subscribe.rs               | 57 +++++++++++++++++++++++++++++++++++-----
+ 3 files changed, 60 insertions(+), 9 deletions(-)
+--- output
+Diff in ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-1/project/tests/subscribe.rs:17:
+         .await
+         .assert_created();
+ 
+[31m-    app.command("queue:work --stop-when-empty")
+(B[m[31m-        .await
+(B[m[31m-        .assert_successful();
+(B[m[32m+    app.command("queue:work --stop-when-empty").await.assert_successful();
+(B[m 
+     let subscriber = Subscriber::query().first_or_fail().await?;
+     app.assert_database_has("welcomes", json!({ "subscriber_id": subscriber.id }))

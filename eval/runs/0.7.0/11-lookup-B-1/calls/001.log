@@ -1,0 +1,54 @@
+args: test --manifest-path ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/11-lookup-B-1/project/Cargo.toml
+cwd: ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/docs
+time: 2026-12-28T09:32:32+01:00
+exit: 101
+--- status
+ M .env.example
+ M src/config/services.rs
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/routes/api.rs
+ M src/routes/web.rs
+ M src/testing.rs
+?? src/http/handlers/rate_links.rs
+?? src/http/handlers/rates.rs
+?? src/http/handlers/shared_rates.rs
+?? src/services/
+?? tests/rates.rs
+--- diff
+ .env.example             | 2 ++
+ src/config/services.rs   | 6 ++++++
+ src/http/handlers/mod.rs | 3 +++
+ src/lib.rs               | 1 +
+ src/routes/api.rs        | 4 ++++
+ src/routes/web.rs        | 6 +++++-
+ src/testing.rs           | 1 +
+ 7 files changed, 22 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/11-lookup-B-1/project)
+error[E0382]: borrow of moved value: `response`
+   --> src/services/rates.rs:38:8
+    |
+ 34 |     let response = ask(provider, currency).await?;
+    |         -------- move occurs because `response` has type `laravel::http::client::Response`, which does not implement the `Copy` trait
+ 35 |     laravel::abort_if(response.status() == 404, 404)?;
+ 36 |     response.ensure_successful()?;
+    |              ------------------- `response` moved due to this method call
+ 37 |
+ 38 |     Ok(response.json::<Quote>()?.rate)
+    |        ^^^^^^^^ value borrowed here after move
+    |
+note: `laravel::http::client::Response::ensure_successful` takes ownership of the receiver `self`, which moves `response`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-client-0.7.0/src/http/client/response.rs:132:30
+    |
+132 |     pub fn ensure_successful(self) -> Result<Self, Error> {
+    |                              ^^^^
+help: you can `clone` the value and consume it, but this might not be your desired behavior
+    |
+ 36 |     response.clone().ensure_successful()?;
+    |             ++++++++
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `laravel-rust-skeleton` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `laravel-rust-skeleton` (lib) due to 1 previous error

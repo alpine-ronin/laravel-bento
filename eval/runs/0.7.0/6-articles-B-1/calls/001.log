@@ -1,0 +1,49 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-1/project
+time: 2026-12-28T09:25:34+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_articles_table.rs
+?? src/http/handlers/articles.rs
+?? src/http/handlers/published_articles.rs
+?? src/http/middleware/force_json.rs
+?? src/models/article.rs
+?? tests/articles.rs
+--- diff
+ src/http/handlers/mod.rs   |  2 ++
+ src/http/middleware/mod.rs |  2 ++
+ src/models/mod.rs          |  2 ++
+ src/routes/web.rs          | 12 +++++++++++-
+ 4 files changed, 17 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-1/project)
+error[E0255]: the name `force_json` is defined multiple times
+ --> src/http/middleware/mod.rs:7:9
+  |
+1 | mod force_json;
+  | --------------- previous definition of the module `force_json` here
+...
+7 | pub use force_json::force_json;
+  |         ^^^^^^^^^^^^^^^^^^^^^^ `force_json` reimported here
+  |
+  = note: `force_json` must be defined only once in the type namespace of this module
+help: you can use `as` to change the binding name of the import
+  |
+7 | pub use force_json::force_json as other_force_json;
+  |                                +++++++++++++++++++
+
+error[E0425]: cannot find type `Auth` in this scope
+  --> src/http/handlers/articles.rs:77:25
+   |
+77 | pub async fn show(auth: Auth<User>, article: Article) -> laravel::Result<Json<ArticleResource>> {
+   |                         ^^^^ not found in this scope
+
+Some errors have detailed explanations: E0255, E0425.
+For more information about an error, try `rustc --explain E0255`.
+error: could not compile `laravel-rust-skeleton` (lib test) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `laravel-rust-skeleton` (lib) due to 2 previous errors

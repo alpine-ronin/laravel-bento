@@ -1,0 +1,31 @@
+args: clippy --all-targets
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-2/project
+time: 2026-12-28T09:37:15+01:00
+exit: 0
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_hook_calls_table.rs
+?? src/http/handlers/admin/
+?? src/http/handlers/hook_calls.rs
+?? src/models/hook_call.rs
+?? src/routes/hooks.rs
+?? tests/hooks.rs
+--- diff
+ src/app.rs                 |  5 ++++-
+ src/http/handlers/mod.rs   |  2 ++
+ src/http/middleware/mod.rs | 11 +++++++++++
+ src/models/mod.rs          |  2 ++
+ src/routes/mod.rs          |  1 +
+ src/routes/web.rs          |  8 +++++++-
+ 6 files changed, 27 insertions(+), 2 deletions(-)
+--- output
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-2/project)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.91s

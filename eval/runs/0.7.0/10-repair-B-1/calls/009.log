@@ -1,0 +1,18 @@
+args: clippy --all-targets
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-1/project
+time: 2026-12-28T09:32:55+01:00
+exit: 0
+--- status
+ M src/http/handlers/subscribers.rs
+ M src/jobs/send_welcome.rs
+ M tests/subscribe.rs
+?? database/migrations/2026_01_02_000000_create_welcomes_table.rs
+--- diff
+ src/http/handlers/subscribers.rs |  6 ++++-
+ src/jobs/send_welcome.rs         |  6 ++++-
+ tests/subscribe.rs               | 57 +++++++++++++++++++++++++++++++++++-----
+ 3 files changed, 60 insertions(+), 9 deletions(-)
+--- output
+    Blocking waiting for file lock on package cache
+    Checking laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-1/project)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.05s

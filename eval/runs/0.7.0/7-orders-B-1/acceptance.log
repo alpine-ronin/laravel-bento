@@ -1,0 +1,17 @@
+    Blocking waiting for file lock on package cache
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.37s
+     Running tests/acceptance.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/5611a21c5710031f/out/acceptance-5611a21c5710031f)
+
+running 8 tests
+test guests_cannot_order ... ok
+test registration_is_validated ... ok
+test a_short_stock_sends_the_form_back_with_the_error ... ok
+test a_new_user_orders_straight_away ... ok
+test an_order_takes_stock_and_queues_one_confirmation ... ok
+test a_short_stock_refuses_the_order ... ok
+test order_input_is_validated ... ok
+test the_worker_confirms_the_order ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+

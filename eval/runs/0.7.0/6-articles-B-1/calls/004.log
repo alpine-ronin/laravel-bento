@@ -1,0 +1,22 @@
+args: fmt
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-1/project
+time: 2026-12-28T09:25:58+01:00
+exit: 0
+--- status
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_articles_table.rs
+?? src/http/handlers/articles.rs
+?? src/http/handlers/published_articles.rs
+?? src/http/middleware/force_json.rs
+?? src/models/article.rs
+?? tests/articles.rs
+--- diff
+ src/http/handlers/mod.rs   |  2 ++
+ src/http/middleware/mod.rs |  2 ++
+ src/models/mod.rs          |  2 ++
+ src/routes/web.rs          | 12 +++++++++++-
+ 4 files changed, 17 insertions(+), 1 deletion(-)
+--- output

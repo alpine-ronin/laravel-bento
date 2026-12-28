@@ -1,0 +1,18 @@
+    Blocking waiting for file lock on package cache
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/11-lookup-B-1/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.59s
+     Running tests/acceptance.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/5611a21c5710031f/out/acceptance-5611a21c5710031f)
+
+running 9 tests
+test a_link_stops_after_thirty_minutes ... ok
+test a_changed_or_missing_link_is_refused ... ok
+test a_rate_is_returned ... ok
+test an_unknown_currency_is_not_found ... ok
+test a_rate_is_kept_for_ten_minutes ... ok
+test a_link_shows_the_rate_to_anyone ... ok
+test a_failure_is_not_kept ... ok
+test a_failing_provider_is_asked_again ... ok
+test it_gives_up_after_three_requests ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+

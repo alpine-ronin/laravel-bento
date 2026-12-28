@@ -1,0 +1,28 @@
+{
+  "run": "8-webhooks-B-1",
+  "cargo_calls": 13,
+  "first_attempt": "002.log (cargo test)",
+  "first_attempt_errors": 1,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 10,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 62,
+  "cost_usd": 0.7919839000000001,
+  "input_tokens": 56,
+  "cache_read_tokens": 1751279,
+  "cache_creation_tokens": 87811,
+  "output_tokens": 26550,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 6,
+  "mcp_calls": {}
+}

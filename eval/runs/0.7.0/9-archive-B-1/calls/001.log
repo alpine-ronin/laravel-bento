@@ -1,0 +1,11 @@
+args: fmt
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/9-archive-B-1/project
+time: 2026-12-28T09:28:35+01:00
+exit: 0
+--- status
+?? database/migrations/2026_12_28_000000_create_posts_table.rs
+?? src/console/archive_posts.rs
+?? src/models/post.rs
+?? tests/archive_posts.rs
+--- diff
+--- output

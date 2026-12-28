@@ -1,0 +1,338 @@
+diff --git a/database/migrations/2026_12_28_000000_create_hook_calls_table.rs b/database/migrations/2026_12_28_000000_create_hook_calls_table.rs
+new file mode 100644
+index 0000000..bffc7c4
+--- /dev/null
++++ b/database/migrations/2026_12_28_000000_create_hook_calls_table.rs
+@@ -0,0 +1,13 @@
++use laravel::db::Transaction;
++
++pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .create("hook_calls", |table| {
++            table.id();
++            table.string("method");
++            table.text("path");
++            table.binary("body");
++            table.timestamps();
++        })
++        .await
++}
+diff --git a/src/app.rs b/src/app.rs
+index 716a23a..4e15726 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -1,7 +1,8 @@
+ use laravel::foundation::ApplicationBuilder;
++use laravel::http::middleware::SpoofMethods;
+ use laravel::{Application, inertia, model};
+ 
+-use crate::http::middleware::{HandleInertiaRequests, example_middleware};
++use crate::http::middleware::{HandleInertiaRequests, example_middleware, spoof_methods};
+ use crate::models::User;
+ use crate::routes;
+ 
+@@ -19,9 +20,11 @@ pub fn configure() -> ApplicationBuilder {
+                 .web(routes::web::routes)
+                 .api(routes::api::routes)
+                 .channels(routes::channels::routes)
++                .routes(routes::hooks::routes)
+                 .health("/up");
+         })
+         .with_middleware(|middleware, _| {
++            middleware.remove::<SpoofMethods>().append(spoof_methods);
+             middleware.web(|web| {
+                 web.append(inertia::middleware(HandleInertiaRequests))
+                     .append(example_middleware);
+diff --git a/src/http/handlers/admin/hook_calls.rs b/src/http/handlers/admin/hook_calls.rs
+new file mode 100644
+index 0000000..d73ee08
+--- /dev/null
++++ b/src/http/handlers/admin/hook_calls.rs
+@@ -0,0 +1,17 @@
++use laravel::http::StatusCode;
++use laravel::prelude::*;
++
++use crate::models::HookCall;
++
++pub async fn index() -> laravel::Result<Json<Vec<HookCall>>> {
++    let calls = HookCall::query().latest(HookCall::id).get().await?;
++
++    Ok(Json(calls))
++}
++
++pub async fn destroy(request: Request) -> laravel::Result<StatusCode> {
++    let call: HookCall = request.model("call").await?;
++    call.delete().await?;
++
++    Ok(StatusCode::NO_CONTENT)
++}
+diff --git a/src/http/handlers/admin/mod.rs b/src/http/handlers/admin/mod.rs
+new file mode 100644
+index 0000000..509cf0f
+--- /dev/null
++++ b/src/http/handlers/admin/mod.rs
+@@ -0,0 +1 @@
++pub mod hook_calls;
+diff --git a/src/http/handlers/hook_calls.rs b/src/http/handlers/hook_calls.rs
+new file mode 100644
+index 0000000..33c90a2
+--- /dev/null
++++ b/src/http/handlers/hook_calls.rs
+@@ -0,0 +1,23 @@
++use laravel::axum::body::Bytes;
++use laravel::http::{Method, StatusCode};
++use laravel::model::create;
++use laravel::prelude::*;
++
++use crate::models::HookCall;
++
++// Takes the raw bytes: `Request` would parse the body, rejecting invalid JSON and consuming multipart...
++pub async fn store(method: Method, Params(path): Params<String>, body: Bytes) -> laravel::Result<StatusCode> {
++    // A `GET` route answers `HEAD` too...
++    if method == Method::HEAD {
++        return Ok(StatusCode::METHOD_NOT_ALLOWED);
++    }
++
++    create!(HookCall {
++        method: method.to_string(),
++        path: path,
++        body: body.to_vec(),
++    })
++    .await?;
++
++    Ok(StatusCode::ACCEPTED)
++}
+diff --git a/src/http/handlers/mod.rs b/src/http/handlers/mod.rs
+index 3d8b2be..3c1a1a1 100644
+--- a/src/http/handlers/mod.rs
++++ b/src/http/handlers/mod.rs
+@@ -1 +1,3 @@
++pub mod admin;
++pub mod hook_calls;
+ pub mod welcome;
+diff --git a/src/http/middleware/mod.rs b/src/http/middleware/mod.rs
+index f60876d..78867af 100644
+--- a/src/http/middleware/mod.rs
++++ b/src/http/middleware/mod.rs
+@@ -1,5 +1,6 @@
+ mod handle_inertia_requests;
+ 
++use laravel::http::middleware::SpoofMethods;
+ use laravel::http::{Next, middleware};
+ use laravel::prelude::*;
+ 
+@@ -9,3 +10,13 @@ pub use handle_inertia_requests::HandleInertiaRequests;
+ pub async fn example_middleware(request: Request, next: Next) -> Response {
+     next.run(request).await
+ }
++
++/// Laravel's method spoofing, except on hooks, which record the method the caller sent.
++#[middleware]
++pub async fn spoof_methods(request: Request, next: Next) -> laravel::Result<Response> {
++    if request.path().starts_with("/hooks/") {
++        return Ok(next.run(request).await);
++    }
++
++    SpoofMethods.handle(request, next).await
++}
+diff --git a/src/models/hook_call.rs b/src/models/hook_call.rs
+new file mode 100644
+index 0000000..e5766e7
+--- /dev/null
++++ b/src/models/hook_call.rs
+@@ -0,0 +1,20 @@
++use laravel::model::model;
++use laravel::time::Timestamp;
++use serde::Serializer;
++
++#[model]
++pub struct HookCall {
++    pub id: u64,
++    pub method: String,
++    pub path: String,
++    #[serde(serialize_with = "as_text")]
++    pub body: Vec<u8>,
++    #[serde(skip)]
++    pub created_at: Timestamp,
++    #[serde(skip)]
++    pub updated_at: Timestamp,
++}
++
++fn as_text<S: Serializer>(body: &[u8], serializer: S) -> Result<S::Ok, S::Error> {
++    serializer.serialize_str(&String::from_utf8_lossy(body))
++}
+diff --git a/src/models/mod.rs b/src/models/mod.rs
+index 4cea044..dfdced2 100644
+--- a/src/models/mod.rs
++++ b/src/models/mod.rs
+@@ -1,3 +1,5 @@
++mod hook_call;
+ mod user;
+ 
++pub use hook_call::HookCall;
+ pub use user::{User, UserFactory};
+diff --git a/src/routes/hooks.rs b/src/routes/hooks.rs
+new file mode 100644
+index 0000000..6931608
+--- /dev/null
++++ b/src/routes/hooks.rs
+@@ -0,0 +1,12 @@
++use laravel::http::Method;
++use laravel::prelude::*;
++
++use crate::http::handlers::hook_calls;
++
++pub fn routes(route: &mut Router) {
++    route.on(
++        &[Method::GET, Method::POST, Method::PUT, Method::PATCH, Method::DELETE],
++        "/hooks/{*path}",
++        hook_calls::store,
++    );
++}
+diff --git a/src/routes/mod.rs b/src/routes/mod.rs
+index ea94a88..7754a55 100644
+--- a/src/routes/mod.rs
++++ b/src/routes/mod.rs
+@@ -1,3 +1,4 @@
+ pub mod api;
+ pub mod channels;
++pub mod hooks;
+ pub mod web;
+diff --git a/src/routes/web.rs b/src/routes/web.rs
+index 872a8bd..f815158 100644
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,9 +1,15 @@
++use laravel::auth::Authenticate;
+ use laravel::prelude::*;
+ 
+-use crate::http::handlers::welcome;
++use crate::http::handlers::{admin, welcome};
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
+ 
++    route.middleware(Authenticate).prefix("/admin").group(|route| {
++        route.get("/hooks", admin::hook_calls::index);
++        route.delete("/hooks/{call}", admin::hook_calls::destroy);
++    });
++
+     route.fallback(async || laravel::abort(404));
+ }
+diff --git a/tests/hooks.rs b/tests/hooks.rs
+new file mode 100644
+index 0000000..466e792
+--- /dev/null
++++ b/tests/hooks.rs
+@@ -0,0 +1,111 @@
++use app::models::{HookCall, User};
++use laravel::http::Method;
++use laravel::testing::prelude::*;
++
++async fn recorded() -> laravel::Result<HookCall> {
++    HookCall::query().latest(HookCall::id).first_or_fail().await
++}
++
++#[laravel::test]
++async fn every_method_is_recorded_with_its_path(app: Application) -> laravel::Result<()> {
++    for method in [Method::GET, Method::POST, Method::PUT, Method::PATCH, Method::DELETE] {
++        app.request(method.clone(), "/hooks/billing/eu/invoices")
++            .await
++            .assert_status(202);
++
++        let call = recorded().await?;
++        assert_eq!(call.method, method.as_str());
++        assert_eq!(call.path, "billing/eu/invoices");
++        assert!(call.body.is_empty());
++    }
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn bodies_are_stored_byte_for_byte(app: Application) -> laravel::Result<()> {
++    let multipart = "--x\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\nPUT\r\n--x--\r\n";
++    let bodies: [(&str, &[u8]); 5] = [
++        ("application/json", b"  {\"name\": \"  Taylor \", \"note\": \"\"}\n"),
++        ("application/json", b"{not json"),
++        ("application/x-www-form-urlencoded", b"_method=DELETE&name=++Taylor++"),
++        ("multipart/form-data; boundary=x", multipart.as_bytes()),
++        ("application/octet-stream", &[0, 159, 146, 150]),
++    ];
++
++    for (content_type, body) in bodies {
++        app.post("/hooks/github")
++            .header("content-type", content_type)
++            .body(body.to_vec())
++            .await
++            .assert_status(202);
++
++        let call = recorded().await?;
++        assert_eq!(call.method, "POST");
++        assert_eq!(call.body, body);
++    }
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn a_method_override_does_not_change_the_recorded_method(app: Application) -> laravel::Result<()> {
++    app.post("/hooks/github?_method=PATCH")
++        .header("x-http-method-override", "DELETE")
++        .await
++        .assert_status(202);
++
++    assert_eq!(recorded().await?.method, "POST");
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn only_hook_urls_and_methods_record_calls(app: Application) {
++    app.post("/hooks").await.assert_not_found();
++    app.request(Method::HEAD, "/hooks/github").await.assert_status(405);
++    app.request(Method::OPTIONS, "/hooks/github").await;
++
++    app.assert_database_empty("hook_calls").await;
++}
++
++#[laravel::test]
++async fn guests_cannot_list_or_delete_calls(app: Application) {
++    app.post("/hooks/github").await.assert_status(202);
++
++    app.get("/admin/hooks").await.assert_unauthorized();
++    app.delete("/admin/hooks/1").await.assert_unauthorized();
++
++    app.assert_database_count("hook_calls", 1).await;
++}
++
++#[laravel::test]
++async fn users_see_the_latest_calls_first(app: Application) -> laravel::Result<()> {
++    let user = User::factory().create().await?;
++    app.post("/hooks/first").body("one").await.assert_status(202);
++    app.put("/hooks/second/part").body("two").await.assert_status(202);
++
++    app.get("/admin/hooks")
++        .acting_as(&user)
++        .await
++        .assert_ok()
++        .assert_exact_json(json!([
++            { "id": 2, "method": "PUT", "path": "second/part", "body": "two" },
++            { "id": 1, "method": "POST", "path": "first", "body": "one" },
++        ]));
++
++    Ok(())
++}
++
++#[laravel::test]
++async fn users_delete_a_call(app: Application) -> laravel::Result<()> {
++    let user = User::factory().create().await?;
++    app.post("/hooks/github").await.assert_status(202);
++
++    app.delete("/admin/hooks/1").acting_as(&user).await.assert_no_content();
++    app.delete("/admin/hooks/1").acting_as(&user).await.assert_not_found();
++
++    app.assert_database_empty("hook_calls").await;
++
++    Ok(())
++}

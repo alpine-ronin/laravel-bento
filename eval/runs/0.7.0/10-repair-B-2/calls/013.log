@@ -1,0 +1,15 @@
+args: clippy --all-targets
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-2/project
+time: 2026-12-28T11:01:09+01:00
+exit: 0
+--- status
+ M src/http/handlers/subscribers.rs
+ M tests/subscribe.rs
+?? database/migrations/2026_01_02_000000_create_welcomes_table.rs
+--- diff
+ src/http/handlers/subscribers.rs |  2 +-
+ tests/subscribe.rs               | 31 ++++++++++++++++++++++++++++---
+ 2 files changed, 29 insertions(+), 4 deletions(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/10-repair-B-2/project)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.89s

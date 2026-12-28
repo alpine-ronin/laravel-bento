@@ -1,0 +1,46 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-1/project
+time: 2026-12-28T09:29:48+01:00
+exit: 101
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_hook_calls_table.rs
+?? src/http/handlers/hook_calls.rs
+?? src/http/middleware/spoof_methods_outside_hooks.rs
+?? src/models/hook_call.rs
+?? src/routes/hooks.rs
+?? tests/hooks.rs
+--- diff
+ src/app.rs                 | 6 +++++-
+ src/http/handlers/mod.rs   | 1 +
+ src/http/middleware/mod.rs | 2 ++
+ src/models/mod.rs          | 2 ++
+ src/routes/mod.rs          | 1 +
+ src/routes/web.rs          | 8 +++++++-
+ 6 files changed, 18 insertions(+), 2 deletions(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-1/project)
+error[E0255]: the name `spoof_methods_outside_hooks` is defined multiple times
+ --> src/http/middleware/mod.rs:8:9
+  |
+2 | mod spoof_methods_outside_hooks;
+  | -------------------------------- previous definition of the module `spoof_methods_outside_hooks` here
+...
+8 | pub use spoof_methods_outside_hooks::spoof_methods_outside_hooks;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `spoof_methods_outside_hooks` reimported here
+  |
+  = note: `spoof_methods_outside_hooks` must be defined only once in the type namespace of this module
+help: you can use `as` to change the binding name of the import
+  |
+8 | pub use spoof_methods_outside_hooks::spoof_methods_outside_hooks as other_spoof_methods_outside_hooks;
+  |                                                                  ++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0255`.
+error: could not compile `laravel-rust-skeleton` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `laravel-rust-skeleton` (lib test) due to 1 previous error

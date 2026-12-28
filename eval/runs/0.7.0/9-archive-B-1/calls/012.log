@@ -1,0 +1,26 @@
+args: test --test tmp_smoke
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/9-archive-B-1/project
+time: 2026-12-28T09:30:22+01:00
+exit: 0
+--- status
+ M src/console/mod.rs
+ M src/models/mod.rs
+?? database/migrations/2026_12_28_000000_create_posts_table.rs
+?? src/console/archive_posts.rs
+?? src/models/post.rs
+?? tests/archive_posts.rs
+?? tests/tmp_smoke.rs
+--- diff
+ src/console/mod.rs | 2 ++
+ src/models/mod.rs  | 2 ++
+ 2 files changed, 4 insertions(+)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/9-archive-B-1/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.74s
+     Running tests/tmp_smoke.rs (~/workspace/alpine-ronin/bento/eval/.target/B-2/build/debug/build/laravel-rust-skeleton/f965e49472e7dd9b/out/tmp_smoke-f965e49472e7dd9b)
+
+running 1 test
+test real_script_with_a_large_backlog ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.12s
+

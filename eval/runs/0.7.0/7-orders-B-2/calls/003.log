@@ -1,0 +1,176 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-2/project
+time: 2026-12-28T09:35:19+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_products_table.rs
+?? database/migrations/2026_12_28_000001_create_orders_table.rs
+?? src/http/handlers/orders.rs
+?? src/http/handlers/registrations.rs
+?? src/jobs/
+?? src/models/order.rs
+?? src/models/product.rs
+?? tests/orders.rs
+?? tests/registrations.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-2/project)
+error[E0425]: cannot find function `min` in this scope
+  --> src/http/handlers/orders.rs:14:26
+   |
+14 |     #[validate(required, min(1))]
+   |                          ^^^ not found in this scope
+   |
+help: consider importing this function
+   |
+ 1 + use std::cmp::min;
+   |
+
+error[E0425]: cannot find type `Auth` in this scope
+  --> src/http/handlers/registrations.rs:19:44
+   |
+19 | pub async fn store(request: Request, auth: Auth<User>, Valid(form): Valid<Registration>) -> laravel::Result<Response> {
+   |                                            ^^^^ not found in this scope
+
+error[E0599]: no method named `gte` found for struct `laravel::model::Column<M, T>` in the current scope
+  --> src/http/handlers/orders.rs:40:36
+   |
+40 |             .filter(Product::stock.gte(form.quantity))
+   |                                    ^^^
+   |
+help: there is a method `ge` with a similar name
+   |
+40 -             .filter(Product::stock.gte(form.quantity))
+40 +             .filter(Product::stock.ge(form.quantity))
+   |
+
+error[E0277]: this function can't handle requests
+   --> src/routes/web.rs:7:29
+    |
+  7 |     route.post("/register", registrations::store);
+    |           ----              ^^^^^^^^^^^^^^^^^^^^ not a handler
+    |           |
+    |           required by a bound introduced by this call
+    |
+    = help: the trait `laravel::routing::Handler<_>` is not implemented for fn item `fn(Request, {type error}, Valid<Registration>) -> _ {store}`
+    = note: an argument that reads the request body, such as `Valid<T>`, `ValidRequest<T>`, `Json<T>` or `Request`, must be the last argument
+    = note: every argument must be an extractor, such as `Inject<T>`, `Params<T>`, `Session` or `Auth<T>`, and the handler must be async and return a response
+    = note: add `#[laravel::routing::debug_handler]` to the handler to see which part is wrong
+help: the trait `laravel::routing::Handler<(laravel::broadcast::Channels,)>` is implemented for `laravel::broadcast::Channels`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.7.0/src/broadcast/channels.rs:333:1
+    |
+333 | impl crate::routing::Handler<(Channels,)> for Channels {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `laravel::prelude::Router::post`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.7.0/src/routing/router.rs:110:12
+    |
+ 95 | impl Router {
+...
+108 |     pub fn post<H, T>(&mut self, uri: &str, handler: H) -> &mut Route
+109 |     where
+110 |         H: Handler<T>,
+    |            ^^^^^^^^^^ required by this bound in `Router::post`
+    = note: the full name for the type has been written to '~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/40f4577b3059636b/out/app-40f4577b3059636b.long-type-2732648036493777279.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: this function can't handle requests
+   --> src/routes/web.rs:8:27
+    |
+  8 |     route.post("/orders", orders::store);
+    |           ----            ^^^^^^^^^^^^^ not a handler
+    |           |
+    |           required by a bound introduced by this call
+    |
+    = help: the trait `laravel::routing::Handler<_>` is not implemented for fn item `fn(Request, Authenticated<User>, Valid<NewOrder>) -> _ {store}`
+    = note: an argument that reads the request body, such as `Valid<T>`, `ValidRequest<T>`, `Json<T>` or `Request`, must be the last argument
+    = note: every argument must be an extractor, such as `Inject<T>`, `Params<T>`, `Session` or `Auth<T>`, and the handler must be async and return a response
+    = note: add `#[laravel::routing::debug_handler]` to the handler to see which part is wrong
+help: the trait `laravel::routing::Handler<(laravel::broadcast::Channels,)>` is implemented for `laravel::broadcast::Channels`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.7.0/src/broadcast/channels.rs:333:1
+    |
+333 | impl crate::routing::Handler<(Channels,)> for Channels {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `laravel::prelude::Router::post`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.7.0/src/routing/router.rs:110:12
+    |
+ 95 | impl Router {
+...
+108 |     pub fn post<H, T>(&mut self, uri: &str, handler: H) -> &mut Route
+109 |     where
+110 |         H: Handler<T>,
+    |            ^^^^^^^^^^ required by this bound in `Router::post`
+    = note: the full name for the type has been written to '~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/40f4577b3059636b/out/app-40f4577b3059636b.long-type-903082244708483054.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: this function can't handle requests
+   --> src/routes/web.rs:7:29
+    |
+  7 |     route.post("/register", registrations::store);
+    |           ----              ^^^^^^^^^^^^^^^^^^^^ not a handler
+    |           |
+    |           required by a bound introduced by this call
+    |
+    = help: the trait `laravel::routing::Handler<_>` is not implemented for fn item `fn(Request, {type error}, Valid<Registration>) -> _ {store}`
+    = note: an argument that reads the request body, such as `Valid<T>`, `ValidRequest<T>`, `Json<T>` or `Request`, must be the last argument
+    = note: every argument must be an extractor, such as `Inject<T>`, `Params<T>`, `Session` or `Auth<T>`, and the handler must be async and return a response
+    = note: add `#[laravel::routing::debug_handler]` to the handler to see which part is wrong
+help: the trait `laravel::routing::Handler<(laravel::broadcast::Channels,)>` is implemented for `laravel::broadcast::Channels`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.7.0/src/broadcast/channels.rs:333:1
+    |
+333 | impl crate::routing::Handler<(Channels,)> for Channels {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `laravel::prelude::Router::post`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.7.0/src/routing/router.rs:110:12
+    |
+ 95 | impl Router {
+...
+108 |     pub fn post<H, T>(&mut self, uri: &str, handler: H) -> &mut Route
+109 |     where
+110 |         H: Handler<T>,
+    |            ^^^^^^^^^^ required by this bound in `Router::post`
+    = note: the full name for the type has been written to '~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1389eb8e1b0965e4/out/app-1389eb8e1b0965e4.long-type-15806922622861892687.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: this function can't handle requests
+   --> src/routes/web.rs:8:27
+    |
+  8 |     route.post("/orders", orders::store);
+    |           ----            ^^^^^^^^^^^^^ not a handler
+    |           |
+    |           required by a bound introduced by this call
+    |
+    = help: the trait `laravel::routing::Handler<_>` is not implemented for fn item `fn(Request, Authenticated<User>, Valid<NewOrder>) -> _ {store}`
+    = note: an argument that reads the request body, such as `Valid<T>`, `ValidRequest<T>`, `Json<T>` or `Request`, must be the last argument
+    = note: every argument must be an extractor, such as `Inject<T>`, `Params<T>`, `Session` or `Auth<T>`, and the handler must be async and return a response
+    = note: add `#[laravel::routing::debug_handler]` to the handler to see which part is wrong
+help: the trait `laravel::routing::Handler<(laravel::broadcast::Channels,)>` is implemented for `laravel::broadcast::Channels`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.7.0/src/broadcast/channels.rs:333:1
+    |
+333 | impl crate::routing::Handler<(Channels,)> for Channels {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `laravel::prelude::Router::post`
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-http-0.7.0/src/routing/router.rs:110:12
+    |
+ 95 | impl Router {
+...
+108 |     pub fn post<H, T>(&mut self, uri: &str, handler: H) -> &mut Route
+109 |     where
+110 |         H: Handler<T>,
+    |            ^^^^^^^^^^ required by this bound in `Router::post`
+    = note: the full name for the type has been written to '~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1389eb8e1b0965e4/out/app-1389eb8e1b0965e4.long-type-10320115369240918653.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+Some errors have detailed explanations: E0277, E0425, E0599.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `laravel-rust-skeleton` (lib) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `laravel-rust-skeleton` (lib test) due to 5 previous errors

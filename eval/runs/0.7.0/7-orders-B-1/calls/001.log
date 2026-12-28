@@ -1,0 +1,78 @@
+args: check --all-targets
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project
+time: 2026-12-28T09:29:18+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_products_table.rs
+?? database/migrations/2026_12_28_000001_create_orders_table.rs
+?? src/http/handlers/orders.rs
+?? src/http/handlers/users.rs
+?? src/jobs/
+?? src/models/order.rs
+?? src/models/product.rs
+?? tests/orders.rs
+?? tests/register.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project)
+error[E0425]: cannot find function `min` in this scope
+  --> src/http/handlers/orders.rs:15:26
+   |
+15 |     #[validate(required, min(1))]
+   |                          ^^^ not found in this scope
+   |
+help: consider importing this function
+   |
+ 1 + use std::cmp::min;
+   |
+
+error[E0599]: no method named `unsigned_big_integer` found for mutable reference `&mut Blueprint` in the current scope
+ --> ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/database/migrations/2026_12_28_000000_create_products_table.rs:8:19
+  |
+8 |             table.unsigned_big_integer("price");
+  |                   ^^^^^^^^^^^^^^^^^^^^
+  |
+help: there is a method `big_integer` with a similar name
+  |
+8 -             table.unsigned_big_integer("price");
+8 +             table.big_integer("price");
+  |
+
+error[E0599]: no method named `unsigned_integer` found for mutable reference `&mut Blueprint` in the current scope
+ --> ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/database/migrations/2026_12_28_000000_create_products_table.rs:9:19
+  |
+9 |             table.unsigned_integer("stock");
+  |                   ^^^^^^^^^^^^^^^^
+  |
+help: there is a method `big_integer` with a similar name
+  |
+9 -             table.unsigned_integer("stock");
+9 +             table.big_integer("stock");
+  |
+
+error[E0599]: no method named `unsigned_integer` found for mutable reference `&mut Blueprint` in the current scope
+ --> ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-1/project/database/migrations/2026_12_28_000001_create_orders_table.rs:9:19
+  |
+9 |             table.unsigned_integer("quantity");
+  |                   ^^^^^^^^^^^^^^^^
+  |
+help: there is a method `big_integer` with a similar name
+  |
+9 -             table.unsigned_integer("quantity");
+9 +             table.big_integer("quantity");
+  |
+
+Some errors have detailed explanations: E0425, E0599.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `laravel-rust-skeleton` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `laravel-rust-skeleton` (lib test) due to 4 previous errors

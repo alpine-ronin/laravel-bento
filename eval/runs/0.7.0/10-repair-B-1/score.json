@@ -1,0 +1,28 @@
+{
+  "run": "10-repair-B-1",
+  "cargo_calls": 12,
+  "first_attempt": "002.log (cargo test)",
+  "first_attempt_errors": 0,
+  "iterations_to_compile": 1,
+  "hallucination_candidates": [],
+  "agent_tests": {
+    "passed": 6,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 6,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 36,
+  "cost_usd": 0.4274187,
+  "input_tokens": 46,
+  "cache_read_tokens": 991707,
+  "cache_creation_tokens": 51434,
+  "output_tokens": 12242,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 9,
+  "mcp_calls": {}
+}

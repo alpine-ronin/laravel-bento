@@ -1,0 +1,31 @@
+{
+  "run": "8-webhooks-B-2",
+  "cargo_calls": 12,
+  "first_attempt": "001.log (cargo test)",
+  "first_attempt_errors": 3,
+  "iterations_to_compile": 2,
+  "hallucination_candidates": [
+    "the method `is` exists for struct `laravel::http::Request`, but its trait bounds were not satisfied",
+    "unresolved import `crate::models::HookCall`"
+  ],
+  "agent_tests": {
+    "passed": 9,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 10,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 64,
+  "cost_usd": 0.761394,
+  "input_tokens": 68,
+  "cache_read_tokens": 2029160,
+  "cache_creation_tokens": 81443,
+  "output_tokens": 23257,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 8,
+  "mcp_calls": {}
+}

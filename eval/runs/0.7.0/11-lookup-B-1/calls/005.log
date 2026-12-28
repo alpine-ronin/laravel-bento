@@ -1,0 +1,73 @@
+args: test --manifest-path ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/11-lookup-B-1/project/Cargo.toml
+cwd: ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/docs
+time: 2026-12-28T09:32:56+01:00
+exit: 0
+--- status
+ M .env.example
+ M src/config/services.rs
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/routes/api.rs
+ M src/routes/web.rs
+ M src/testing.rs
+?? src/http/handlers/rate_links.rs
+?? src/http/handlers/rates.rs
+?? src/http/handlers/shared_rates.rs
+?? src/services/
+?? tests/rates.rs
+--- diff
+ .env.example             | 2 ++
+ src/config/services.rs   | 6 ++++++
+ src/http/handlers/mod.rs | 3 +++
+ src/lib.rs               | 1 +
+ src/routes/api.rs        | 4 ++++
+ src/routes/web.rs        | 6 +++++-
+ src/testing.rs           | 1 +
+ 7 files changed, 22 insertions(+), 1 deletion(-)
+--- output
+    Blocking waiting for file lock on package cache
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/11-lookup-B-1/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s
+     Running unittests src/lib.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1389eb8e1b0965e4/out/app-1389eb8e1b0965e4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/33c161410b9b274b/out/laravel_rust_skeleton-33c161410b9b274b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1466bb0ee72beba7/out/api-1466bb0ee72beba7)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/rates.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/08d75391c23a2066/out/rates-08d75391c23a2066)
+
+running 5 tests
+test a_momentary_failure_is_retried ... ok
+test an_unknown_currency_is_not_found ... ok
+test gives_up_after_three_failures_and_does_not_keep_them ... ok
+test a_rate_is_asked_for_once_every_ten_minutes ... ok
+test a_shared_link_opens_for_thirty_minutes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/welcome.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/57b91a5065a271c0/out/welcome-57b91a5065a271c0)
+
+running 1 test
+test the_welcome_page_renders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

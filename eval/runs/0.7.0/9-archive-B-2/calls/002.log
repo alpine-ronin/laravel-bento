@@ -1,0 +1,39 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/9-archive-B-2/project
+time: 2026-12-28T09:35:48+01:00
+exit: 101
+--- status
+ M src/console/mod.rs
+ M src/models/mod.rs
+?? database/migrations/2026_12_28_000000_create_posts_table.rs
+?? src/console/archive_posts.rs
+?? src/models/post.rs
+?? tests/archive_posts.rs
+--- diff
+ src/console/mod.rs | 2 ++
+ src/models/mod.rs  | 2 ++
+ 2 files changed, 4 insertions(+)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/9-archive-B-2/project)
+error[E0277]: can't compare `OsString` with `std::string::String`
+  --> tests/archive_posts.rs:43:83
+   |
+43 |             process.program() == "scripts/export-posts.sh" && process.arguments() == ids
+   |                                                                                   ^^ no implementation for `OsString == std::string::String`
+   |
+   = help: the trait `PartialEq<std::string::String>` is not implemented for `OsString`
+   = help: `OsString` implements trait `PartialEq<Rhs>`:
+             PartialEq<&std::ffi::OsStr>
+             PartialEq<&std::path::Path>
+             PartialEq<&str>
+             PartialEq<Cow<'_, std::ffi::OsStr>>
+             PartialEq<Cow<'_, std::path::Path>>
+             PartialEq<PathBuf>
+             PartialEq<laravel::console::clap::builder::OsStr>
+             PartialEq<std::ffi::OsStr>
+           and 3 others
+   = note: required for `&[OsString]` to implement `PartialEq<[std::string::String; 2]>`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `laravel-rust-skeleton` (test "archive_posts") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

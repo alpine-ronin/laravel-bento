@@ -984,7 +984,17 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   enough on the documented traps", and it goes in RESULTS.md and the README.
 - The pilot runs only select tasks: they are kept on disk but not counted in 16.5, since tasks picked for B's bad runs
   would otherwise make B look worse than it is.
-- Handoff:
+- Handoff (2026-12-28): done, 11 of 12 runs, $7.47 (the user approved `10-repair B 2` past the $7 cap).
+  - Results: B passes every hidden check in all 11 runs (6 to 10: two runs each; 11: one). No failure to
+    read. No API error, no read of the hidden files. $0.43-0.85 per run (average $0.68, estimate was $0.27-0.55).
+  - Not run: `11-lookup B 2`, the control, which cannot change the stop rule.
+  - The stop rule applies: no 16.5 (which would cost about $33 at $0.68 for 48 runs), no task kept, and
+    the finding "the official skills are enough on the documented traps" goes in RESULTS.md and the README.
+  - `run.sh <task> <arm> <n>` writes `<task>-<arm>-<n>`; it exits 3 without scoring on an API or quota error;
+    `EVAL_SLOT=<name>` gives a separate target directory, required for parallel cells of one arm (B-1 and B-2 warm).
+  - `score.py`: a `--quiet` cargo call that exits 0 now counts as compiled (it prints no "Finished"); before,
+    `7-orders-B-1` had no iterations to compile. All runs rescored.
+  - Next action: write the finding in RESULTS.md and the README, and close 16.5 as not run. In a new session.
 
 ## Step 16.5: Main runs and results (paid: up to 48 runs, $13-26)
 - Goal: up to 4 tasks x arms A-D x 3 fresh runs, then the RESULTS.md section and the README table.

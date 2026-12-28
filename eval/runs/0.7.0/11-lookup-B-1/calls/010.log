@@ -1,0 +1,29 @@
+args: clippy --all-targets
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/11-lookup-B-1/project
+time: 2026-12-28T09:33:24+01:00
+exit: 0
+--- status
+ M .env.example
+ M src/config/services.rs
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/routes/api.rs
+ M src/routes/web.rs
+ M src/testing.rs
+?? src/http/handlers/rate_links.rs
+?? src/http/handlers/rates.rs
+?? src/http/handlers/shared_rates.rs
+?? src/services/
+?? tests/rates.rs
+--- diff
+ .env.example             | 2 ++
+ src/config/services.rs   | 6 ++++++
+ src/http/handlers/mod.rs | 3 +++
+ src/lib.rs               | 1 +
+ src/routes/api.rs        | 4 ++++
+ src/routes/web.rs        | 6 +++++-
+ src/testing.rs           | 1 +
+ 7 files changed, 22 insertions(+), 1 deletion(-)
+--- output
+    Checking laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/11-lookup-B-1/project)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.58s

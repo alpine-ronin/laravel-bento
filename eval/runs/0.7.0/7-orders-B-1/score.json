@@ -1,0 +1,32 @@
+{
+  "run": "7-orders-B-1",
+  "cargo_calls": 13,
+  "first_attempt": "001.log (cargo check --all-targets)",
+  "first_attempt_errors": 4,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [
+    "cannot find function `min` in this scope",
+    "no method named `unsigned_big_integer` found for mutable reference `&mut Blueprint` in the current scope",
+    "no method named `unsigned_integer` found for mutable reference `&mut Blueprint` in the current scope"
+  ],
+  "agent_tests": {
+    "passed": 10,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 8,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 58,
+  "cost_usd": 0.7929868000000001,
+  "input_tokens": 56,
+  "cache_read_tokens": 1904468,
+  "cache_creation_tokens": 93407,
+  "output_tokens": 22880,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 6,
+  "mcp_calls": {}
+}

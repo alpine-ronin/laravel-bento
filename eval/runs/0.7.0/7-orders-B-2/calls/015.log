@@ -1,0 +1,81 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-2/project
+time: 2026-12-28T09:36:59+01:00
+exit: 101
+--- status
+ M src/http/handlers/mod.rs
+ M src/lib.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_products_table.rs
+?? database/migrations/2026_12_28_000001_create_orders_table.rs
+?? src/http/handlers/orders.rs
+?? src/http/handlers/registrations.rs
+?? src/jobs/
+?? src/models/order.rs
+?? src/models/product.rs
+?? tests/orders.rs
+?? tests/registrations.rs
+--- diff
+ src/http/handlers/mod.rs | 2 ++
+ src/lib.rs               | 1 +
+ src/models/mod.rs        | 4 ++++
+ src/routes/web.rs        | 4 +++-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/7-orders-B-2/project)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.17s
+     Running unittests src/lib.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1389eb8e1b0965e4/out/app-1389eb8e1b0965e4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/33c161410b9b274b/out/laravel_rust_skeleton-33c161410b9b274b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/1466bb0ee72beba7/out/api-1466bb0ee72beba7)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/orders.rs (~/workspace/alpine-ronin/bento/eval/.target/B/build/debug/build/laravel-rust-skeleton/f4eea82e59b13854/out/orders-f4eea82e59b13854)
+
+running 6 tests
+test the_job_confirms_the_order ... ok
+test guests_cannot_order ... ok
+test the_worker_confirms_a_queued_order ... FAILED
+test an_order_takes_stock_and_queues_its_confirmation ... ok
+test a_short_stock_refuses_the_order ... ok
+test order_input_is_validated ... ok
+
+failures:
+
+---- the_worker_confirms_a_queued_order stdout ----
+
+thread 'the_worker_confirms_a_queued_order' (266187) panicked at tests/orders.rs:120:44:
+expected exit code 0
+exit code: 2
+stdout:
+
+stderr:
+unexpected argument `--once`
+
+Usage: app queue:work [OPTIONS] [CONNECTION]
+
+For more information, try `--help`.
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_worker_confirms_a_queued_order
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+error: test failed, to rerun pass `--test orders`

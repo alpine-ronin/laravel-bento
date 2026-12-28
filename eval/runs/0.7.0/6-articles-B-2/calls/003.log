@@ -1,0 +1,74 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-2/project
+time: 2026-12-28T09:33:28+01:00
+exit: 101
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_articles_table.rs
+?? src/http/handlers/articles.rs
+?? src/http/handlers/published_articles.rs
+?? src/models/article.rs
+?? tests/articles.rs
+--- diff
+ src/app.rs                 |  3 ++-
+ src/http/handlers/mod.rs   |  2 ++
+ src/http/middleware/mod.rs | 15 +++++++++++++++
+ src/models/mod.rs          |  2 ++
+ src/routes/web.rs          | 13 ++++++++++++-
+ 5 files changed, 33 insertions(+), 2 deletions(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/6-articles-B-2/project)
+error[E0599]: no method named `assert_json_validation_errors` found for reference `&TestResponse` in the current scope
+   --> tests/articles.rs:49:10
+    |
+ 44 |     app.post("/articles")
+ 45 |         .acting_as(&author)
+ 46 |         .form([("title", ""), ("body", "")])
+ 47 |         .await
+ 48 |         .assert_unprocessable()
+ 49 |         .assert_json_validation_errors(["title", "body"]);
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `assert_client_error` with a similar name, but with different arguments
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/src/testing/response.rs:418:5
+    |
+418 |     pub fn assert_client_error(&self) -> &Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `assert_json_validation_errors` found for reference `&TestResponse` in the current scope
+   --> tests/articles.rs:56:10
+    |
+ 51 |     app.put(&format!("/articles/{}", article.id))
+ 52 |         .acting_as(&author)
+ 53 |         .json(&json!({ "title": "a".repeat(256), "body": "World" }))
+ 54 |         .await
+ 55 |         .assert_unprocessable()
+ 56 |         .assert_json_validation_errors(["title"]);
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `assert_client_error` with a similar name, but with different arguments
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.7.0/src/testing/response.rs:418:5
+    |
+418 |     pub fn assert_client_error(&self) -> &Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `with_header` found for struct `TestRequest` in the current scope
+   --> tests/articles.rs:178:10
+    |
+177 |     app.post("/articles")
+178 |         .with_header("sec-fetch-site", "cross-site")
+    |          ^^^^^^^^^^^
+    |
+help: there is a method `header` with a similar name
+    |
+178 -         .with_header("sec-fetch-site", "cross-site")
+178 +         .header("sec-fetch-site", "cross-site")
+    |
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `laravel-rust-skeleton` (test "articles") due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...

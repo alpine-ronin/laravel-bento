@@ -1,0 +1,30 @@
+{
+  "run": "9-archive-B-2",
+  "cargo_calls": 11,
+  "first_attempt": "001.log (cargo test)",
+  "first_attempt_errors": 1,
+  "iterations_to_compile": 3,
+  "hallucination_candidates": [
+    "no method named `days` found for type `u32` in the current scope"
+  ],
+  "agent_tests": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "acceptance": {
+    "passed": 7,
+    "failed": 0,
+    "compiled": true
+  },
+  "turns": 55,
+  "cost_usd": 0.688659,
+  "input_tokens": 52,
+  "cache_read_tokens": 1486830,
+  "cache_creation_tokens": 82303,
+  "output_tokens": 21066,
+  "is_error": false,
+  "subtype": "success",
+  "permission_denials": 9,
+  "mcp_calls": {}
+}

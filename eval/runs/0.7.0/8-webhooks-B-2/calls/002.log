@@ -1,0 +1,87 @@
+args: test
+cwd: ~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-2/project
+time: 2026-12-28T09:36:25+01:00
+exit: 101
+--- status
+ M src/app.rs
+ M src/http/handlers/mod.rs
+ M src/http/middleware/mod.rs
+ M src/models/mod.rs
+ M src/routes/mod.rs
+ M src/routes/web.rs
+?? database/migrations/2026_12_28_000000_create_hook_calls_table.rs
+?? src/http/handlers/admin/
+?? src/http/handlers/hook_calls.rs
+?? src/models/hook_call.rs
+?? src/routes/hooks.rs
+?? tests/hooks.rs
+--- diff
+ src/app.rs                 |  5 ++++-
+ src/http/handlers/mod.rs   |  2 ++
+ src/http/middleware/mod.rs | 13 ++++++++++++-
+ src/models/mod.rs          |  2 ++
+ src/routes/mod.rs          |  1 +
+ src/routes/web.rs          |  8 +++++++-
+ 6 files changed, 28 insertions(+), 3 deletions(-)
+--- output
+   Compiling laravel-rust-skeleton v0.1.0 (~/workspace/alpine-ronin/bento/eval/runs/0.7.0/8-webhooks-B-2/project)
+warning: unused import: `Middleware`
+ --> src/http/middleware/mod.rs:4:21
+  |
+4 | use laravel::http::{Middleware, Next, middleware};
+  |                     ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `laravel-rust-skeleton` (lib test) generated 1 warning (1 duplicate)
+warning: `laravel-rust-skeleton` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.44s
+     Running unittests src/lib.rs (~/workspace/alpine-ronin/bento/eval/.target/B-2/build/debug/build/laravel-rust-skeleton/1389eb8e1b0965e4/out/app-1389eb8e1b0965e4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (~/workspace/alpine-ronin/bento/eval/.target/B-2/build/debug/build/laravel-rust-skeleton/33c161410b9b274b/out/laravel_rust_skeleton-33c161410b9b274b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (~/workspace/alpine-ronin/bento/eval/.target/B-2/build/debug/build/laravel-rust-skeleton/1466bb0ee72beba7/out/api-1466bb0ee72beba7)
+
+running 1 test
+test the_api_reports_laravels_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/hooks.rs (~/workspace/alpine-ronin/bento/eval/.target/B-2/build/debug/build/laravel-rust-skeleton/d4b4a48fbe9dd945/out/hooks-d4b4a48fbe9dd945)
+
+running 7 tests
+test every_method_is_recorded_with_its_path ... ok
+test guests_cannot_list_or_delete_calls ... ok
+test bodies_are_stored_byte_for_byte ... ok
+test only_hook_urls_and_methods_record_calls ... ok
+test users_see_the_latest_calls_first ... ok
+test a_method_override_does_not_change_the_recorded_method ... ok
+test users_delete_a_call ... FAILED
+
+failures:
+
+---- users_delete_a_call stdout ----
+
+thread 'users_delete_a_call' (262138) panicked at tests/hooks.rs:105:57:
+expected status 204 No Content, got 500 Internal Server Error
+
+500 Internal Server Error
+
+The error: can't find a `app::models::hook_call::HookCall`: the route has no `hook_call` parameter; to find it by another parameter, call `request.model("...")` (laravel::error::Message)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    users_delete_a_call
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+error: test failed, to rerun pass `--test hooks`
