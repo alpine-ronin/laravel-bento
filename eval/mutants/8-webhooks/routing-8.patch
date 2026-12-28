@@ -1,0 +1,32 @@
+fails: a_post_is_recorded
+--- a/src/http/handlers/hooks.rs
++++ b/src/http/handlers/hooks.rs
+@@ -4,7 +4,11 @@
+ 
+ use crate::models::HookCall;
+ 
+-pub async fn receive(method: Method, Params(path): Params<String>, body: String) -> laravel::Result<StatusCode> {
++pub async fn receive(method: Method, request: Request) -> laravel::Result<StatusCode> {
++    let Some(path) = request.path().strip_prefix("/hooks/").map(str::to_owned) else {
++        laravel::abort!(404);
++    };
++    let body = String::new();
+     create!(HookCall { method: method.to_string(), path, body }).await?;
+     Ok(StatusCode::ACCEPTED)
+ }
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -8,12 +8,10 @@
+     route.get("/", welcome::show);
+ 
+     route
+-        .any("/hooks/{*path}", hooks::receive)
++        .fallback(hooks::receive)
+         .without_middleware::<PreventRequestForgery>();
+     route.prefix("/admin").middleware(Authenticate).group(|route| {
+         route.get("/hooks", hooks::index);
+         route.delete("/hooks/{call}", hooks::destroy);
+     });
+-
+-    route.fallback(async || laravel::abort(404));
+ }

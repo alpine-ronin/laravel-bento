@@ -1,0 +1,11 @@
+fails: a_new_user_orders_straight_away
+--- a/src/http/handlers/register.rs
++++ b/src/http/handlers/register.rs
+@@ -19,6 +19,6 @@
+ 
+ pub async fn store(auth: Auth<User>, Valid(form): Valid<Register>) -> laravel::Result<(StatusCode, Json<User>)> {
+     let user = create!(User { name: form.name, email: form.email, password: form.password }).await?;
+-    auth.login(&user).await?;
++    auth.login(&user);
+     Ok((StatusCode::CREATED, Json(user)))
+ }

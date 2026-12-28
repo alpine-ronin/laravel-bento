@@ -1,0 +1,20 @@
+fails: a_post_is_recorded
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,5 +1,4 @@
+ use laravel::auth::Authenticate;
+-use laravel::http::middleware::PreventRequestForgery;
+ use laravel::prelude::*;
+ 
+ use crate::http::handlers::{hooks, welcome};
+@@ -7,9 +6,7 @@
+ pub fn routes(route: &mut Router) {
+     route.get("/", welcome::show);
+ 
+-    route
+-        .any("/hooks/{*path}", hooks::receive)
+-        .without_middleware::<PreventRequestForgery>();
++    route.any("/hooks/{*path}", hooks::receive);
+     route.prefix("/admin").middleware(Authenticate).group(|route| {
+         route.get("/hooks", hooks::index);
+         route.delete("/hooks/{call}", hooks::destroy);

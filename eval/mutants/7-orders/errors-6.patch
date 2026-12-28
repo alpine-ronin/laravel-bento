@@ -1,0 +1,44 @@
+fails: a_short_stock_sends_the_form_back_with_the_error
+--- a/src/http/handlers/orders.rs
++++ b/src/http/handlers/orders.rs
+@@ -1,7 +1,7 @@
+ use laravel::db;
+ use laravel::model::create;
+ use laravel::prelude::*;
+-use laravel::validation::invalid;
++use serde_json::json;
+ 
+ use crate::jobs::SendOrderConfirmation;
+ use crate::models::{Order, Product, User};
+@@ -18,14 +18,14 @@
+ pub async fn store(
+     Authenticated(user): Authenticated<User>,
+     Valid(form): Valid<PlaceOrder>,
+-) -> laravel::Result<(StatusCode, Json<Order>)> {
++) -> laravel::Result<Response> {
+     let order = db::transaction(async |_| {
+         let taken = Product::query()
+             .filter(Product::id.eq(form.product_id) & Product::stock.ge(form.quantity))
+             .decrement(Product::stock, form.quantity)
+             .await?;
+         if taken == 0 {
+-            invalid!(quantity => "There is not enough stock.");
++            return Ok(None);
+         }
+         let order = create!(Order {
+             user_id: user.id,
+@@ -34,8 +34,12 @@
+         })
+         .await?;
+         SendOrderConfirmation { order_id: order.id }.dispatch().await?;
+-        Ok(order)
++        Ok(Some(order))
+     })
+     .await?;
+-    Ok((StatusCode::CREATED, Json(order)))
++    let Some(order) = order else {
++        let errors = json!({ "errors": { "quantity": ["There is not enough stock."] } });
++        return Ok((StatusCode::UNPROCESSABLE_ENTITY, Json(errors)).into_response());
++    };
++    Ok((StatusCode::CREATED, Json(order)).into_response())
+ }

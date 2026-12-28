@@ -1,0 +1,33 @@
+fails: the_body_is_kept_as_received
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -1,5 +1,5 @@
+ use laravel::auth::Authenticate;
+-use laravel::http::middleware::PreventRequestForgery;
++use laravel::http::middleware::{PreventRequestForgery, TrimStrings};
+ use laravel::prelude::*;
+ 
+ use crate::http::handlers::{hooks, welcome};
+@@ -9,7 +9,8 @@
+ 
+     route
+         .any("/hooks/{*path}", hooks::receive)
+-        .without_middleware::<PreventRequestForgery>();
++        .without_middleware::<PreventRequestForgery>()
++        .without_middleware::<TrimStrings>();
+     route.prefix("/admin").middleware(Authenticate).group(|route| {
+         route.get("/hooks", hooks::index);
+         route.delete("/hooks/{call}", hooks::destroy);
+--- a/src/http/handlers/hooks.rs
++++ b/src/http/handlers/hooks.rs
+@@ -4,8 +4,8 @@
+ 
+ use crate::models::HookCall;
+ 
+-pub async fn receive(method: Method, Params(path): Params<String>, body: String) -> laravel::Result<StatusCode> {
+-    create!(HookCall { method: method.to_string(), path, body }).await?;
++pub async fn receive(method: Method, Params(path): Params<String>, Json(body): Json<serde_json::Value>) -> laravel::Result<StatusCode> {
++    create!(HookCall { method: method.to_string(), path, body: body.to_string() }).await?;
+     Ok(StatusCode::ACCEPTED)
+ }
+ 

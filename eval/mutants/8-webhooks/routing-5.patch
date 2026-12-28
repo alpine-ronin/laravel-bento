@@ -1,0 +1,17 @@
+fails: guests_cannot_reach_the_admin
+--- a/src/routes/web.rs
++++ b/src/routes/web.rs
+@@ -10,10 +10,9 @@
+     route
+         .any("/hooks/{*path}", hooks::receive)
+         .without_middleware::<PreventRequestForgery>();
+-    route.prefix("/admin").middleware(Authenticate).group(|route| {
+-        route.get("/hooks", hooks::index);
+-        route.delete("/hooks/{call}", hooks::destroy);
+-    });
++    route.prefix("/admin").middleware(Authenticate);
++    route.get("/admin/hooks", hooks::index);
++    route.delete("/admin/hooks/{call}", hooks::destroy);
+ 
+     route.fallback(async || laravel::abort(404));
+ }

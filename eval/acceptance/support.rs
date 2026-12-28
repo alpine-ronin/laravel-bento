@@ -27,8 +27,9 @@ fn contains_str(json: &Value, text: &str) -> bool {
     }
 }
 
-/// Insert a row into `table`, whatever columns the agent's migration gave it: `given` columns take their value,
-/// every other column but `id` gets one from its declared type (text columns get `<table>-<column>-<tag>`).
+/// Insert a row into `table`, whatever columns the agent's migration gave it: `given` columns take their value
+/// (a null one is left out), every other column but `id` gets one from its declared type (text columns get
+/// `<table>-<column>-<tag>`).
 /// Returns the new row's id.
 async fn insert_row(table: &str, tag: &str, given: &[(&str, Value)]) -> i64 {
     let columns = db::query!("SELECT name, type FROM pragma_table_info({table})")
@@ -49,6 +50,7 @@ async fn insert_row(table: &str, tag: &str, given: &[(&str, Value)]) -> i64 {
                 Value::Number(n) if n.is_i64() => values.set(&name, n.as_i64().unwrap()),
                 Value::Number(n) => values.set(&name, n.as_f64().unwrap()),
                 Value::Bool(b) => values.set(&name, *b),
+                Value::Null => values,
                 other => panic!("unsupported value {other}"),
             };
         } else if kind.contains("bool") {

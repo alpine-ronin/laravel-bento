@@ -926,7 +926,25 @@ skill example is checked while it is written; CI (Phase 5.4) follows the skills.
   (a "mutant") fails at least one check, so that every check is known to catch its trap.
 - To check first: whether the test client skips CSRF (two agents said so in step 15). If it does, 8-webhooks needs
   checks against a running server, not only `#[laravel::test]`.
-- Handoff:
+- Handoff (2026-12-28): done, pushed.
+  - CSRF: the test client does not skip it, it sends `sec-fetch-site: same-origin`, which the protection lets through.
+    `.header("sec-fetch-site", "cross-site")` turns it back on, so 8-webhooks needs no running server.
+  - Hidden checks: 6-articles 10, 7-orders 8, 8-webhooks 10. The references pass, the bare base fails all of them.
+  - Mutants: `eval/mutants/<task>/<trap>.patch`, first line `fails: <check>`; `validate.sh` applies each one to the
+    reference and requires that check to run and fail (a mutant that does not compile is a FAIL). 11 of 11 caught:
+    6: errors-2, auth-5, auth-7, orm-6; 7: errors-6, queues-2, auth-4; 8: routing-5, routing-7 (CSRF kept, and body
+    trimmed), routing-8.
+  - auth 5 and auth 7: the "wrong" forms of the skill either work or do not compile, so their mutants are what goes
+    wrong at run time: a guest let through, an `authorize` not awaited.
+  - 7-orders: errors 6 only shows on a form post (a hand-built 422 satisfies JSON clients), hence the sentence on the
+    HTML form in `TASK.md`. auth 4 is covered by `POST /register`. The job is run by a real `queue:work`, so
+    `on_connection("database")` is accepted.
+  - `support.rs`: `insert_row` accepts null. `validate.sh`: `EVAL_SLOT=<name>` gives separate directories, to validate
+    tasks at the same time (first use of a slot is a cold build, about 5 min; slots 6, 7, 8 are warm). Tasks 1-5 still
+    ok; `run.sh 7-orders B --dry-run` scores 8/8 (its run directory was removed).
+  - Kit unchanged since `c06e236`. No paid call.
+  - Next action (16.3): the harness parts (command-line checks for 9, `eval/start/<task>/` for 10), then grep both
+    skill sets to choose the modules of 11. In a new session.
 
 ## Step 16.3: Tasks 9-11 with acceptance checks and references
 - Goal: same for 9-archive, 10-repair, 11-lookup. New harness parts: checks run from the command line (9), a starting

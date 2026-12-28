@@ -1,0 +1,16 @@
+fails: guests_cannot_write
+--- a/src/http/handlers/articles.rs
++++ b/src/http/handlers/articles.rs
+@@ -75,8 +75,10 @@
+     Ok(Json(present(&article)))
+ }
+ 
+-pub async fn destroy(Authenticated(user): Authenticated<User>, article: Article) -> laravel::Result<StatusCode> {
+-    user.authorize(ArticlePolicy::update, &article).await?;
++pub async fn destroy(auth: Auth<User>, article: Article) -> laravel::Result<StatusCode> {
++    if let Some(user) = auth.user().await? {
++        user.authorize(ArticlePolicy::update, &article).await?;
++    }
+     article.delete().await?;
+     Ok(StatusCode::NO_CONTENT)
+ }

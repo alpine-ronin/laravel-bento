@@ -1,0 +1,11 @@
+fails: the_list_has_published_articles_with_their_author
+--- a/src/http/handlers/articles.rs
++++ b/src/http/handlers/articles.rs
+@@ -26,7 +26,6 @@
+ 
+ pub async fn index() -> laravel::Result<Json<Vec<Value>>> {
+     let articles = Article::query()
+-        .with(Article::author)
+         .filter(Article::published_at.is_not_null())
+         .order_by(Article::id.desc())
+         .get()

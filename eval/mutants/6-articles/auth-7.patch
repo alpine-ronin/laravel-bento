@@ -1,0 +1,12 @@
+fails: another_user_cannot_update
+--- a/src/http/handlers/articles.rs
++++ b/src/http/handlers/articles.rs
+@@ -59,7 +59,7 @@
+     mut article: Article,
+     Valid(input): Valid<ArticleInput>,
+ ) -> laravel::Result<Json<Value>> {
+-    user.authorize(ArticlePolicy::update, &article).await?;
++    user.authorize(ArticlePolicy::update, &article);
+     update!(article { ..input }).await?;
+     article.load(Article::author).await?;
+     Ok(Json(present(&article)))

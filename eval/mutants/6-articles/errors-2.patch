@@ -1,0 +1,12 @@
+fails: a_draft_is_shown_to_its_author_only
+--- a/src/http/handlers/articles.rs
++++ b/src/http/handlers/articles.rs
+@@ -38,7 +38,7 @@
+     if article.published_at.is_none() {
+         let user = auth.user().await?;
+         if user.is_none_or(|user| user.id != article.user_id) {
+-            laravel::abort!(403);
++            laravel::abort(403);
+         }
+     }
+     article.load(Article::author).await?;

@@ -1,0 +1,12 @@
+fails: an_order_takes_stock_and_queues_one_confirmation
+--- a/src/http/handlers/orders.rs
++++ b/src/http/handlers/orders.rs
+@@ -33,7 +33,7 @@
+             quantity: form.quantity,
+         })
+         .await?;
+-        SendOrderConfirmation { order_id: order.id }.dispatch().await?;
++        SendOrderConfirmation { order_id: order.id }.dispatch();
+         Ok(order)
+     })
+     .await?;
